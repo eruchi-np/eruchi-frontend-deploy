@@ -22,7 +22,7 @@ import { trackOnboardingError, trackOnboardingSubmit, trackOnboardingView } from
 import { getPostLoginPath } from "../../utils/auth";
 import { clearStoredReferralCode, digitsOnly, readStoredReferralCode, storeReferralCode } from "../../utils/referral";
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+import { API_BASE_URL } from "../../utils/apiBase";
 
 const schema = z.object({
   phone: z.string().superRefine((value, ctx) => {

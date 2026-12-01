@@ -1,11 +1,9 @@
 import { readAcquisition } from "./acquisition";
 import { peekReturnPath } from "./auth";
 import { ensureVisitorId } from "./healthEvents";
+import { API_BASE_URL } from "./apiBase";
 
 const ATTEMPT_KEY = "eruchi_google_oauth_attempt";
-
-const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL || "http://localhost:5000/api";
 
 export const GOOGLE_OAUTH_BLOCKER_HINT =
   "Google sign-in didn't finish. Try Continue with Google again, or continue with email.";

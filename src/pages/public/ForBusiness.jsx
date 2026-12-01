@@ -2,6 +2,7 @@ import React, { useState } from "react";
 // Import the AnimatedContent component
 import AnimatedContent from "../../components/animations/AnimatedContent";
 import { clearCsrfToken, ensureCsrfToken } from "../../utils/csrf";
+import { API_BASE_URL } from "../../utils/apiBase";
 
 const ForBusiness = () => {
   const [modalOpen, setModalOpen] = useState(false);
@@ -18,7 +19,7 @@ const ForBusiness = () => {
     try {
       const postInquiry = async (force) => {
         const csrfToken = await ensureCsrfToken(force);
-        return fetch(`${import.meta.env.VITE_API_BASE_URL}/inquiries`, {
+        return fetch(`${API_BASE_URL}/inquiries`, {
           method: "POST",
           credentials: "include",
           headers: {

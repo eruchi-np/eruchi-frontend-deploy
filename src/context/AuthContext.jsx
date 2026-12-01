@@ -4,8 +4,7 @@ import axios from 'axios';
 import { authAPI } from '../services/api';
 import { clearHealthSession, trackSessionStart } from '../utils/healthEvents';
 import { stashAgeGateReminderToken } from '../utils/ageGate';
-
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+import { API_BASE_URL } from '../utils/apiBase';
 
 const AuthContext = createContext();
 

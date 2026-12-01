@@ -4,8 +4,7 @@ import axios from 'axios';
 import toast from 'react-hot-toast';
 import { Loader2 } from 'lucide-react';
 import { getPostLoginPath, persistAuthSession } from '../../utils/auth';
-
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+import { API_BASE_URL } from '../../utils/apiBase';
 
 const VerifyEmail = () => {
   const { token } = useParams();

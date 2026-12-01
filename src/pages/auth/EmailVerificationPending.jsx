@@ -5,8 +5,7 @@ import toast from "react-hot-toast";
 import { Loader2 } from "lucide-react";
 import OnboardingShell from "../../components/onboarding/OnboardingShell";
 import "../../components/onboarding/onboarding.css";
-
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+import { API_BASE_URL } from "../../utils/apiBase";
 
 const EmailVerificationPending = () => {
   const [searchParams] = useSearchParams();

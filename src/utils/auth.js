@@ -1,7 +1,6 @@
 import axios from 'axios';
+import { API_BASE_URL } from './apiBase';
 import { goalFunnelPath, isGoalFlow } from './onboardingGate';
-
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
 
 const SESSION_HINT = 'USE_COOKIE_AUTH';
 const RETURN_PATH_KEY = 'eruchi_post_login_path';

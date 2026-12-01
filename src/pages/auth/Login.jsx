@@ -18,10 +18,8 @@ import { ensureCsrfToken } from "../../utils/csrf";
 import { readVisitorId } from "../../utils/healthEvents";
 import OnboardingShell from "../../components/onboarding/OnboardingShell";
 import { parseStep } from "../../utils/onboardingSchemas";
+import { API_BASE_URL } from "../../utils/apiBase";
 import "../../components/onboarding/onboarding.css";
-
-const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL || "http://localhost:5000/api";
 
 const LOGIN_NETWORK_MESSAGE =
   "Can't reach the login server. Check your connection and try again.";
