@@ -213,6 +213,17 @@ textarea.tx{height:auto;min-height:168px;padding:16px 20px;line-height:1.55;resi
   }
 }
 
+/* number break down: label plus a number on each row */
+.nb{border:1.5px solid var(--line);border-radius:16px;overflow:hidden;background:#fff}
+.nb-row{display:flex;align-items:center;gap:16px;min-height:72px;padding:12px 16px 12px 20px;border-top:1.5px solid var(--line)}
+.nb > div:first-child .nb-row{border-top:0}
+.nb-row label{flex:1;min-width:0;font-size:16px;line-height:1.35;font-weight:500;color:var(--navy)}
+.nb-num{width:7.5rem;flex:none;text-align:right;font-variant-numeric:tabular-nums}
+.nb-ask{padding:0 16px 14px 20px}
+.nb-ask button{border:0;padding:0;background:transparent;color:var(--navy);font:600 15px/1.4 Inter,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.nb-ask button:hover{color:#000}
+.nb-ask button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+
 /* inline errors */
 .err{display:flex;align-items:flex-start;gap:8px;margin-top:14px;color:var(--err);font-size:15px;line-height:1.45;font-weight:500}
 .err svg{flex:none;width:18px;height:18px;margin-top:1px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}

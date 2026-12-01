@@ -3,7 +3,7 @@ import { Home, HelpCircle, User, ClipboardList, ShoppingBag, QrCode, LayoutDashb
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { voucherAPI } from '../../services/api';
-import { goalFunnelPath, isProfileOnboardingLocked } from '../../utils/onboardingGate';
+import { goalFunnelPath, isGoalFlow, isProfileOnboardingLocked } from '../../utils/onboardingGate';
 import { rewardsAttention, rewardsDotVisible } from '../../utils/voucherGoal';
 import '../onboarding/onboarding.css';
 
@@ -105,7 +105,7 @@ const BottomNavigation = () => {
         {navItems.filter((item) => {
           if (!item.requiresProfile) return true;
           if (user?.isProfileComplete) return true;
-          return user?.onboardingFlow === "goal" && user?.firstGoalSet;
+          return isGoalFlow(user) && user?.firstGoalSet;
         }).map((item) => (
           <Link
             key={item.path}

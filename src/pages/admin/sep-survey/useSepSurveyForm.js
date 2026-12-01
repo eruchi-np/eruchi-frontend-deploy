@@ -5,6 +5,7 @@ import toast from 'react-hot-toast';
 import {
   SATISFACTION_SCALE,
   DEFAULT_MATRIX_ROWS,
+  DEFAULT_BREAKDOWN_ROWS,
   createEmptyFormData,
   EMPTY_POLL_QUESTION,
   questionTypes,
@@ -29,6 +30,7 @@ import {
 import { surveyToFormData } from './surveyToFormData.js';
 import { asOptionObject, normalizeOptions, optionLabel } from './optionHelpers.js';
 import { computeLogicCredits } from '../../../utils/surveyLogic';
+import { newQuestionId, withStableQuestionIds } from '../../../utils/surveyVariables';
 
 const AUTOSAVE_MS = 15000;
 
@@ -149,8 +151,12 @@ export default function useSepSurveyForm() {
       const createScope = surveyCacheScope({ isSprint, sprintDay, surveyId: null });
       const cached = loadSurveyFormCache(createScope);
       if (cached?.formData && formHasQuestionDraft(cached.formData)) {
-        setFormData(cached.formData);
-        markClean(cached.formData);
+        const restored = {
+          ...cached.formData,
+          questions: withStableQuestionIds(cached.formData.questions || []),
+        };
+        setFormData(restored);
+        markClean(restored);
         toast.success('Restored your draft from this browser');
       } else {
         const empty = createEmptyFormData();
@@ -177,9 +183,13 @@ export default function useSepSurveyForm() {
         const editScope = surveyCacheScope({ isSprint, sprintDay, surveyId: routeSurveyId });
         const cached = loadSurveyFormCache(editScope);
         if (cached?.formData && formHasQuestionDraft(cached.formData)) {
-          setFormData(cached.formData);
+          const restored = {
+            ...cached.formData,
+            questions: withStableQuestionIds(cached.formData.questions || []),
+          };
+          setFormData(restored);
           savedSnapshotRef.current = snapshotForm(next);
-          setIsDirty(snapshotForm(cached.formData) !== savedSnapshotRef.current);
+          setIsDirty(snapshotForm(restored) !== savedSnapshotRef.current);
           toast.success('Restored unsaved edits from this browser');
         } else {
           setFormData(next);
@@ -254,7 +264,16 @@ export default function useSepSurveyForm() {
     silent = false,
     stay = false,
   } = {}) => {
-    const current = formDataRef.current;
+    const raw = formDataRef.current;
+    const questionsWithIds = withStableQuestionIds(raw.questions || []);
+    const idsChanged = questionsWithIds.some((question, index) => (
+      String(question._id) !== String(raw.questions?.[index]?._id || '')
+    ));
+    const current = idsChanged ? { ...raw, questions: questionsWithIds } : raw;
+    if (idsChanged) {
+      formDataRef.current = current;
+      setFormData(current);
+    }
     const surveyId = activeSurveyIdRef.current;
     const needsWindow =
       !isSprint && (
@@ -562,6 +581,15 @@ export default function useSepSurveyForm() {
     });
   };
 
+  const patchQuestion = (index, patch) => {
+    setFormData((prev) => ({
+      ...prev,
+      questions: prev.questions.map((question, i) => (
+        i === index ? { ...question, ...patch } : question
+      )),
+    }));
+  };
+
   const handleQuestionChange = (index, field, value) => {
     if (formData.isPoll && field === 'questionType' && value !== 'single_checkbox') {
       toast.error('Poll questions must be single choice');
@@ -591,6 +619,14 @@ export default function useSepSurveyForm() {
         updated[index].rows = updated[index].rows?.length
           ? updated[index].rows
           : [...DEFAULT_MATRIX_ROWS];
+        updated[index].maxSelections = 1;
+      } else if (value === 'number_breakdown') {
+        updated[index].options = [];
+        updated[index].rows = updated[index].rows?.length
+          ? updated[index].rows
+          : [...DEFAULT_BREAKDOWN_ROWS];
+        updated[index].requireTotal = true;
+        updated[index].totalTarget = 100;
         updated[index].maxSelections = 1;
       } else if (value === 'slider') {
         updated[index].minValue = 0;
@@ -683,7 +719,8 @@ export default function useSepSurveyForm() {
   const addRow = (qIndex) => {
     const updated = [...formData.questions];
     if (!Array.isArray(updated[qIndex].rows)) updated[qIndex].rows = [];
-    updated[qIndex].rows.push(`Aspect ${updated[qIndex].rows.length + 1}`);
+    const rowLabel = updated[qIndex].questionType === 'number_breakdown' ? 'Row' : 'Aspect';
+    updated[qIndex].rows.push(`${rowLabel} ${updated[qIndex].rows.length + 1}`);
     setFormData((prev) => ({ ...prev, questions: updated }));
   };
 
@@ -723,13 +760,17 @@ export default function useSepSurveyForm() {
       questions: [
         ...prev.questions,
         {
+          _id: newQuestionId(),
           questionText: '',
           questionType: 'text_short',
+          variables: [],
           options: [],
           rows: [],
           maxSelections: 1,
           minValue: 0,
           maxValue: 5,
+          requireTotal: true,
+          totalTarget: 100,
           isRequired: true,
           attentionCheck: false,
           attentionAnswer: '',
@@ -815,6 +856,7 @@ export default function useSepSurveyForm() {
     toggleCluster,
     needsPublicWindow,
     handleQuestionChange,
+    patchQuestion,
     handleOptionChange,
     addOption,
     removeOption,

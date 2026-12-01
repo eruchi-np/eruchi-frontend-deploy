@@ -34,7 +34,16 @@ export function completionFromSubmitResponse(res, fallback = {}) {
 
 export function goToSurveyComplete(
   navigate,
-  { creditsEarned, previousStreak, streakCount, credits, streakBonus, kind }
+  {
+    creditsEarned,
+    previousStreak,
+    streakCount,
+    credits,
+    streakBonus,
+    kind,
+    firstSurvey = false,
+    source = "survey",
+  } = {}
 ) {
   const payload = {
     creditsEarned: toNumber(creditsEarned, 0),

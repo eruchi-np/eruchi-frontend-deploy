@@ -16,9 +16,8 @@ import FieldReveal from "../../components/onboarding/FieldReveal";
 import { readAcquisition } from "../../utils/acquisition";
 import { readVisitorId } from "../../utils/healthEvents";
 import { digitsOnly, storeReferralCode } from "../../utils/referral";
+import { API_BASE_URL } from "../../utils/apiBase";
 import "../../components/onboarding/onboarding.css";
-
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
 const formSchema = z
   .object({

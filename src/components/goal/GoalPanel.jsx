@@ -84,7 +84,7 @@ export function GoalProfileNote({ user }) {
   const needsProfile = !user.isProfileComplete;
   const needsStep2 = !user.isRegistrationComplete;
   if (!needsProfile && !needsStep2) return null;
-  if (!needsProfile && needsStep2) {
+  if (needsStep2) {
     return (
       <p className="goal-panel-note">
         <b>One quick step left before you buy.</b> “A few more details” takes about a minute and is worth +5 Ruchi Credits.{" "}
@@ -94,7 +94,7 @@ export function GoalProfileNote({ user }) {
   }
   return (
     <p className="goal-panel-note">
-      <b>Before you buy, finish a short profile.</b> It takes a few minutes, is worth +15 Ruchi Credits and counts towards your goal.{" "}
+      <b>Before you buy, finish a short profile.</b> It takes a few minutes, is worth +10 Ruchi Credits and counts towards your goal.{" "}
       <Link to="/complete-profile">Finish my profile</Link>
     </p>
   );

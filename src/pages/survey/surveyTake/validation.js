@@ -1,4 +1,5 @@
 import { isMatrixComplete } from "../../../components/survey/MatrixQuestion";
+import { isBreakdownAnswered, isBreakdownValid } from "@shared/numberBreakdown.js";
 import { optionLabel } from "../../../utils/surveyLogic";
 
 export function matrixTouched(val) {
@@ -69,10 +70,14 @@ export function isQuestionAnswered(q, val) {
   if (q.questionType === "matrix_radio") {
     return isMatrixComplete(val, q.rows || []);
   }
+  if (q.questionType === "number_breakdown") {
+    return isBreakdownAnswered(q, val);
+  }
   return Boolean(val && (typeof val !== "string" || val.trim()));
 }
 
 export function isQuestionValid(q, val) {
+  if (q.questionType === "number_breakdown") return isBreakdownValid(q, val);
   if (q.isRequired === false) {
     if (q.questionType === "matrix_radio" && matrixTouched(val)) {
       return isMatrixComplete(val, q.rows || []);

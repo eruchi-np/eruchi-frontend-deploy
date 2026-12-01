@@ -1,5 +1,6 @@
 import { EMPTY_QUESTION } from './sepSurveyDefaults.js';
 import { ensureQuestionOptions } from './optionHelpers.js';
+import { withStableQuestionIds } from '../../../utils/surveyVariables';
 
 /** datetime-local value in the viewer's local time. */
 export const toDateTimeLocal = (value) => {
@@ -10,18 +11,23 @@ export const toDateTimeLocal = (value) => {
 };
 
 export const mapLoadedQuestions = (questions) =>
-  questions?.length
+  withStableQuestionIds(questions?.length
     ? questions.map((q) => ensureQuestionOptions({
       ...q,
       options: Array.isArray(q.options) ? q.options : [],
       rows: Array.isArray(q.rows) ? q.rows : [],
+      variables: Array.isArray(q.variables) ? q.variables : [],
+      requireTotal: q.questionType === 'number_breakdown' ? q.requireTotal !== false : true,
+      totalTarget: Number.isInteger(Number(q.totalTarget)) && Number(q.totalTarget) >= 0
+        ? Number(q.totalTarget)
+        : 100,
       metricTag: q.metricTag === 'cep' || q.metricTag === 'nps' ? q.metricTag : 'none',
       randomizeOptions: Boolean(q.randomizeOptions),
       show_if: q.show_if || null,
       end_after_if: q.end_after_if || null,
       options_from: q.options_from || null,
     }))
-    : [{ ...EMPTY_QUESTION }];
+    : [{ ...EMPTY_QUESTION }]);
 
 /** Map a saved/admin survey document into create/edit form state. */
 export const surveyToFormData = (survey) => {

@@ -14,6 +14,7 @@ import mks1kBadge from "../../assets/mks-1k-badge.jpg";
 import "../../components/homepage/homepage.css";
 import "../../components/profile/profile.css";
 import { adminHomePath, isStaffAdmin } from "../../utils/adminRoles";
+import { isGoalFlow } from "../../utils/onboardingGate";
 import { PROFILE_REFRESH_BLOCKED, PROFILE_REFRESH_BODY, PROFILE_REFRESH_TITLE } from "../../utils/profileRefreshCopy";
 import { ProfileSurveyPrompt } from "../../components/sec/ProfileSurveySection";
 import PushSettings from "../../components/notifications/PushSettings";
@@ -201,7 +202,7 @@ export default function Profile() {
         const userData = profileRes?.data?.data?.user;
         if (!userData) throw new Error("Invalid user data");
 
-        if (!userData.isProfileComplete && userData.onboardingFlow !== "goal") {
+        if (!userData.isProfileComplete && !isGoalFlow(userData)) {
           navigate("/complete-profile", { replace: true });
           return;
         }
@@ -287,7 +288,7 @@ export default function Profile() {
   };
 
   const handleLoadRetry = () => {
-    if (authUser && !authUser.isProfileComplete) {
+    if (authUser && !authUser.isProfileComplete && !isGoalFlow(authUser)) {
       navigate("/complete-profile", { replace: true });
       return;
     }

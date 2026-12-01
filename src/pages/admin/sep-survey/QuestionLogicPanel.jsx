@@ -12,6 +12,7 @@ import {
   questionId,
 } from '../../../utils/surveyLogic';
 import { plainSurveyText } from '../../../utils/surveyMarkup';
+import { variablePreviewText } from '../../../utils/surveyVariables';
 
 const OP_LABELS = {
   is: 'is',
@@ -271,7 +272,7 @@ export default function QuestionLogicPanel({
   const qid = questionId(question, index);
   const earlier = questions.slice(0, index).map((q, i) => ({
     id: questionId(q, i),
-    label: `Q${i + 1}: ${plainSurveyText(q.questionText) || 'Untitled'}`,
+    label: `Q${i + 1}: ${plainSurveyText(variablePreviewText(q.questionText, q.variables, questions)) || 'Untitled'}`,
     question: q,
   })).filter((s) => allowedOperatorsFor(s.question).length > 0);
 
@@ -288,7 +289,7 @@ export default function QuestionLogicPanel({
   const canEnd = endSources.length > 0 && allowedOperatorsFor(question).length > 0;
   const carrySources = questions.slice(0, index).map((q, i) => ({
     id: questionId(q, i),
-    label: `Q${i + 1}: ${plainSurveyText(q.questionText) || 'Untitled'}`,
+    label: `Q${i + 1}: ${plainSurveyText(variablePreviewText(q.questionText, q.variables, questions)) || 'Untitled'}`,
     question: q,
   })).filter((s) => OPTIONS_FROM_SOURCE_TYPES.includes(s.question?.questionType));
   const canCarry = index > 0

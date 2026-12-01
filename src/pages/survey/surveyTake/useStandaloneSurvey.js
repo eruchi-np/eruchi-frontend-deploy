@@ -83,6 +83,9 @@ export default function useStandaloneSurvey({
   const [missed, setMissed] = useState(() => new Set());
   const [showBanner, setShowBanner] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [breakdownLeft, setBreakdownLeft] = useState(() => new Set());
+  const activeIndexRef = useRef(0);
+  const pendingScroll = useRef(null);
 
   const { startQuestion, getTimingData } = useSurveyTimer();
   const surveyRef = useRef(null);
@@ -126,6 +129,8 @@ export default function useStandaloneSurvey({
       else if (q.questionType === "slider") initial[q.questionText] = null;
       else if (q.questionType === "matrix_radio") {
         initial[q.questionText] = emptyMatrixValue(q.rows || []);
+      } else if (q.questionType === "number_breakdown") {
+        initial[q.questionText] = {};
       } else initial[q.questionText] = "";
     });
     setResponses(initial);
@@ -168,6 +173,8 @@ export default function useStandaloneSurvey({
             initial[q.questionText] = null;
           } else if (q.questionType === "matrix_radio") {
             initial[q.questionText] = emptyMatrixValue(q.rows || []);
+          } else if (q.questionType === "number_breakdown") {
+            initial[q.questionText] = {};
           } else {
             initial[q.questionText] = "";
           }
@@ -245,11 +252,34 @@ export default function useStandaloneSurvey({
     return computeLogicCredits(survey?.credits || 0, answered, questions.length);
   }, [logicEnabled, survey?.credits, questions, responses, logicState.visibleIds]);
 
-  const scrollToQuestion = (index) => {
-    const el = document.getElementById(`sf-q${index + 1}`);
-    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
-    setActiveIndex(index);
+  const noteBreakdownLeave = (nextIndex) => {
+    const previous = activeIndexRef.current;
+    if (previous === nextIndex) return;
+    const prevQuestion = questions[previous];
+    if (prevQuestion?.questionType !== "number_breakdown") return;
+    setBreakdownLeft((prev) => {
+      if (prev.has(prevQuestion.questionText)) return prev;
+      const next = new Set(prev);
+      next.add(prevQuestion.questionText);
+      return next;
+    });
   };
+
+  const scrollToQuestion = (index) => {
+    noteBreakdownLeave(index);
+    const total = document.getElementById(`sf-q${index + 1}-total`);
+    const el = total || document.getElementById(`sf-q${index + 1}`);
+    if (el) el.scrollIntoView({ behavior: "smooth", block: total ? "center" : "start" });
+    setActiveIndex(index);
+    activeIndexRef.current = index;
+  };
+
+  useEffect(() => {
+    if (pendingScroll.current == null) return;
+    const index = pendingScroll.current;
+    pendingScroll.current = null;
+    scrollToQuestion(index);
+  }, [missed]);
 
   const maybeAdvanceAfter = (qText, nextResponses) => {
     const index = questions.findIndex((item) => item.questionText === qText);
@@ -335,6 +365,8 @@ export default function useStandaloneSurvey({
   };
 
   const handleQuestionFocus = (questionText, index) => {
+    noteBreakdownLeave(index);
+    activeIndexRef.current = index;
     startQuestion(questionText);
     setActiveIndex(index);
   };
@@ -354,7 +386,7 @@ export default function useStandaloneSurvey({
     if (nextMissed.size > 0) {
       setShowBanner(true);
       const first = questions.findIndex((q) => nextMissed.has(q.questionText));
-      if (first >= 0) scrollToQuestion(first);
+      if (first >= 0) pendingScroll.current = first;
       return;
     }
     setShowBanner(false);
@@ -427,6 +459,7 @@ export default function useStandaloneSurvey({
     responses,
     missed,
     showBanner,
+    breakdownLeft,
     activeIndex,
     questions: displayQuestions,
     visibleQuestions,

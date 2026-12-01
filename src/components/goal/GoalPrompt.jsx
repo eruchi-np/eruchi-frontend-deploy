@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { voucherAPI } from "../../services/api";
+import { isGoalFlow } from "../../utils/onboardingGate";
 import "../../components/onboarding/onboarding.css";
 
 const SNOOZE_KEY = "eruchi_goal_prompt_until";
@@ -12,7 +13,7 @@ export default function GoalPrompt() {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    if (!user || user.onboardingFlow === "goal") return undefined;
+    if (!user || isGoalFlow(user)) return undefined;
     let cancel = false;
     let until = 0;
     try {

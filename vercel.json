@@ -3,8 +3,8 @@
     "buildCommand":  "npm run build",
     "rewrites":  [
                      {
-                         "source":  "/api/:path*",
-                         "destination":  "https://api.eruchi.com.np/api/:path*"
+                         "source":  "/api/:rest*",
+                         "destination":  "/api/proxy"
                      },
                      {
                          "source":  "/((?!api/|assets/).*)",

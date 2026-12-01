@@ -1,11 +1,13 @@
-// Survey question list. Text, choices, matrix, slider, and attention checks.
+// Survey question list. Text, choices, matrix, number break down, slider, and attention checks.
 
 import { AlertCircle, ChevronDown, ChevronUp, Eye, Plus, Trash2 } from 'lucide-react';
 import MatrixQuestion from '../../../components/survey/MatrixQuestion';
-import SurveyTextField, { SurveyRichText } from '../../../components/survey/SurveyTextField';
+import { SurveyRichText } from '../../../components/survey/SurveyTextField';
+import SurveyVariableField from '../../../components/survey/SurveyVariableField';
 import { plainSurveyText } from '../../../utils/surveyMarkup';
+import { variablePreviewText } from '../../../utils/surveyVariables';
 import QuestionLogicPanel, { logicBadge } from './QuestionLogicPanel.jsx';
-import { optionDraftLabel, optionLabel } from './optionHelpers.js';
+import { asOptionObject, optionDraftLabel, optionLabel } from './optionHelpers.js';
 
 export default function SurveyQuestions({
   addOption,
@@ -14,9 +16,8 @@ export default function SurveyQuestions({
   applySatisfactionScale,
   formData,
   getQuestionTypeData,
-  handleOptionChange,
   handleQuestionChange,
-  handleRowChange,
+  patchQuestion,
   metricTagOptions,
   moveOption,
   moveRow,
@@ -125,9 +126,20 @@ export default function SurveyQuestions({
                           {q.isRequired === false ? 'Optional' : 'Required'}
                         </button>
 
-                        <SurveyTextField
+                        <SurveyVariableField
+                          rich
+                          showCount
+                          ariaLabel="Question text"
+                          placeholder="Enter question text..."
                           value={q.questionText}
-                          onChange={(next) => handleQuestionChange(idx, 'questionText', next)}
+                          variables={q.variables || []}
+                          questions={formData.questions}
+                          questionIndex={idx}
+                          onChange={(text, nextVariables) => {
+                            const patch = { questionText: text };
+                            if (nextVariables) patch.variables = nextVariables;
+                            patchQuestion(idx, patch);
+                          }}
                         />
                       </div>
 
@@ -268,12 +280,23 @@ export default function SurveyQuestions({
                               return (
                               <div key={opt?.id || optIdx} className="flex items-center gap-3">
                                 <span className="text-sm font-medium text-gray-500 w-8">{optIdx + 1}.</span>
-                                <input
-                                  type="text"
+                                <SurveyVariableField
                                   value={optionDraftLabel(opt)}
-                                  onChange={e => handleOptionChange(idx, optIdx, e.target.value)}
-                                  className="flex-1 px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                                  variables={q.variables || []}
+                                  questions={formData.questions}
+                                  questionIndex={idx}
                                   placeholder={`Option ${optIdx + 1}`}
+                                  ariaLabel={`Option ${optIdx + 1}`}
+                                  onChange={(text, nextVariables) => {
+                                    const previousLabel = optionLabel(opt);
+                                    const options = q.options.map((item, itemIndex) => (
+                                      itemIndex === optIdx ? asOptionObject(text, item) : item
+                                    ));
+                                    const patch = { options };
+                                    if (nextVariables) patch.variables = nextVariables;
+                                    if (q.attentionAnswer === previousLabel) patch.attentionAnswer = text;
+                                    patchQuestion(idx, patch);
+                                  }}
                                 />
                                 {q.questionType === 'attention_check' && q.attentionAnswer === label && (
                                   <span className="text-xs font-semibold text-green-700">Correct</span>
@@ -434,12 +457,20 @@ export default function SurveyQuestions({
                               {(q.rows || []).map((row, rowIdx) => (
                                 <div key={rowIdx} className="flex items-center gap-2">
                                   <span className="text-sm font-medium text-gray-500 w-8 shrink-0">{rowIdx + 1}.</span>
-                                  <input
-                                    type="text"
+                                  <SurveyVariableField
                                     value={row}
-                                    onChange={e => handleRowChange(idx, rowIdx, e.target.value)}
-                                    className="flex-1 px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500"
+                                    variables={q.variables || []}
+                                    questions={formData.questions}
+                                    questionIndex={idx}
                                     placeholder={`Row ${rowIdx + 1}`}
+                                    ariaLabel={`Row ${rowIdx + 1}`}
+                                    onChange={(text, nextVariables) => {
+                                      const rows = [...(q.rows || [])];
+                                      rows[rowIdx] = text;
+                                      const patch = { rows };
+                                      if (nextVariables) patch.variables = nextVariables;
+                                      patchQuestion(idx, patch);
+                                    }}
                                   />
                                   <button
                                     type="button"
@@ -502,12 +533,21 @@ export default function SurveyQuestions({
                               {(q.options || []).map((opt, optIdx) => (
                                 <div key={opt?.id || optIdx} className="flex items-center gap-2">
                                   <span className="text-sm font-medium text-gray-500 w-8 shrink-0">{optIdx + 1}.</span>
-                                  <input
-                                    type="text"
+                                  <SurveyVariableField
                                     value={optionDraftLabel(opt)}
-                                    onChange={e => handleOptionChange(idx, optIdx, e.target.value)}
-                                    className="flex-1 px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                                    variables={q.variables || []}
+                                    questions={formData.questions}
+                                    questionIndex={idx}
                                     placeholder={`Column ${optIdx + 1}`}
+                                    ariaLabel={`Column ${optIdx + 1}`}
+                                    onChange={(text, nextVariables) => {
+                                      const options = q.options.map((item, itemIndex) => (
+                                        itemIndex === optIdx ? asOptionObject(text, item) : item
+                                      ));
+                                      const patch = { options };
+                                      if (nextVariables) patch.variables = nextVariables;
+                                      patchQuestion(idx, patch);
+                                    }}
                                   />
                                   <button
                                     type="button"
@@ -539,6 +579,101 @@ export default function SurveyQuestions({
                                 </div>
                               ))}
                             </div>
+                          </div>
+                        </div>
+                      )}
+
+                      {q.questionType === 'number_breakdown' && (
+                        <div className="space-y-4">
+                          <p className="text-xs text-gray-500">
+                            Each row is a number field. Respondents enter a whole number, 0 or greater, with no % sign.
+                          </p>
+                          <div className="p-5 bg-sky-50 rounded-xl border border-sky-100">
+                            <div className="flex justify-between items-center mb-4 gap-3">
+                              <label className="text-sm font-semibold text-gray-900">
+                                Rows
+                              </label>
+                              <button
+                                type="button"
+                                onClick={() => addRow(idx)}
+                                className="text-sm font-medium text-sky-700 hover:text-sky-800"
+                              >
+                                + Add Row
+                              </button>
+                            </div>
+                            <div className="space-y-3">
+                              {(q.rows || []).map((row, rowIdx) => (
+                                <div key={rowIdx} className="flex items-center gap-2">
+                                  <span className="text-sm font-medium text-gray-500 w-8 shrink-0">{rowIdx + 1}.</span>
+                                  <SurveyVariableField
+                                    value={row}
+                                    variables={q.variables || []}
+                                    questions={formData.questions}
+                                    questionIndex={idx}
+                                    placeholder={`Row ${rowIdx + 1}`}
+                                    ariaLabel={`Row ${rowIdx + 1}`}
+                                    onChange={(text, nextVariables) => {
+                                      const rows = [...(q.rows || [])];
+                                      rows[rowIdx] = text;
+                                      const patch = { rows };
+                                      if (nextVariables) patch.variables = nextVariables;
+                                      patchQuestion(idx, patch);
+                                    }}
+                                  />
+                                  <button
+                                    type="button"
+                                    onClick={() => moveRow(idx, rowIdx, rowIdx - 1)}
+                                    disabled={rowIdx === 0}
+                                    className="p-2 text-gray-500 hover:bg-white rounded-lg disabled:opacity-30"
+                                    aria-label="Move row up"
+                                  >
+                                    <ChevronUp className="h-4 w-4" />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => moveRow(idx, rowIdx, rowIdx + 1)}
+                                    disabled={rowIdx === (q.rows || []).length - 1}
+                                    className="p-2 text-gray-500 hover:bg-white rounded-lg disabled:opacity-30"
+                                    aria-label="Move row down"
+                                  >
+                                    <ChevronDown className="h-4 w-4" />
+                                  </button>
+                                  {(q.rows || []).length > 1 && (
+                                    <button
+                                      type="button"
+                                      onClick={() => removeRow(idx, rowIdx)}
+                                      className="p-2 text-red-600 hover:bg-red-50 rounded-lg"
+                                    >
+                                      <Trash2 className="h-5 w-5" />
+                                    </button>
+                                  )}
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                          <div className="p-5 bg-amber-50 rounded-xl border border-amber-100 space-y-4">
+                            <label className="flex items-center gap-2 text-sm font-semibold text-gray-900">
+                              <input
+                                type="checkbox"
+                                checked={q.requireTotal !== false}
+                                onChange={(e) => handleQuestionChange(idx, 'requireTotal', e.target.checked)}
+                              />
+                              Require total to reach X
+                            </label>
+                            <div>
+                              <label className="block text-sm text-gray-700 mb-2">X</label>
+                              <input
+                                type="number"
+                                min="0"
+                                step="1"
+                                value={q.totalTarget ?? 100}
+                                onChange={(e) => handleQuestionChange(idx, 'totalTarget', e.target.value === '' ? '' : Number(e.target.value))}
+                                className="w-32 px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
+                              />
+                            </div>
+                            <p className="text-xs text-gray-500">
+                              With the toggle on, the numbers must add up to X. Once they do, and some rows are still empty, respondents can fill those with 0.
+                            </p>
                           </div>
                         </div>
                       )}
@@ -608,7 +743,7 @@ export default function SurveyQuestions({
                                   disabled
                                   className="h-5 w-5"
                                 />
-                                <span className="text-sm">{optionLabel(opt)}</span>
+                                <span className="text-sm">{variablePreviewText(optionLabel(opt), q.variables, formData.questions)}</span>
                                 {q.questionType === 'attention_check' && q.attentionAnswer === optionLabel(opt) && (
                                   <span className="text-xs font-semibold text-green-700">Correct</span>
                                 )}
@@ -639,15 +774,34 @@ export default function SurveyQuestions({
                           </div>
                         )}
 
+                        {q.questionType === 'number_breakdown' && (
+                          <div className="space-y-2">
+                            {(q.rows || []).map((row, rowIdx) => (
+                              <div key={rowIdx} className="flex items-center gap-3 bg-white border border-gray-200 rounded-lg px-4 py-3">
+                                <span className="flex-1 text-sm text-gray-800">{row || `Row ${rowIdx + 1}`}</span>
+                                <input
+                                  type="text"
+                                  disabled
+                                  placeholder="0"
+                                  className="w-24 px-3 py-2 bg-white border border-gray-200 rounded-lg text-sm text-right"
+                                />
+                              </div>
+                            ))}
+                            {q.requireTotal !== false ? (
+                              <p className="text-xs text-gray-500">Numbers must add up to {q.totalTarget === '' || q.totalTarget == null ? 100 : q.totalTarget}.</p>
+                            ) : null}
+                          </div>
+                        )}
+
                         {q.questionType === 'matrix_radio' && (
                           <div className="bg-white border border-dashed border-gray-300 rounded-lg p-4 opacity-90">
                             <p className="text-sm font-medium text-gray-800 mb-4">
-                              <SurveyRichText text={plainSurveyText(q.questionText) ? q.questionText : 'How satisfied are you with each of the following?'} />
+                              <SurveyRichText text={plainSurveyText(q.questionText) ? variablePreviewText(q.questionText, q.variables, formData.questions) : 'How satisfied are you with each of the following?'} />
                             </p>
                             <MatrixQuestion
                               preview
-                              rows={q.rows || []}
-                              columns={q.options || []}
+                              rows={(q.rows || []).map((row) => variablePreviewText(row, q.variables, formData.questions))}
+                              columns={(q.options || []).map((opt) => variablePreviewText(optionLabel(opt), q.variables, formData.questions))}
                               value={{}}
                               namePrefix={`preview-${idx}`}
                             />

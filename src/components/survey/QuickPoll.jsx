@@ -2,6 +2,8 @@ import React, { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { sepSurveyAPI } from "../../services/api";
 import { healthSessionId } from "../../utils/healthEvents";
+import { useAuth } from "../../context/AuthContext";
+import { resolveSurveyText } from "../../utils/surveyVariables";
 
 function formatVotes(total) {
   return Number(total || 0).toLocaleString("en-US");
@@ -29,6 +31,7 @@ function CheckIcon() {
  * Results stay open until the user hides them; refresh/revisit starts collapsed.
  */
 export default function QuickPoll({ survey, onVoted }) {
+  const { user } = useAuth();
   const poll = survey?.poll || {};
   const [busy, setBusy] = useState(false);
   const [localPoll, setLocalPoll] = useState(poll);
@@ -41,6 +44,12 @@ export default function QuickPoll({ survey, onVoted }) {
 
   const questionText = localPoll.questionText || survey.title || "Quick poll";
   const options = localPoll.options || [];
+  const showText = (text) => resolveSurveyText(text, localPoll.variables, {
+    profile: user,
+    questions: [],
+    responses: {},
+    visibleIds: new Set(),
+  });
   const results = localPoll.results;
   const myAnswer = localPoll.myAnswer;
   const answered = Boolean(localPoll.answered);
@@ -83,7 +92,7 @@ export default function QuickPoll({ survey, onVoted }) {
             className="qp-strip"
             tabIndex={collapsed ? 0 : -1}
             aria-expanded="false"
-            aria-label={`Quick poll, you picked ${myAnswer || "an option"}. Show results`}
+            aria-label={`Quick poll, you picked ${showText(myAnswer) || "an option"}. Show results`}
             onClick={() => setCollapsed(false)}
           >
             <span className="qp-strip-ic" aria-hidden="true">
@@ -95,7 +104,7 @@ export default function QuickPoll({ survey, onVoted }) {
                 <span className="qp-strip-hint"> · tap for results</span>
               </span>
               <span className="qp-strip-v">
-                You picked {myAnswer || "an option"}
+                You picked {showText(myAnswer) || "an option"}
               </span>
             </span>
             <span className="qp-strip-btn">
@@ -120,7 +129,7 @@ export default function QuickPoll({ survey, onVoted }) {
                   </span>
                 </div>
                 <h3 className="qp-q" id={`qp-q-${survey._id}`}>
-                  {questionText}
+                  {showText(questionText)}
                 </h3>
                 {!showResults ? (
                   <p className="qp-hint">Tap an answer to see what everyone else picked.</p>
@@ -160,7 +169,7 @@ export default function QuickPoll({ survey, onVoted }) {
                       tabIndex={collapsed ? -1 : 0}
                       onClick={() => vote(label)}
                     >
-                      {label}
+                      {showText(label)}
                     </button>
                   ))}
                   <p className="qp-hint qp-hint-mobile">
@@ -181,7 +190,7 @@ export default function QuickPoll({ survey, onVoted }) {
                         <i aria-hidden="true" />
                         <span>
                           {mine ? <CheckIcon /> : null}
-                          {row.label}
+                          {showText(row.label)}
                           {mine ? <span className="sr-only">, your pick</span> : null}
                         </span>
                         <b>{row.percent || 0}%</b>

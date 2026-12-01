@@ -20,34 +20,14 @@ import {
 } from "../../utils/phoneFormat";
 import { trackOnboardingError, trackOnboardingSubmit, trackOnboardingView } from "../../utils/healthEvents";
 import { getPostLoginPath } from "../../utils/auth";
+import { isGoalFlow } from "../../utils/onboardingGate";
 import { clearStoredReferralCode, digitsOnly, readStoredReferralCode, storeReferralCode } from "../../utils/referral";
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+import { API_BASE_URL } from "../../utils/apiBase";
 
-const schema = z.object({
-  phone: z.string().superRefine((value, ctx) => {
-    const message = phoneFormatError(value);
-    if (message) ctx.addIssue({ code: z.ZodIssueCode.custom, message });
-  }),
-  dateOfBirth: z
-    .string()
-    .min(1, "Date of birth is required")
-    .refine((val) => {
-      const birth = new Date(val);
-      if (Number.isNaN(birth.getTime())) return false;
-      const today = new Date();
-      let age = today.getFullYear() - birth.getFullYear();
-      const m = today.getMonth() - birth.getMonth();
-      if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) age -= 1;
-      return age >= 16;
-    }, "You must be at least 16 years old"),
-  gender: z
-    .string()
-    .min(1, "Please select your gender")
-    .refine(
-      (value) => ["Male", "Female", "Other", "Prefer not to say"].includes(value),
-      "Please select your gender"
-    ),
+const phoneField = z.string().superRefine((value, ctx) => {
+  const message = phoneFormatError(value);
+  if (message) ctx.addIssue({ code: z.ZodIssueCode.custom, message });
 });
 
 const genderField = z
@@ -98,10 +78,10 @@ const CompleteBasicInfo = () => {
   const phoneCaretRef = useRef(null);
   const userRef = useRef(user);
   userRef.current = user;
-  const goalFlow = user?.onboardingFlow === "goal";
+  const goalFlow = isGoalFlow(user);
 
   const resolver = useCallback(async (values, context, options) => {
-    const currentGoal = userRef.current?.onboardingFlow === "goal";
+    const currentGoal = isGoalFlow(userRef.current);
     return zodResolver(buildSchema(currentGoal))(values, context, options);
   }, []);
 
@@ -157,6 +137,7 @@ const CompleteBasicInfo = () => {
       dateOfBirth: user.dateOfBirth
         ? new Date(user.dateOfBirth).toISOString().split("T")[0]
         : "",
+      nationality: user.nationality || "",
       gender: user.gender || "",
     });
   }, [user, authLoading, reset]);

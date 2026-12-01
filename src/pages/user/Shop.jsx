@@ -15,6 +15,7 @@ import { trackEvent } from "../../utils/visitorEvents";
 import { healthSessionId, trackHealthEvent } from "../../utils/healthEvents";
 import { getShopShuffleSeed, shuffleOffersForSession } from "../../utils/shopShuffle";
 import { chargeForOffer, isGoalOffer, markRewardsSeen, rewardsAttention } from "../../utils/voucherGoal";
+import { isGoalFlow } from "../../utils/onboardingGate";
 import GoalPanel from "../../components/goal/GoalPanel";
 import skyBg from "../../assets/home/sky.jpg";
 import "../../components/homepage/homepage.css";
@@ -219,14 +220,11 @@ export default function Shop() {
       navigate("/login");
       return;
     }
-    const goalNeedsProfile = goal?.requiresProfile
-      && isGoalOffer(offer, goal)
-      && (!user.isRegistrationComplete || !user.isProfileComplete);
-    if (goalNeedsProfile) {
+    if (isGoalFlow(user) && (!user.isRegistrationComplete || !user.isProfileComplete)) {
       toast.error("Before you buy, finish a short profile.");
       return;
     }
-    if (!user?.isProfileComplete && user?.onboardingFlow !== "goal") {
+    if (!user?.isProfileComplete && !isGoalFlow(user)) {
       toast.error("Complete your profile to buy vouchers.");
       return;
     }

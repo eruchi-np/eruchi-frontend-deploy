@@ -17,6 +17,7 @@ import QuickPoll from "../../components/survey/QuickPoll";
 import SurveysEmptyReminder from "../../components/survey/SurveysEmptyReminder";
 import ProfileSurveySection from "../../components/sec/ProfileSurveySection";
 import GoalPanel from "../../components/goal/GoalPanel";
+import { isGoalFlow } from "../../utils/onboardingGate";
 import "../../components/onboarding/onboarding.css";
 import skyBg from "../../assets/home/sky.jpg";
 import "../../components/homepage/homepage.css";
@@ -60,7 +61,7 @@ export default function StandaloneSurveys() {
   const [showGoalTip, setShowGoalTip] = useState(false);
   const [showSpendNote, setShowSpendNote] = useState(false);
 
-  const goalReady = user?.onboardingFlow === "goal" && user?.firstGoalSet;
+  const goalReady = isGoalFlow(user) && user?.firstGoalSet;
   const awaitingFirstSurvey = Boolean(
     !user?.first_survey_completed && (user?.isProfileComplete || goalReady)
   );
@@ -128,13 +129,14 @@ export default function StandaloneSurveys() {
   useEffect(() => {
     if (nudgeHandledRef.current) return undefined;
     if (!user) return undefined;
-    if (user.onboardingFlow === "goal" && user.firstGoalSet) return undefined;
-    const goalStart = user.onboardingFlow === "goal" && user.firstGoalSet && !user.first_survey_completed;
-    if (!location.state?.firstSurveyNudge && !goalStart) return undefined;
     if (user.first_survey_completed) {
       nudgeHandledRef.current = true;
       return undefined;
     }
+    // Goal path: only right after first-goal pick. Classic: after PC1 via ProfileCompletionGuard.
+    const fromGoalPick = isGoalFlow(user) && user.firstGoalSet && location.state?.firstSurveyNudge;
+    const classicNudge = !isGoalFlow(user) && location.state?.firstSurveyNudge;
+    if (!fromGoalPick && !classicNudge) return undefined;
     nudgeHandledRef.current = true;
     const timer = window.setTimeout(() => setShowFirstSurveyNudge(true), 500);
     return () => window.clearTimeout(timer);
@@ -441,20 +443,6 @@ export default function StandaloneSurveys() {
                   </div>
                 </div>
                 <div className="surveys-list">
-                  {!user?.isProfileComplete ? (
-                    <SurveyRow
-                      survey={{
-                        _id: "pc1",
-                        title: "Complete your profile",
-                        description: "About you, your address and your household",
-                        estimatedMinutes: 5,
-                        credits: 10,
-                        isProfileSurvey: true,
-                        status: "published",
-                      }}
-                      onView={() => navigate("/complete-profile")}
-                    />
-                  ) : null}
                   {!user?.isRegistrationComplete ? (
                     <SurveyRow
                       survey={{
@@ -467,6 +455,20 @@ export default function StandaloneSurveys() {
                         status: "published",
                       }}
                       onView={() => navigate("/complete-basic-info")}
+                    />
+                  ) : null}
+                  {user?.isRegistrationComplete && !user?.isProfileComplete ? (
+                    <SurveyRow
+                      survey={{
+                        _id: "pc1",
+                        title: "Complete your profile",
+                        description: "About you, your address and your household",
+                        estimatedMinutes: 5,
+                        credits: 10,
+                        isProfileSurvey: true,
+                        status: "published",
+                      }}
+                      onView={() => navigate("/complete-profile")}
                     />
                   ) : null}
                 </div>

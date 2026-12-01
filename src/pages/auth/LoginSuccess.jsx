@@ -4,9 +4,7 @@ import { Loader2 } from 'lucide-react';
 import axios from 'axios';
 import { getPostLoginPath, persistAuthSession, rememberReturnPath } from '../../utils/auth';
 import { clearGoogleOAuthAttempt } from '../../utils/googleOAuth';
-
-const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
+import { API_BASE_URL } from '../../utils/apiBase';
 
 const LoginSuccess = () => {
   const navigate = useNavigate();

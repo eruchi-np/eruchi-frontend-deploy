@@ -6,7 +6,6 @@ import CreditRewardBadge from "../../components/onboarding/CreditRewardBadge";
 import { PROFILE_COMPLETION_1_CREDITS } from "../../utils/onboardingCredits";
 import { PROFILE_REFRESH_BODY } from "../../utils/profileRefreshCopy";
 import { useAuth } from "../../context/AuthContext";
-import { goToSurveyComplete } from "../../utils/surveyComplete";
 
 const CompleteProfile = ({ mode = "registration" }) => {
   const isRefresh = mode === "refresh";
@@ -14,27 +13,18 @@ const CompleteProfile = ({ mode = "registration" }) => {
   const { user, refreshUser } = useAuth();
   const refreshPays = isRefresh && user?.profileOutdated;
 
-  const handleProfileComplete = async (awarded = 0) => {
-    const firstGoalSurvey = user?.onboardingFlow === "goal" && !user.first_survey_completed;
+  const handleProfileComplete = async () => {
     window.dispatchEvent(new Event("profileComplete"));
     await refreshUser();
     if (isRefresh) {
       navigate("/profile", { replace: true });
       return;
     }
-    if (firstGoalSurvey) {
-      goToSurveyComplete(navigate, {
-        creditsEarned: Number(awarded) || PROFILE_COMPLETION_1_CREDITS,
-        previousStreak: user?.streakCount || 0,
-        streakCount: user?.streakCount || 0,
-        credits: (Number(user?.credits) || 0) + (Number(awarded) || 0),
-        streakBonus: 0,
-        firstSurvey: true,
-        source: "profile",
-      });
-      return;
-    }
-    navigate("/standalone-surveys", { replace: true });
+    // PC1 is like PC2 on the goal path — back to Surveys, no first-survey nudge.
+    navigate("/standalone-surveys", {
+      replace: true,
+      state: { scrollToCatalog: true },
+    });
   };
 
   return (

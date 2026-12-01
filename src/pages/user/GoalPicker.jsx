@@ -66,7 +66,10 @@ const GoalPicker = () => {
     try {
       await voucherAPI.setGoal(selected, { skipErrorToast: true });
       await refreshUser();
-      navigate("/standalone-surveys", { replace: true, state: { goalJustSet: true } });
+      navigate("/standalone-surveys", {
+        replace: true,
+        state: { goalJustSet: true, firstSurveyNudge: true, scrollToCatalog: true },
+      });
     } catch (err) {
       setError(err.response?.data?.message || "Could not set that goal.");
       setSaving(false);

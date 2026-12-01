@@ -35,6 +35,7 @@ const CreateSepSurvey = () => {
     toggleCluster,
     needsPublicWindow,
     handleQuestionChange,
+    patchQuestion,
     handleOptionChange,
     addOption,
     removeOption,
@@ -249,6 +250,7 @@ const CreateSepSurvey = () => {
             getQuestionTypeData={getQuestionTypeData}
             handleOptionChange={handleOptionChange}
             handleQuestionChange={handleQuestionChange}
+            patchQuestion={patchQuestion}
             handleRowChange={handleRowChange}
             metricTagOptions={metricTagOptions}
             moveOption={moveOption}

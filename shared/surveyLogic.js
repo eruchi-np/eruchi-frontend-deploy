@@ -12,6 +12,7 @@ export const OPS = {
   text_short: ['was_answered', 'was_not_answered'],
   text_long: ['was_answered', 'was_not_answered'],
   matrix_radio: [], // cannot trigger
+  number_breakdown: [], // cannot trigger
 };
 
 const OPTIONAL_OPS = ['was_answered', 'was_skipped'];
@@ -145,6 +146,13 @@ export function stabilizeLogicQuestions(questions) {
       };
     } else {
       next.options_from = null;
+    }
+    if (Array.isArray(q.variables)) {
+      next.variables = q.variables.map((variable) => {
+        if (!variable || variable.source !== 'answer' || !variable.question) return variable;
+        const mapped = idMap.get(String(variable.question));
+        return mapped ? { ...variable, question: mapped } : variable;
+      });
     }
     return next;
   });
@@ -502,7 +510,11 @@ export function filterResponsesToVisible(questions, responses, visibleIds) {
 
 export function allowedOperatorsFor(question) {
   if (!question) return [];
-  if (question.questionType === 'matrix_radio' || question.questionType === 'attention_check') {
+  if (
+    question.questionType === 'matrix_radio'
+    || question.questionType === 'number_breakdown'
+    || question.questionType === 'attention_check'
+  ) {
     return [];
   }
   const base = OPS[question.questionType] || [];
@@ -548,8 +560,12 @@ export function validateLogicOnQuestions(questions) {
         }
         const source = list.find((sq, si) => questionId(sq, si) === srcId);
         if (!source) return;
-        if (source.questionType === 'matrix_radio' || source.questionType === 'attention_check') {
-          errors.push(`Question ${index + 1}: rules cannot read matrix or attention-check questions.`);
+        if (
+          source.questionType === 'matrix_radio'
+          || source.questionType === 'number_breakdown'
+          || source.questionType === 'attention_check'
+        ) {
+          errors.push(`Question ${index + 1}: rules cannot read matrix, number breakdown, or attention-check questions.`);
           return;
         }
         const allowed = allowedOperatorsFor(source);

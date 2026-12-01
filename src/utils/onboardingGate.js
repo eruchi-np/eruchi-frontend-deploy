@@ -24,7 +24,21 @@ const FUNNEL_PUBLIC = [
   "/privacy-policy",
 ];
 
-export const isGoalFlow = (user) => user?.onboardingFlow === "goal";
+const registrationDone = (user) =>
+  user?.isRegistrationComplete === true
+  || !!(user?.phone && user?.dateOfBirth && user?.gender);
+
+/**
+ * Sprint 13 funnel for anyone who has not finished Step 2 + PC1.
+ * Explicit classic only sticks once registration or profile is already done.
+ */
+export const resolveOnboardingFlow = (user) => {
+  if (!user) return "classic";
+  if (!registrationDone(user) && !user.isProfileComplete) return "goal";
+  return user.onboardingFlow === "goal" ? "goal" : "classic";
+};
+
+export const isGoalFlow = (user) => resolveOnboardingFlow(user) === "goal";
 
 export const goalFunnelPath = (user) => {
   if (!isGoalFlow(user)) return null;

@@ -7,11 +7,21 @@ import {
   surveyHasLogic,
   validateLogicOnQuestions,
 } from '../../../utils/surveyLogic';
+import {
+  normalizeStoredVariables,
+  validateQuestionVariables,
+  variableStandIn,
+  variableTextLength,
+  withStableQuestionIds,
+} from '../../../utils/surveyVariables';
 
 export const snapshotForm = (formData) => JSON.stringify(formData);
 
 const optionTexts = (options) =>
   (options || []).map((option) => optionLabel(option)).filter(Boolean);
+
+const authored = (text, variables, questions) =>
+  plainSurveyText(variableStandIn(text, variables, questions));
 
 export const validateSurveyForm = (
   formData,
@@ -108,9 +118,9 @@ export const validateSurveyForm = (
     }
   }
 
-  const questionTexts = formData.questions.map((q) => plainSurveyText(q.questionText));
+  const questionTexts = formData.questions.map((q) => authored(q.questionText, q.variables, formData.questions));
   if (questionTexts.some((text) => !text)) return fail('All questions must have text');
-  if (questionTexts.some((text) => text.length > 200)) {
+  if (formData.questions.some((q) => variableTextLength(q.questionText) > 200)) {
     return fail('Question text must be 200 characters or less');
   }
   if (new Set(questionTexts).size !== questionTexts.length) {
@@ -141,17 +151,35 @@ export const validateSurveyForm = (
     return fail('Matrix questions need at least one row and one column option');
   }
 
+  const invalidBreakdowns = formData.questions.filter((q) =>
+    q.questionType === 'number_breakdown'
+    && !(q.rows || []).map((row) => String(row).trim()).filter(Boolean).length
+  );
+  if (invalidBreakdowns.length) return fail('Number break down questions need at least one row');
+
+  const badBreakdownTotals = formData.questions.filter((q) => {
+    if (q.questionType !== 'number_breakdown' || q.requireTotal === false) return false;
+    if (q.totalTarget === '' || q.totalTarget == null) return true;
+    const target = Number(q.totalTarget);
+    return !Number.isInteger(target) || target < 0;
+  });
+  if (badBreakdownTotals.length) return fail('Total X must be a whole number, 0 or greater');
+
   const duplicateLabels = formData.questions.some((q) => {
-    if (!['single_checkbox', 'multiple_checkbox', 'attention_check', 'likert', 'matrix_radio'].includes(q.questionType)) {
+    if (!['single_checkbox', 'multiple_checkbox', 'attention_check', 'likert', 'matrix_radio', 'number_breakdown'].includes(q.questionType)) {
       return false;
     }
-    const options = optionTexts(q.options);
+    const options = (q.options || [])
+      .map((option) => authored(optionLabel(option), q.variables, formData.questions))
+      .filter(Boolean);
     if (new Set(options).size !== options.length) return true;
-    if (q.questionType !== 'matrix_radio') return false;
-    const rows = (q.rows || []).map((row) => String(row).trim()).filter(Boolean);
+    if (q.questionType !== 'matrix_radio' && q.questionType !== 'number_breakdown') return false;
+    const rows = (q.rows || [])
+      .map((row) => authored(row, q.variables, formData.questions))
+      .filter(Boolean);
     return new Set(rows).size !== rows.length;
   });
-  if (duplicateLabels) return fail('Options and matrix rows must be unique');
+  if (duplicateLabels) return fail('Options and rows must be unique');
 
   const invalidSliders = formData.questions.filter((q) => {
     if (q.questionType !== 'slider') return false;
@@ -170,6 +198,9 @@ export const validateSurveyForm = (
   });
   if (badAttention) return fail('An attention check needs its correct option');
 
+  const variableCheck = validateQuestionVariables(withStableQuestionIds(formData.questions));
+  if (!variableCheck.ok) return fail(variableCheck.errors[0]);
+
   if (status === 'published' || !asDraft) {
     const logicCheck = validateLogicOnQuestions(formData.questions);
     if (!logicCheck.ok) return fail(logicCheck.errors[0]);
@@ -179,7 +210,7 @@ export const validateSurveyForm = (
 };
 
 export const buildSurveyQuestions = (questions) =>
-  questions.map((q) => {
+  withStableQuestionIds(questions).map((q) => {
     const base = {
       _id: q._id,
       questionText: sanitizeSurveyMarkup(q.questionText),
@@ -208,6 +239,12 @@ export const buildSurveyQuestions = (questions) =>
       base.rows = (q.rows || []).map((r) => String(r).trim()).filter(Boolean);
       base.maxSelections = 1;
     }
+    if (q.questionType === 'number_breakdown') {
+      base.rows = (q.rows || []).map((r) => String(r).trim()).filter(Boolean);
+      base.requireTotal = q.requireTotal !== false;
+      const target = Number(q.totalTarget);
+      base.totalTarget = Number.isInteger(target) && target >= 0 ? target : 100;
+    }
     if (
       q.questionType === 'single_checkbox'
       || q.questionType === 'multiple_checkbox'
@@ -226,6 +263,12 @@ export const buildSurveyQuestions = (questions) =>
       base.options_from = from;
       if (!base.options?.length) base.options = [];
     }
+    base.variables = normalizeStoredVariables({
+      questionText: base.questionText,
+      options: base.options || [],
+      rows: base.rows || [],
+      variables: q.variables,
+    });
     return base;
   });
 

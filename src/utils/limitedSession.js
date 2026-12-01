@@ -11,6 +11,12 @@ const SN_PROFILE_PATHS = [
   '/complete-profile',
 ];
 
+const SN_ONBOARDING_PATHS = [
+  '/onboarding/birthday',
+  '/onboarding/categories',
+  '/onboarding/goal',
+];
+
 export const isLimitedSessionAllowedPath = (pathname, mode) => {
   if (!mode) return true;
   const path = String(pathname || '');
@@ -22,6 +28,7 @@ export const isLimitedSessionAllowedPath = (pathname, mode) => {
 
   if (mode === 'sn') {
     if (SN_PROFILE_PATHS.some((p) => path === p || path.startsWith(`${p}/`))) return true;
+    if (SN_ONBOARDING_PATHS.some((p) => path === p || path.startsWith(`${p}/`))) return true;
   }
 
   return false;

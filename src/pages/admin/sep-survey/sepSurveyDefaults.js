@@ -1,4 +1,5 @@
-import { Type, FileText, CheckSquare, ListOrdered, Sliders, Users, Target, Table2, ShieldAlert } from 'lucide-react';
+import { Type, FileText, CheckSquare, ListOrdered, Sliders, Users, Target, Table2, ShieldAlert, Hash } from 'lucide-react';
+import { withStableQuestionIds } from '../../../utils/surveyVariables';
 
 export const SATISFACTION_SCALE = [
   'Completely satisfied',
@@ -11,6 +12,8 @@ export const SATISFACTION_SCALE = [
 
 export const DEFAULT_MATRIX_ROWS = ['Sales process', 'Onboarding', 'Product support'];
 
+export const DEFAULT_BREAKDOWN_ROWS = ['Row 1', 'Row 2', 'Row 3'];
+
 export const EMPTY_QUESTION = {
   questionText: '',
   questionType: 'text_short',
@@ -19,6 +22,8 @@ export const EMPTY_QUESTION = {
   maxSelections: 1,
   minValue: 0,
   maxValue: 5,
+  requireTotal: true,
+  totalTarget: 100,
   isRequired: true,
   metricTag: 'none',
   attentionCheck: false,
@@ -27,6 +32,7 @@ export const EMPTY_QUESTION = {
   show_if: null,
   end_after_if: null,
   options_from: null,
+  variables: [],
 };
 
 export const createEmptyFormData = () => ({
@@ -47,7 +53,7 @@ export const createEmptyFormData = () => ({
   alsoPublishToOthers: false,
   clusterSendAt: new Date().toISOString().slice(0, 16),
   clusterIds: [],
-  questions: [{ ...EMPTY_QUESTION }]
+  questions: withStableQuestionIds([{ ...EMPTY_QUESTION }])
 });
 
 export const EMPTY_POLL_QUESTION = {
@@ -64,7 +70,8 @@ export const questionTypes = [
   { value: 'likert', label: 'Likert Scale', icon: ListOrdered, description: 'Pick one on a scale' },
   { value: 'multiple_checkbox', label: 'Multiple Choice', icon: CheckSquare, description: 'Pick multiple' },
   { value: 'slider', label: 'Slider', icon: Sliders, description: 'Range selection' },
-  { value: 'matrix_radio', label: 'Matrix', icon: Table2, description: 'One choice per row' }
+  { value: 'matrix_radio', label: 'Matrix', icon: Table2, description: 'One choice per row' },
+  { value: 'number_breakdown', label: 'Number Break Down', icon: Hash, description: 'A number on each row' }
 ];
 
 export const metricTagOptions = [

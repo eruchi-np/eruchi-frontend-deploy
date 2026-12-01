@@ -46,7 +46,7 @@ const CompleteAdditionalProfile = ({ mode = "registration" }) => {
     }
     navigate("/standalone-surveys", {
       replace: true,
-      state: { scrollToCatalog: true, firstSurveyNudge: true },
+      state: { scrollToCatalog: true },
     });
   };
 

@@ -1,7 +1,7 @@
 import React, { useEffect } from "react";
 import { createPortal } from "react-dom";
 
-export default function FirstSurveyNudge({ open, onClose }) {
+export default function FirstSurveyNudge({ open, onClose, variant = "classic" }) {
   useEffect(() => {
     if (!open) return undefined;
     const prev = document.body.style.overflow;

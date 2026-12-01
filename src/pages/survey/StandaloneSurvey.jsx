@@ -11,9 +11,12 @@ import "../../components/survey/surveyFlow.css";
 import { ArrowIcon, CheckIcon, WarnIcon } from "./surveyTake/icons";
 import SliderField from "./surveyTake/SliderField";
 import MatrixFlow from "./surveyTake/MatrixFlow";
+import NumberBreakdown from "./surveyTake/NumberBreakdown";
 import useStandaloneSurvey from "./surveyTake/useStandaloneSurvey";
 import { choiceLabel } from "./surveyTake/validation";
+import { breakdownMessage } from "@shared/numberBreakdown.js";
 import { questionId } from "../../utils/surveyLogic";
+import { resolveSurveyMarkup, resolveSurveyText } from "../../utils/surveyVariables";
 import FieldReveal from "../../components/onboarding/FieldReveal";
 
 export default function StandaloneSurvey({ previewMode = false, previewSurvey = null, onExitPreview = null }) {
@@ -43,11 +46,20 @@ export default function StandaloneSurvey({ previewMode = false, previewSurvey = 
     handleChange,
     handleCheckbox,
     handleQuestionFocus,
+    breakdownLeft,
     scrollToQuestion,
     requestSubmit,
     handleSubmit,
     exitSurvey,
   } = useStandaloneSurvey({ previewMode, previewSurvey, onExitPreview });
+  const variableContext = {
+    profile: user,
+    questions: survey?.questions || questions,
+    responses,
+    visibleIds: visibleIdSet,
+  };
+  const fillText = (text, variables) => resolveSurveyText(text, variables, variableContext);
+  const fillMarkup = (text, variables) => resolveSurveyMarkup(text, variables, variableContext);
 
   const visibleJumpIds = questions.reduce((ids, q, i) => {
     if (visibleIdSet.has(questionId(q, i))) ids.push(String(q._id || i));
@@ -263,7 +275,7 @@ export default function StandaloneSurvey({ previewMode = false, previewSurvey = 
                   </span>
                   <div>
                     <h2 className="q-t" id={titleId}>
-                      <SurveyRichText text={q.questionText} />
+                      <SurveyRichText text={fillMarkup(q.questionText, q.variables)} />
                       {optional ? <span className="tag">Optional</span> : null}
                     </h2>
 
@@ -296,7 +308,7 @@ export default function StandaloneSurvey({ previewMode = false, previewSurvey = 
                                   onChange={() => handleChange(q.questionText, label)}
                                 />
                                 <span className="rb" />
-                                <span>{label}</span>
+                                <span>{fillText(label, q.variables)}</span>
                               </label>
                             );
                           })}
@@ -331,7 +343,7 @@ export default function StandaloneSurvey({ previewMode = false, previewSurvey = 
                                       handleChange(q.questionText, stored)
                                     }
                                   />
-                                  <span>{label}</span>
+                                  <span>{fillText(label, q.variables)}</span>
                                 </label>
                               );
                             })}
@@ -360,7 +372,7 @@ export default function StandaloneSurvey({ previewMode = false, previewSurvey = 
                                     }
                                   />
                                   <span className="rb" />
-                                  <span>{label}</span>
+                                  <span>{fillText(label, q.variables)}</span>
                                 </label>
                               );
                             })}
@@ -394,7 +406,7 @@ export default function StandaloneSurvey({ previewMode = false, previewSurvey = 
                                 <span className="cb">
                                   <CheckIcon />
                                 </span>
-                                <span>{label}</span>
+                                <span>{fillText(label, q.variables)}</span>
                               </label>
                             );
                           })}
@@ -437,15 +449,32 @@ export default function StandaloneSurvey({ previewMode = false, previewSurvey = 
 
                       {q.questionType === "matrix_radio" && (
                         <MatrixFlow
-                          rows={q.rows || []}
-                          columns={q.options || []}
+                          rows={(q.rows || []).map((row) => ({
+                            id: String(row),
+                            label: fillText(String(row), q.variables),
+                          }))}
+                          columns={(q.options || []).map((opt) => ({
+                            id: opt?.id != null ? String(opt.id) : choiceLabel(opt),
+                            label: fillText(choiceLabel(opt), q.variables),
+                          }))}
                           value={val || {}}
                           namePrefix={qId}
                           onChange={(next) => handleChange(q.questionText, next)}
                         />
                       )}
 
-                      {isBad ? (
+                      {q.questionType === "number_breakdown" && (
+                        <NumberBreakdown
+                          question={q}
+                          value={val || {}}
+                          namePrefix={qId}
+                          labelFor={(row) => fillText(row, q.variables)}
+                          showShortfall={isBad || breakdownLeft.has(q.questionText)}
+                          onChange={(next) => handleChange(q.questionText, next)}
+                        />
+                      )}
+
+                      {isBad && !breakdownMessage(q, val, { showShortfall: true }) ? (
                         <div className="err" role="alert">
                           <WarnIcon />
                           <span>Please answer this question.</span>
