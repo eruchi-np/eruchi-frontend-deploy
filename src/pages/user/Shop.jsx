@@ -14,6 +14,8 @@ import { parsePage, writeSearchParams } from "../../utils/searchParams";
 import { trackEvent } from "../../utils/visitorEvents";
 import { healthSessionId, trackHealthEvent } from "../../utils/healthEvents";
 import { getShopShuffleSeed, shuffleOffersForSession } from "../../utils/shopShuffle";
+import { chargeForOffer, isGoalOffer, markRewardsSeen, rewardsAttention } from "../../utils/voucherGoal";
+import GoalPanel from "../../components/goal/GoalPanel";
 import skyBg from "../../assets/home/sky.jpg";
 import "../../components/homepage/homepage.css";
 import "../../components/shop/shop.css";
@@ -42,6 +44,8 @@ export default function Shop() {
   const [recommendedTick, setRecommendedTick] = useState(0);
   const [userCredits, setUserCredits] = useState(Number(user?.credits) || 0);
   const [avgSurveyCredits, setAvgSurveyCredits] = useState(null);
+  const [goal, setGoal] = useState(null);
+  const [settingGoal, setSettingGoal] = useState(false);
   const [loadingOffers, setLoadingOffers] = useState(true);
   const [fetchError, setFetchError] = useState(null);
   const [retryTick, setRetryTick] = useState(0);
@@ -115,12 +119,15 @@ export default function Shop() {
       setLoadingOffers(true);
       setFetchError(null);
       try {
-        const [offersResult, profileResult] = await Promise.allSettled([
+        const [offersResult, profileResult, goalResult] = await Promise.allSettled([
           voucherAPI.getOffers({
             all: 1,
             skipErrorToast: true,
           }),
           userAPI.getProfile({ skipAuthRedirect: true, skipErrorToast: true }),
+          user
+            ? voucherAPI.getGoal({ skipAuthRedirect: true, skipErrorToast: true })
+            : Promise.resolve(null),
         ]);
 
         if (cancelled) return;
@@ -137,6 +144,14 @@ export default function Shop() {
         setVoucherOffers(Array.isArray(responseData) ? responseData : []);
         const avg = Number(offersRes.data?.avgSurveyCredits);
         setAvgSurveyCredits(Number.isFinite(avg) && avg > 0 ? avg : null);
+        if (goalResult.status === "fulfilled" && goalResult.value) {
+          const payload = goalResult.value.data || {};
+          const nextGoal = payload.goal || null;
+          setGoal(nextGoal);
+          markRewardsSeen(rewardsAttention(nextGoal, payload.slotOpen, payload.slotAt));
+        } else if (!user) {
+          setGoal(null);
+        }
 
         if (profileResult.status === "fulfilled" && profileResult.value) {
           const profileRes = profileResult.value;
@@ -197,7 +212,32 @@ export default function Shop() {
 
   const handleSelectOffer = (offer, index = 0, receivedVia = "shop") => {
     if (!user || user.limitedSession) {
-      toast.error("Please log in to redeem vouchers.");
+      toast.error("Please log in to buy vouchers.");
+      rememberReturnPath(
+        `${window.location.pathname}${window.location.search}${window.location.hash}`
+      );
+      navigate("/login");
+      return;
+    }
+    const goalNeedsProfile = goal?.requiresProfile
+      && isGoalOffer(offer, goal)
+      && (!user.isRegistrationComplete || !user.isProfileComplete);
+    if (goalNeedsProfile) {
+      toast.error("Before you buy, finish a short profile.");
+      return;
+    }
+    if (!user?.isProfileComplete && user?.onboardingFlow !== "goal") {
+      toast.error("Complete your profile to buy vouchers.");
+      return;
+    }
+    setSelectedIndex(index);
+    setSelectedVia(receivedVia);
+    setSelectedOffer(offer);
+  };
+
+  const handleSetGoal = async (offer) => {
+    if (!user || user.limitedSession) {
+      toast.error("Please log in to set a goal.");
       rememberReturnPath(
         `${window.location.pathname}${window.location.search}${window.location.hash}`
       );
@@ -205,12 +245,19 @@ export default function Shop() {
       return;
     }
     if (!user?.isProfileComplete) {
-      toast.error("Complete your profile to redeem vouchers.");
+      toast.error("Complete your profile to set a goal.");
       return;
     }
-    setSelectedIndex(index);
-    setSelectedVia(receivedVia);
-    setSelectedOffer(offer);
+    setSettingGoal(true);
+    try {
+      const res = await voucherAPI.setGoal(offer._id, { skipErrorToast: true });
+      setGoal(res.data?.goal || null);
+      toast.success("Goal set for the next 14 days.");
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Could not set that goal.");
+    } finally {
+      setSettingGoal(false);
+    }
   };
 
   const goSurveys = () => {
@@ -247,9 +294,9 @@ export default function Shop() {
       vouchers = vouchers
         .filter(
           (offer) =>
-            isOfferAvailable(offer) && (Number(offer.creditsRequired) || 0) <= credits
+            isOfferAvailable(offer) && chargeForOffer(offer, goal) <= credits
         )
-        .sort((a, b) => (a.creditsRequired || 0) - (b.creditsRequired || 0));
+        .sort((a, b) => chargeForOffer(a, goal) - chargeForOffer(b, goal));
     } else if (sortOrder === "latest") {
       vouchers = [...vouchers].sort((a, b) =>
         String(b.createdAt || "").localeCompare(String(a.createdAt || ""))
@@ -260,7 +307,7 @@ export default function Shop() {
     }
 
     return vouchers;
-  }, [searchDraft, sortOrder, voucherOffers, userCredits]);
+  }, [searchDraft, sortOrder, voucherOffers, userCredits, goal]);
 
   const listPage = searchDraft === search ? catalogPage : 1;
   const catalogTotal = filteredCatalog.length;
@@ -330,6 +377,21 @@ export default function Shop() {
 
         <div className="home-sheet shop-sheet">
         <div className="shop-catalog">
+          {user ? (
+            <GoalPanel
+              goal={goal}
+              invite={!goal}
+              action={goal ? (
+                <button type="button" className="home-pill home-pill-white" onClick={() => navigate("/standalone-surveys")}>
+                  Find a survey
+                </button>
+              ) : (
+                <button type="button" className="home-pill home-pill-blue" onClick={() => navigate("/goal")}>
+                  Pick my goal
+                </button>
+              )}
+            />
+          ) : null}
           {recommendedOffers.length > 0 && (
             <section className="shop-recommended" aria-label="Recommended for you">
               <div className="shop-title-row">
@@ -349,6 +411,8 @@ export default function Shop() {
                       index={idx}
                       userCredits={isLoggedIn ? userCredits : undefined}
                       avgSurveyCredits={avgSurveyCredits}
+                      goal={goal}
+                      settingGoal={settingGoal}
                       onRedeem={(offer, index) => handleSelectOffer(offer, index, "shop_recommended")}
                       onViewStore={(businessId) => navigate(`/shop/merchant/${businessId}`)}
                     />
@@ -448,6 +512,8 @@ export default function Shop() {
                       index={rangeStart + idx}
                       userCredits={isLoggedIn ? userCredits : undefined}
                       avgSurveyCredits={avgSurveyCredits}
+                      goal={goal}
+                      settingGoal={settingGoal}
                       onRedeem={handleSelectOffer}
                       onViewStore={(businessId) => navigate(`/shop/merchant/${businessId}`)}
                     />
@@ -515,6 +581,11 @@ export default function Shop() {
           index={selectedIndex}
           receivedVia={selectedVia}
           userCredits={userCredits}
+          goal={goal}
+          onRedeemed={() => {
+            const spent = chargeForOffer(selectedOffer, goal);
+            setUserCredits((current) => Math.max(0, Number(current) - spent));
+          }}
           onClose={() => setSelectedOffer(null)}
           onSuccess={() => {
             setSelectedOffer(null);

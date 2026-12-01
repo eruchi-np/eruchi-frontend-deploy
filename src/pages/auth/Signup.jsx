@@ -31,10 +31,18 @@ const formSchema = z
       .regex(/\d/, "Password must include a number"),
     confirmPassword: z.string().min(1, "Confirm Password is required"),
     email: z.string().email("Invalid email address"),
-    nationality: z.preprocess(
-      (value) => (value === "" || value == null ? undefined : value),
-      z.enum(["Nepali", "Other"]).optional()
-    ),
+    dateOfBirth: z
+      .string()
+      .min(1, "Date of birth is required")
+      .refine((val) => {
+        const birth = new Date(val);
+        if (Number.isNaN(birth.getTime())) return false;
+        const today = new Date();
+        let age = today.getFullYear() - birth.getFullYear();
+        const month = today.getMonth() - birth.getMonth();
+        if (month < 0 || (month === 0 && today.getDate() < birth.getDate())) age -= 1;
+        return age >= 16;
+      }, "You must be at least 16 years old"),
     termsAccepted: z.literal(true, {
       errorMap: () => ({ message: "You must accept the terms, conditions, and privacy policy" }),
     }),
@@ -91,7 +99,7 @@ const Signup = () => {
   const passwordValue = watch("password") || "";
   const confirmPasswordValue = watch("confirmPassword") || "";
   const showPasswords = emailValue.includes("@");
-  const showNationality =
+  const showBirthday =
     showPasswords && passwordValue.length > 0 && passwordValue === confirmPasswordValue;
 
   useEffect(() => {
@@ -114,7 +122,7 @@ const Signup = () => {
         password: data.password,
         firstName: data.firstName,
         lastName: data.lastName,
-        nationality: data.nationality || null,
+        dateOfBirth: data.dateOfBirth,
         promotionalEmails: data.promotionalEmails === true,
         ...(acquisition ? { acquisition } : {}),
         ...(visitorId ? { visitorId } : {}),
@@ -228,19 +236,16 @@ const Signup = () => {
             </div>
           </FieldReveal>
 
-          <FieldReveal open={showNationality}>
-            <div className="onboard-field">
-              <label htmlFor="nationality">Nationality</label>
-              <select
-                id="nationality"
-                {...register("nationality")}
-                defaultValue=""
-                tabIndex={showNationality ? undefined : -1}
-              >
-                <option value="">Select nationality</option>
-                <option value="Nepali">Nepali</option>
-                <option value="Other">Other</option>
-              </select>
+          <FieldReveal open={showBirthday}>
+            <div className={`onboard-field ${errors.dateOfBirth ? "is-error" : ""}`}>
+              <label htmlFor="dateOfBirth">Date of birth</label>
+              <input
+                id="dateOfBirth"
+                type="date"
+                tabIndex={showBirthday ? undefined : -1}
+                {...register("dateOfBirth")}
+              />
+              {errors.dateOfBirth && <p className="onboard-error">{errors.dateOfBirth.message}</p>}
             </div>
           </FieldReveal>
 

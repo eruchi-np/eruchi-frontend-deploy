@@ -13,6 +13,7 @@ export default function SurveySettings({
   kindOptions,
   needsPublicWindow,
   statusOptions,
+  surveyId = null,
   toggleCluster,
   visibilityOptions,
   structureLocked = false,
@@ -53,6 +54,22 @@ export default function SurveySettings({
             </div>
 
             <div className="p-6 space-y-6">
+              <div>
+                <label className="block text-sm font-semibold text-gray-900 mb-2">
+                  Survey ID
+                </label>
+                <input
+                  type="text"
+                  value={surveyId || ''}
+                  readOnly
+                  className="w-full px-4 py-3 bg-gray-100 border border-gray-200 rounded-xl text-gray-700 font-mono text-sm"
+                  placeholder="Appears after the first save"
+                />
+                <p className="text-xs text-gray-500 mt-1.5">
+                  Primary key for this survey. Visible to admins after it is saved.
+                </p>
+              </div>
+
               <div>
                 <label className="block text-sm font-semibold text-gray-900 mb-2">
                   Survey Title <span className="text-red-500">*</span>

@@ -4,6 +4,7 @@ import { Loader2 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { isStaffAdmin } from '../../utils/adminRoles';
 import { rememberReturnPath } from '../../utils/auth';
+import { goalFunnelPath, isGoalFlow, isGoalFunnelStep } from '../../utils/onboardingGate';
 import { isLimitedSessionAllowedPath } from '../../utils/limitedSession';
 
 const ProtectedRoute = ({ children, requireProfileComplete = false }) => {
@@ -36,6 +37,14 @@ const ProtectedRoute = ({ children, requireProfileComplete = false }) => {
   ) {
     rememberReturnPath(location);
     return <Navigate to="/login" state={{ from: location }} replace />;
+  }
+
+  if (isGoalFlow(user)) {
+    const funnel = goalFunnelPath(user);
+    if (funnel && !isGoalFunnelStep(location.pathname, user)) {
+      return <Navigate to={funnel} replace />;
+    }
+    return children;
   }
 
   if (isCompletionRoute) {

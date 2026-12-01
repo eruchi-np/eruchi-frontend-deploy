@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { goalFunnelPath, isGoalFlow } from './onboardingGate';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
 
@@ -112,6 +113,11 @@ export const isAuthenticated = () => {
  */
 export const getPostLoginPath = (user, fallback) => {
   if (!user) return '/';
+  const funnel = goalFunnelPath(user);
+  if (funnel) return funnel;
+  if (isGoalFlow(user)) {
+    return consumeReturnPath() || pathFromLocation(fallback) || '/standalone-surveys';
+  }
   if (!user.isRegistrationComplete) return '/complete-basic-info';
   if (!user.isProfileComplete) return '/complete-profile';
   return consumeReturnPath() || pathFromLocation(fallback) || '/';

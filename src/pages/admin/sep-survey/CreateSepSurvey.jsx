@@ -19,6 +19,7 @@ const CreateSepSurvey = () => {
     clusters,
     clustersLoading,
     formData,
+    activeSurveyId,
     isSprint,
     sprintDay,
     isEditMode,
@@ -86,6 +87,7 @@ const CreateSepSurvey = () => {
   };
 
   const summaryItems = [
+    { label: 'Survey ID', value: activeSurveyId || '—' },
     { label: 'Title', value: formData.title?.trim() || '—' },
     { label: 'Description', value: descriptionPreview },
     ...(!isSprint
@@ -232,6 +234,7 @@ const CreateSepSurvey = () => {
             kindOptions={kindOptions}
             needsPublicWindow={needsPublicWindow}
             statusOptions={statusOptions}
+            surveyId={activeSurveyId}
             toggleCluster={toggleCluster}
             visibilityOptions={visibilityOptions}
             structureLocked={logicTextOnlyLocked}

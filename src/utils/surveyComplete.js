@@ -27,6 +27,8 @@ export function completionFromSubmitResponse(res, fallback = {}) {
         : undefined,
     streakBonus: toNumber(data.streakBonus ?? fallback.streakBonus, 0),
     kind: data.kind || fallback.kind || "normal",
+    firstSurvey: Boolean(data.firstSurvey ?? fallback.firstSurvey),
+    source: data.source || fallback.source || "survey",
   };
 }
 
@@ -39,6 +41,8 @@ export function goToSurveyComplete(
     previousStreak: toNumber(previousStreak, 0),
     streakBonus: toNumber(streakBonus, 0),
     kind: kind === "daily" ? "daily" : "normal",
+    firstSurvey: firstSurvey === true,
+    source: source === "profile" ? "profile" : "survey",
     completedAt: Date.now(),
     promptId: crypto.randomUUID(),
   };

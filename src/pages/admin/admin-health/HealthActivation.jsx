@@ -349,6 +349,11 @@ export function Activation({ data }) {
           sub="Of people shown the Android prompt. Team accounts are left out."
         />
       </div>
+      {data.C9?.pwa?.prompted || data.C9?.notifications?.prompted ? (
+        <p className="text-sm text-gray-600 -mt-2">
+          Both prompts shown: {int(data.C9?.overlapShown)} people
+        </p>
+      ) : null}
       <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <Mini label="Effective acquired" value={int(data.A4.total)} sub={`As of ${when(data.A4.asOf)}`} tone="info" />
         <Mini

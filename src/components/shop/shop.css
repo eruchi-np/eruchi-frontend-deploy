@@ -561,6 +561,75 @@ button.shop-card-back-title {
   color: rgba(255, 255, 255, 0.78);
 }
 
+.shop-card-goal,
+.shop-card-goal-actions {
+  width: 100%;
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.shop-card-goal-actions .shop-card-meta {
+  margin-top: 0;
+  padding-top: 0;
+}
+
+.shop-card-goal-count,
+.shop-card-goal-price {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+.shop-card-goal-track {
+  width: min(100%, 11rem);
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.28);
+  overflow: hidden;
+}
+
+.shop-card-goal-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #fff;
+}
+
+.shop-card-goal-left,
+.shop-card-goal-note {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.shop-card-goal-set {
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  border-radius: 999px;
+  height: 34px;
+  padding: 0 16px;
+}
+
+.shop-card-goal-set:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
 .shop-card-back-title {
   margin: 0;
   flex: none;
@@ -602,9 +671,21 @@ button.shop-card-back-title {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
+  gap: 8px;
   width: 100%;
   margin: 2px 0 0;
   flex: none;
+}
+
+.shop-goal-tag {
+  display: inline-flex;
+  align-self: flex-start;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #fff;
+  color: #0c1520;
+  font-size: 12px;
+  font-weight: 700;
 }
 
 .shop-card-redeem {

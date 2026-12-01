@@ -42,6 +42,7 @@ const SecProfile = ({ mode = 'first' }) => {
       credits: (Number(user?.credits) || 0) + (Number(awarded) || 0),
       streakBonus: 0,
       kind: 'normal',
+      firstSurvey: !user?.first_survey_completed,
     });
   };
 

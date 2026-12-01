@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useLayoutEffect, useRef } from "react";
+import React, { useState, useEffect, useLayoutEffect, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { useForm, Controller } from "react-hook-form";
 import { z } from "zod";
@@ -50,6 +50,40 @@ const schema = z.object({
     ),
 });
 
+const genderField = z
+  .string()
+  .min(1, "Please select your gender")
+  .refine(
+    (value) => ["Male", "Female", "Other", "Prefer not to say"].includes(value),
+    "Please select your gender"
+  );
+
+const dateOfBirthField = z
+  .string()
+  .min(1, "Date of birth is required")
+  .refine((val) => {
+    const birth = new Date(val);
+    if (Number.isNaN(birth.getTime())) return false;
+    const today = new Date();
+    let age = today.getFullYear() - birth.getFullYear();
+    const m = today.getMonth() - birth.getMonth();
+    if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) age -= 1;
+    return age >= 16;
+  }, "You must be at least 16 years old");
+
+const buildSchema = (goalFlow) =>
+  z.object({
+    phone: phoneField,
+    gender: genderField,
+    ...(goalFlow
+      ? {
+          nationality: z.enum(["Nepali", "Other"], {
+            errorMap: () => ({ message: "Please select your nationality" }),
+          }),
+        }
+      : { dateOfBirth: dateOfBirthField }),
+  });
+
 const CompleteBasicInfo = () => {
   const { user, refreshUser, loading: authLoading } = useAuth();
   const navigate = useNavigate();
@@ -62,6 +96,14 @@ const CompleteBasicInfo = () => {
   const hydratedUserIdRef = useRef(null);
   const phoneInputRef = useRef(null);
   const phoneCaretRef = useRef(null);
+  const userRef = useRef(user);
+  userRef.current = user;
+  const goalFlow = user?.onboardingFlow === "goal";
+
+  const resolver = useCallback(async (values, context, options) => {
+    const currentGoal = userRef.current?.onboardingFlow === "goal";
+    return zodResolver(buildSchema(currentGoal))(values, context, options);
+  }, []);
 
   const {
     register,
@@ -71,7 +113,7 @@ const CompleteBasicInfo = () => {
     formState: { errors },
     reset,
   } = useForm({
-    resolver: zodResolver(schema),
+    resolver,
     mode: "onBlur",
     reValidateMode: "onBlur",
     defaultValues: {
@@ -79,6 +121,7 @@ const CompleteBasicInfo = () => {
       dateOfBirth: user?.dateOfBirth
         ? new Date(user.dateOfBirth).toISOString().split("T")[0]
         : "",
+      nationality: user?.nationality || "",
       gender: user?.gender || "",
     },
   });
@@ -149,7 +192,9 @@ const CompleteBasicInfo = () => {
         `${API_BASE_URL}/users/me/basic-profile`,
         {
           phone: localPhoneDigits(data.phone),
-          dateOfBirth: data.dateOfBirth,
+          ...(goalFlow
+            ? { nationality: data.nationality }
+            : { dateOfBirth: data.dateOfBirth }),
           gender: data.gender,
           ...(canEnterReferral && hasReferral === "yes" ? { referralCode: enteredCode } : {}),
         },
@@ -160,7 +205,7 @@ const CompleteBasicInfo = () => {
       toast.success(`Saved — ${BASIC_DETAILS_CREDITS} Ruchi Credits added.`);
       trackOnboardingSubmit("step2");
       await refreshUser();
-      navigate("/complete-profile", { replace: true });
+      navigate(goalFlow ? "/standalone-surveys" : "/complete-profile", { replace: true });
     } catch (err) {
       console.error("[ERROR] Failed to update basic profile:", err);
 
@@ -244,11 +289,23 @@ const CompleteBasicInfo = () => {
             {errors.phone && <p className="onboard-error">{errors.phone.message}</p>}
           </div>
 
-          <div className={`onboard-field ${errors.dateOfBirth ? "is-error" : ""}`}>
-            <label htmlFor="dateOfBirth">Date of birth</label>
-            <input id="dateOfBirth" type="date" {...register("dateOfBirth")} />
-            {errors.dateOfBirth && <p className="onboard-error">{errors.dateOfBirth.message}</p>}
-          </div>
+          {goalFlow ? (
+            <div className={`onboard-field ${errors.nationality ? "is-error" : ""}`}>
+              <label htmlFor="nationality">Nationality</label>
+              <select id="nationality" {...register("nationality")} defaultValue="">
+                <option value="">Select nationality</option>
+                <option value="Nepali">Nepali</option>
+                <option value="Other">Other</option>
+              </select>
+              {errors.nationality && <p className="onboard-error">{errors.nationality.message}</p>}
+            </div>
+          ) : (
+            <div className={`onboard-field ${errors.dateOfBirth ? "is-error" : ""}`}>
+              <label htmlFor="dateOfBirth">Date of birth</label>
+              <input id="dateOfBirth" type="date" {...register("dateOfBirth")} />
+              {errors.dateOfBirth && <p className="onboard-error">{errors.dateOfBirth.message}</p>}
+            </div>
+          )}
 
           <div className={`onboard-field ${errors.gender ? "is-error" : ""}`}>
             <label htmlFor="gender">Gender</label>

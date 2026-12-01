@@ -223,6 +223,14 @@
   transform: translateY(0) scale(0.98);
 }
 
+.home-pill:disabled {
+  background: #e6e8eb;
+  color: #8b939c;
+  cursor: default;
+  box-shadow: none;
+  transform: none;
+}
+
 .home-pill-sm {
   height: 42px;
   padding: 0 22px;
@@ -259,7 +267,7 @@
 
 .home-pill-blue {
   background: #3399ff;
-  color: #fff;
+  color: #0c1520;
 }
 
 .home-pill-blue:hover {

@@ -397,6 +397,7 @@ export default function useStandaloneSurvey({
           creditsEarned: survey.credits || 0,
           previousStreak,
           kind: survey.kind || "normal",
+          firstSurvey: !user?.first_survey_completed,
         })
       );
     } catch (err) {

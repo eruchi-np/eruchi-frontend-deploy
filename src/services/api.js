@@ -113,6 +113,14 @@ export const userAPI = {
   getProfile: (config = {}) => api.get('/users/me', config),
   deleteAccount: (config = {}) => api.delete('/users/me/delete', config),
   updateBasicProfile: (data, config = {}) => api.put('/users/me/basic-profile', data, config),
+  saveOnboardingBirthday: (dateOfBirth, config = {}) =>
+    api.post('/users/me/onboarding/birthday', { dateOfBirth }, config),
+  saveOnboardingCategories: (categories, config = {}) =>
+    api.put('/users/me/onboarding/categories', { categories }, config),
+  getOnboardingCategories: (config = {}) => api.get('/users/me/onboarding/categories', config),
+  getOnboardingVouchers: (config = {}) => api.get('/users/me/onboarding/vouchers', config),
+  pickOnboardingGoal: (offerId, config = {}) =>
+    api.post('/users/me/onboarding/goal', { offerId }, config),
   updateDemographics: (data, config = {}) => api.put('/users/me/demographics', data, config),
   updateAdditionalProfile: (data, config = {}) => api.put('/users/me/additional-profile', data, config),
   purchaseStreakGuard: (days, config = {}) => api.post('/users/me/streak-guard', { days }, config),
@@ -331,6 +339,8 @@ export const voucherAPI = {
   // ALL PATHS PERFECTLY ALIGNED TO BACKEND BASE PATH
   getOffers: (options = {}) => getRequest('/vouchers/voucher-offers', options),
   getRecommended: (options = {}) => getRequest('/vouchers/recommended', options),
+  getGoal: (options = {}) => getRequest('/vouchers/goal', options),
+  setGoal: (offerId, config = {}) => api.post('/vouchers/goal', { offerId }, config),
   redeem: (offerId, { receivedVia, ...config } = {}) => api.post('/vouchers/redeem', {
     offerId,
     ...(receivedVia ? { receivedVia } : {}),

@@ -162,6 +162,157 @@ function WhoLeft({ data }) {
   );
 }
 
+function LifecycleCard({ data }) {
+  if (!data.L4) return null;
+  return (
+    <Card metricId="L4" title="Lifecycle" summary="How many people are onboarding, stalled, 3- or 7-day active, at risk, or dormant each complete week, and who changed since the earlier Sunday. Completed PC2 is shown separately and does not gate activated." note={`Change from ${data.L4.transition.from} to ${data.L4.transition.to}. Saved Sunday history. ${data.L4.gaps?.[0] || ''}`}>
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+        {Object.entries(STATE_LABELS).map(([key, label]) => (
+          <Mini key={key} label={label} value={int(data.L4.current.counts[key])} sub={STATE_DEFINITIONS[key]} tone={STATE_TONE[key]} />
+        ))}
+      </div>
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mt-3">
+        <Mini
+          label="Completed PC2"
+          value={int(data.L4.current.pc2Completed)}
+          sub={PC2_COMPLETED_DEFINITION}
+          tone="info"
+        />
+      </div>
+      <div className="grid sm:grid-cols-2 gap-2 mt-4">
+        {Object.entries(KEY_LABELS).map(([key, label]) => (
+          <p key={key} className="text-sm text-gray-700">{label}: {int(data.L4.transition.keyCells[key])}</p>
+        ))}
+        <p className="text-sm text-gray-700">New since the earlier Sunday: {int(data.L4.transition.newUsers)}</p>
+      </div>
+      {(data.L4.weeks || []).length ? (
+        <>
+          <MultiSeriesHybridChart
+            rows={(data.L4.weeks || []).map((row) => ({
+              week: row.week,
+              onboarding: row.counts?.onboarding ?? 0,
+              stalled: row.counts?.stalled ?? 0,
+              active3: row.counts?.active3 ?? 0,
+              active: row.counts?.active ?? 0,
+              atRisk: row.counts?.atRisk ?? 0,
+              dormant: row.counts?.dormant ?? 0,
+            }))}
+            xKey="week"
+            yLabel="People"
+            lines={[
+              { key: 'onboarding', label: 'Onboarding', axis: 'left', color: '#0284C7' },
+              { key: 'stalled', label: 'Stalled', axis: 'left', color: '#D97706' },
+              { key: 'active3', label: '3-Day Active', axis: 'left', color: '#10B981' },
+              { key: 'active', label: '7-Day Active', axis: 'left', color: '#059669' },
+              { key: 'atRisk', label: 'At risk', axis: 'left', color: '#7C3AED' },
+              { key: 'dormant', label: 'Dormant', axis: 'left', color: '#DC2626' },
+            ]}
+          />
+          <div className="overflow-x-auto mt-4">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="text-left text-xs text-gray-500">
+                  <th className="py-2 pr-3 font-medium">Week</th>
+                  {Object.entries(STATE_LABELS).map(([key, label]) => (
+                    <th key={key} className="py-2 pr-3 font-medium text-right">{label}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {latestFirst(data.L4.weeks || []).map((row) => (
+                  <tr key={row.week} className="border-t border-gray-100">
+                    <td className="py-2 pr-3 whitespace-nowrap">{row.week}</td>
+                    {Object.keys(STATE_LABELS).map((key) => (
+                      <td key={key} className="py-2 pr-3 text-right tabular-nums">{int(row.counts?.[key])}</td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      ) : null}
+    </Card>
+  );
+}
+
+function SessionGapsCard({ data }) {
+  const metric = data.L8;
+  const cutoff = data.retentionWeekCutoff || RETENTION_WEEK_CUTOFF;
+  const cohorts = useMemo(
+    () => (metric?.cohorts || []).filter((row) => afterRetentionCutoff(row.week, cutoff)),
+    [metric?.cohorts, cutoff]
+  );
+  const chartRows = useMemo(
+    () => cohorts.map((row) => ({
+      week: row.week,
+      people: row.people,
+      medianHours: row.medianHours == null ? null : row.medianHours,
+    })),
+    [cohorts]
+  );
+  if (!metric) return null;
+  return (
+    <Card
+      metricId="L8"
+      title="Time between survey sessions"
+      summary="Median hours from the last survey of one session to the first survey of the next, by signup week."
+      note={metric.note}
+    >
+      <div className="grid sm:grid-cols-3 gap-3 mb-4">
+        <Mini
+          label="Median hours"
+          value={metric.medianHours == null ? '–' : num(metric.medianHours)}
+          sub={metric.gaps ? `Mean ${num(metric.meanHours)} · ${int(metric.gaps)} gaps` : 'No gaps yet'}
+        />
+        <Mini label="People with 2+ sessions" value={int(metric.people)} />
+        <Mini label="Session gap" value={`${num(metric.gapHours)} h`} sub="Completions closer than this stay one session" />
+      </div>
+      {cohorts.length ? (
+        <>
+          <MultiSeriesHybridChart
+            rows={chartRows}
+            xKey="week"
+            yLabel="People"
+            yRightLabel="Median hours"
+            bars={[{ key: 'people', label: 'People with 2+ sessions', axis: 'left', opacity: 0.75 }]}
+            lines={[
+              { key: 'medianHours', label: 'Median hours', axis: 'right', color: '#1B2A4A' },
+            ]}
+            showWmaFor="medianHours"
+          />
+          <div className="overflow-x-auto mt-4">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="text-left text-xs text-gray-500">
+                  <th className="py-2 pr-3 font-medium">Signup week</th>
+                  <th className="py-2 pr-3 font-medium">People</th>
+                  <th className="py-2 pr-3 font-medium">Gaps</th>
+                  <th className="py-2 pr-3 font-medium">Median hours</th>
+                  <th className="py-2 font-medium">Mean hours</th>
+                </tr>
+              </thead>
+              <tbody>
+                {latestFirst(cohorts).map((row) => (
+                  <tr key={row.week} className="border-t border-gray-100">
+                    <td className="py-2 pr-3">{row.week}</td>
+                    <td className="py-2 pr-3">{int(row.people)}</td>
+                    <td className="py-2 pr-3">{int(row.gaps)}</td>
+                    <td className="py-2 pr-3">{row.medianHours == null ? '–' : num(row.medianHours)}</td>
+                    <td className="py-2">{row.meanHours == null ? '–' : num(row.meanHours)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      ) : (
+        <p className="text-sm text-gray-500">No one with two survey-complete sessions yet.</p>
+      )}
+    </Card>
+  );
+}
+
 export function Retention({ data }) {
   const cutoff = data.retentionWeekCutoff || RETENTION_WEEK_CUTOFF;
   const tiles = [
@@ -186,6 +337,8 @@ export function Retention({ data }) {
   return (
     <div className="space-y-4">
       <p className="text-sm text-gray-600">Who comes back to finish another survey, and who has gone quiet.</p>
+      <LifecycleCard data={data} />
+      <SessionGapsCard data={data} />
       <div className="grid sm:grid-cols-4 gap-4">
         {tiles.map(([key, label, weekN]) => {
           const tile = data.L1.tiles[key];

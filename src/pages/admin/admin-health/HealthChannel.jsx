@@ -482,6 +482,11 @@ function PromptAcceptance({ metric }) {
         {tile('App install', metric.pwa)}
         {tile('Notifications', metric.notifications)}
       </div>
+      {metric.pwa?.prompted || metric.notifications?.prompted ? (
+        <p className="text-sm text-gray-600 mt-3">
+          Both prompts shown: {int(metric.overlapShown)} people
+        </p>
+      ) : null}
     </Card>
   );
 }

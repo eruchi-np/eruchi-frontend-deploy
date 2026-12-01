@@ -331,7 +331,7 @@
   padding: 0 12px;
   border-radius: 999px;
   background: #3399ff;
-  color: #fff;
+  color: #0c1520;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -373,7 +373,7 @@
 
 .profile-guard-confirm-buy {
   background: #3399ff;
-  color: #fff;
+  color: #0c1520;
 }
 
 .profile-guard-confirm-cancel:disabled,

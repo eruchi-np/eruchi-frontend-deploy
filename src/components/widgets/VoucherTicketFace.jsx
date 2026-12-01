@@ -21,6 +21,7 @@ export default function VoucherTicketFace({
   notEnoughCredits,
   isOut,
   userCredits,
+  chargeCredits,
   loading,
   step,
   voucher,
@@ -110,8 +111,8 @@ export default function VoucherTicketFace({
 
             <div className="reward-claim-foot">
               <div>
-                <p className="reward-claim-credits">{offer.creditsRequired || 0} Credits</p>
-                <p className="reward-claim-balance">Your balance: {userCredits} credits</p>
+                <p className="reward-claim-credits">{chargeCredits ?? offer.creditsRequired ?? 0} Ruchi Credits</p>
+                <p className="reward-claim-balance">Your balance: {userCredits} Ruchi Credits</p>
               </div>
               {isOut ? (
                 <button type="button" className="reward-claim-cta" disabled>
@@ -144,7 +145,7 @@ export default function VoucherTicketFace({
           <div className="reward-claim-success">
             <div className="reward-claim-success-head">
               <CheckCircle2 size={22} />
-              <h2>Voucher redeemed</h2>
+              <h2>Voucher bought</h2>
             </div>
             <div ref={qrRef} className="reward-claim-qr">
               <QRCode

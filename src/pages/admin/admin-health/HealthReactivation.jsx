@@ -15,6 +15,12 @@ const SEGMENT = {
 const TOUCH = {
   s1: 'S1', s2: 'S2', s3: 'S3', sw: 'SW', r1: 'R1', r2: 'R2', rw: 'RW', b1: 'B1',
   streak_save: 'Streak', voucher_5d: 'Voucher 5d', voucher_1d: 'Voucher 1d',
+  survey_reminder: 'Survey reminder',
+  streak_reminder: 'Streak reminder',
+  voucher_expiry: 'Voucher expiry',
+  survey_assignment: 'Survey assignment',
+  cluster_survey: 'Cluster survey',
+  survey_available_reminder: 'Survey available',
 };
 
 const CHANNEL = { email: 'Email', whatsapp: 'WhatsApp', push: 'Push', none: 'None' };

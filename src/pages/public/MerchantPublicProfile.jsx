@@ -89,8 +89,8 @@ export default function MerchantPublicProfile() {
       navigate('/login');
       return;
     }
-    if (!user.isProfileComplete) {
-      toast.error('Complete your profile to redeem vouchers.');
+    if (!user.isProfileComplete && user.onboardingFlow !== 'goal') {
+      toast.error('Complete your profile to buy vouchers.');
       return;
     }
     setSelectedOffer({

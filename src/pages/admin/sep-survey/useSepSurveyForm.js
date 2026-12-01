@@ -791,6 +791,7 @@ export default function useSepSurveyForm() {
     clusters,
     clustersLoading,
     formData,
+    activeSurveyId,
     isSprint,
     sprintDay,
     isEditMode,

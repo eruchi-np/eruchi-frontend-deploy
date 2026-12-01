@@ -8,7 +8,8 @@ import {
   matchesOfferSearch,
   pickSuggestedOffers,
 } from "../../../utils/pickSurveyOffers";
-import { canAffordOffer } from "../../../utils/surveysAway";
+import { chargeForOffer } from "../../../utils/voucherGoal";
+import { toast } from "react-hot-toast";
 import { trackHealthEvent } from "../../../utils/healthEvents";
 import { rememberReturnPath } from "../../../utils/auth";
 
@@ -93,6 +94,8 @@ export default function useSurveyCompleteOffers(completion) {
   const [offers, setOffers] = useState([]);
   const [recommended, setRecommended] = useState([]);
   const [avgSurveyCredits, setAvgSurveyCredits] = useState(null);
+  const [goal, setGoal] = useState(null);
+  const [settingGoal, setSettingGoal] = useState(false);
   const [loading, setLoading] = useState(true);
   const [fetchError, setFetchError] = useState("");
   const [search, setSearch] = useState("");
@@ -115,6 +118,7 @@ export default function useSurveyCompleteOffers(completion) {
             userAPI.getProfile({ skipErrorToast: true }),
             voucherAPI.getOffers({ all: 1, skipErrorToast: true }),
             voucherAPI.getRecommended({ skipErrorToast: true }).catch(() => null),
+            voucherAPI.getGoal({ skipErrorToast: true }).catch(() => null),
             blocked ? Promise.resolve(null) : lookupNextSurvey(),
           ]);
         if (cancelled) return;
@@ -131,6 +135,7 @@ export default function useSurveyCompleteOffers(completion) {
         setAvgSurveyCredits(Number.isFinite(avg) && avg > 0 ? avg : null);
         const recommendedData = recommendedRes?.data?.data;
         setRecommended(Array.isArray(recommendedData) ? recommendedData : []);
+        setGoal(goalRes?.data?.goal || null);
         setNextSurvey(next);
       } catch (err) {
         if (cancelled) return;
@@ -169,7 +174,7 @@ export default function useSurveyCompleteOffers(completion) {
   const displayedOffers = showingSearch ? searchResults : suggested.offers;
   const canClaimSuggested =
     !showingSearch &&
-    displayedOffers.some((offer) => canAffordOffer(credits, offer));
+    displayedOffers.some((offer) => credits >= chargeForOffer(offer, goal));
   const almostThere =
     !showingSearch && displayedOffers.length > 0 && !canClaimSuggested;
 
@@ -220,8 +225,30 @@ export default function useSurveyCompleteOffers(completion) {
     }
   };
 
+  const handleSetGoal = async (offer) => {
+    if (user?.limitedSession) {
+      rememberReturnPath("/shop");
+      navigate("/login", { state: { from: { pathname: "/shop" } } });
+      return;
+    }
+    if (user && !user.isProfileComplete) {
+      toast.error("Complete your profile to set a goal.");
+      return;
+    }
+    setSettingGoal(true);
+    try {
+      const res = await voucherAPI.setGoal(offer._id, { skipErrorToast: true });
+      setGoal(res.data?.goal || null);
+      toast.success("Goal set for the next 14 days.");
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Could not set that goal.");
+    } finally {
+      setSettingGoal(false);
+    }
+  };
+
   const handleRedeemed = () => {
-    const spent = selectedOffer.creditsRequired || 0;
+    const spent = chargeForOffer(selectedOffer, goal);
     const redeemedId = selectedOffer._id;
     setCredits((current) => Math.max(0, current - spent));
     setOffers((current) =>
@@ -263,6 +290,9 @@ export default function useSurveyCompleteOffers(completion) {
     shopLink,
     trackAction,
     handleSelectOffer,
+    handleSetGoal,
+    goal,
+    settingGoal,
     openNextSurvey,
     handleSearchChange,
     handleRedeemed,
