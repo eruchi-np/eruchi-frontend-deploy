@@ -3,8 +3,12 @@
     "buildCommand":  "npm run build",
     "rewrites":  [
                      {
-                         "source":  "/((?!api/|assets/).*)",
-                         "destination":  "/index.html"
+                         "destination":  "/api/proxy",
+                         "source":  "/api/:rest*"
+                     },
+                     {
+                         "destination":  "/index.html",
+                         "source":  "/((?!api/|assets/).*)"
                      }
                  ],
     "framework":  "vite"
