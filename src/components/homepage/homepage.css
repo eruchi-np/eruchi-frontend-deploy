@@ -1,4 +1,4 @@
-:root {
+﻿:root {
   --lime: #c8f53a;
   --navy: #0c1520;
   --muted: #8a8f96;
@@ -223,14 +223,6 @@
   transform: translateY(0) scale(0.98);
 }
 
-.home-pill:disabled {
-  background: #e6e8eb;
-  color: #8b939c;
-  cursor: default;
-  box-shadow: none;
-  transform: none;
-}
-
 .home-pill-sm {
   height: 42px;
   padding: 0 22px;
@@ -267,7 +259,7 @@
 
 .home-pill-blue {
   background: #3399ff;
-  color: #0c1520;
+  color: #fff;
 }
 
 .home-pill-blue:hover {

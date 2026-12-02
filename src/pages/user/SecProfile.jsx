@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import SecSurvey from '../../components/sec/SecSurvey';
 import OnboardingShell from '../../components/onboarding/OnboardingShell';
@@ -42,8 +42,6 @@ const SecProfile = ({ mode = 'first' }) => {
       credits: (Number(user?.credits) || 0) + (Number(awarded) || 0),
       streakBonus: 0,
       kind: 'normal',
-      firstSurvey: false,
-      source: 'profile',
     });
   };
 

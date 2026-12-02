@@ -1,7 +1,7 @@
-import React, { useEffect } from "react";
+﻿import React, { useEffect } from "react";
 import { createPortal } from "react-dom";
 
-export default function FirstSurveyNudge({ open, onClose, variant = "classic" }) {
+export default function FirstSurveyNudge({ open, onClose }) {
   useEffect(() => {
     if (!open) return undefined;
     const prev = document.body.style.overflow;
@@ -36,14 +36,11 @@ export default function FirstSurveyNudge({ open, onClose, variant = "classic" })
           id="first-survey-nudge-title"
           className="text-2xl font-semibold tracking-tight text-[#0c1520]"
         >
-          {variant === "goal"
-            ? "Start the first survey to get started"
-            : "You’re almost at your first reward!"}
+          You’re almost at your first reward!
         </h2>
         <p className="mt-3 text-sm leading-relaxed text-[#5b6168]">
-          {variant === "goal"
-            ? "Pick a survey below. Your first one starts your streak and moves you toward your goal."
-            : "Complete your first survey and earn Ruchi Credits. Then you can use your Ruchi Credits to purchase Vouchers from our Rewards page."}
+          Complete your first survey and earn Ruchi Credits. Then you can use
+          your Ruchi Credits to purchase Vouchers from our Rewards page.
         </p>
         <div className="mt-7 flex justify-end">
           <button

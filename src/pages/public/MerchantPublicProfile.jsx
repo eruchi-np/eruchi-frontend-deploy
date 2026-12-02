@@ -1,11 +1,10 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Clock, Instagram, Globe, MapPin, Phone, Loader2, Star } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { businessAPI, userAPI } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { rememberReturnPath } from '../../utils/auth';
-import { isGoalFlow } from '../../utils/onboardingGate';
 import VoucherRedeemModal from '../../components/widgets/VoucherRedeemModal';
 import { instagramUrl, instagramLabel, websiteUrl } from '../../utils/merchantLinks';
 import usePageMeta from '../../hooks/usePageMeta';
@@ -90,12 +89,8 @@ export default function MerchantPublicProfile() {
       navigate('/login');
       return;
     }
-    if (!user.isProfileComplete && !isGoalFlow(user)) {
-      toast.error('Complete your profile to buy vouchers.');
-      return;
-    }
-    if (isGoalFlow(user) && (!user.isRegistrationComplete || !user.isProfileComplete)) {
-      toast.error('Before you buy, finish a short profile.');
+    if (!user.isProfileComplete) {
+      toast.error('Complete your profile to redeem vouchers.');
       return;
     }
     setSelectedOffer({

@@ -1,4 +1,4 @@
-/** Routes a limited one-tap session may use without a full login. */
+﻿/** Routes a limited one-tap session may use without a full login. */
 const SURVEY_PATHS = [
   '/standalone-surveys',
   '/survey-complete',
@@ -9,12 +9,6 @@ const SURVEY_PATHS = [
 const SN_PROFILE_PATHS = [
   '/complete-basic-info',
   '/complete-profile',
-];
-
-const SN_ONBOARDING_PATHS = [
-  '/onboarding/birthday',
-  '/onboarding/categories',
-  '/onboarding/goal',
 ];
 
 export const isLimitedSessionAllowedPath = (pathname, mode) => {
@@ -28,7 +22,6 @@ export const isLimitedSessionAllowedPath = (pathname, mode) => {
 
   if (mode === 'sn') {
     if (SN_PROFILE_PATHS.some((p) => path === p || path.startsWith(`${p}/`))) return true;
-    if (SN_ONBOARDING_PATHS.some((p) => path === p || path.startsWith(`${p}/`))) return true;
   }
 
   return false;

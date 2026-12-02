@@ -1,9 +1,7 @@
-import React, { useEffect } from "react";
+﻿import React, { useEffect } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import VoucherRedeemModal from "../../components/widgets/VoucherRedeemModal";
 import RewardCard from "../../components/shop/RewardCard";
-import GoalPanel, { GoalProfileNote } from "../../components/goal/GoalPanel";
-import { surveysForCredits } from "../../utils/voucherGoal";
 import SurveyRow from "../../components/survey/SurveyRow";
 import { useAuth } from "../../context/AuthContext";
 import { readSurveyCompleteState } from "../../utils/surveyComplete";
@@ -45,9 +43,6 @@ export default function SurveyComplete() {
     shopLink,
     trackAction,
     handleSelectOffer,
-    handleSetGoal,
-    goal,
-    settingGoal,
     openNextSurvey,
     handleRedeemed,
     retry,
@@ -87,14 +82,6 @@ export default function SurveyComplete() {
   }
 
   const earned = completion.creditsEarned || 0;
-  const firstSurvey = completion.firstSurvey === true;
-  const profileFirst = firstSurvey && completion.source === "profile";
-  const firstName = user?.firstName || "there";
-  const goalPrice = Number(goal?.goalPrice) || 0;
-  const goalEarned = Number(goal?.earned) || 0;
-  const profileCreditsLeft = (user?.isProfileComplete ? 0 : 10) + (user?.isRegistrationComplete ? 0 : 5);
-  const surveysLeft = surveysForCredits(Math.max(0, goalPrice - goalEarned));
-  const surveysAfterProfile = surveysForCredits(Math.max(0, goalPrice - goalEarned - profileCreditsLeft));
   const surveysDone = !loading && !nextSurvey;
   const bonusNote =
     completion.streakBonus > 0
@@ -115,24 +102,18 @@ export default function SurveyComplete() {
                 <div className="shop-hero-copy">
                   <h1>
                     <span className="shop-hero-line-wrap">
-                      <span className="shop-hero-line">
-                        {firstSurvey
-                          ? (profileFirst ? `Profile done, ${firstName}.` : `That's your first, ${firstName}.`)
-                          : "Survey complete"}
-                      </span>
+                      <span className="shop-hero-line">Survey complete</span>
                     </span>
                   </h1>
                   <p>
-                    {firstSurvey
-                      ? `${earned} Ruchi Credits are in your balance.`
-                      : (
-                        <>
-                          Thanks, your answers are in. {earned} Ruchi Credits{" "}
-                          <span className="hidden md:inline">have been added to your balance</span>
-                          <span className="inline md:hidden">are now in your balance</span>
-                          {bonusNote}.
-                        </>
-                      )}
+                    Thanks, your answers are in. {earned} Ruchi Credits{" "}
+                    <span className="hidden md:inline">
+                      have been added to your balance
+                    </span>
+                    <span className="inline md:hidden">
+                      are now in your balance
+                    </span>
+                    {bonusNote}.
                   </p>
                   {showStreak ? (
                     <StreakChip
@@ -149,30 +130,6 @@ export default function SurveyComplete() {
 
         <div className="home-sheet shop-sheet">
           <div className="shop-catalog">
-            {firstSurvey ? (
-              <section className="mb-8">
-                <h2>Streak bonuses</h2>
-                <p className="shop-head-copy">
-                  {profileFirst
-                    ? "Your streak can start today. Take a survey from Available Surveys to begin."
-                    : "Your first bonus comes on day 7, then on day 15 and day 30."}
-                </p>
-                <div className="goal-bonus-row">
-                  <div><i>Day 7</i><b>+35</b><span>Ruchi Credits</span></div>
-                  <div><i>Day 15</i><b>+50</b><span>Ruchi Credits</span></div>
-                  <div><i>Day 30</i><b>+110</b><span>Ruchi Credits</span></div>
-                </div>
-              </section>
-            ) : null}
-            {goal ? (
-              <GoalPanel
-                goal={goal}
-                compact={!firstSurvey}
-                sub={firstSurvey && profileCreditsLeft > 0
-                  ? `Every Ruchi Credit counts: surveys, your profile and streak bonuses. About ${surveysLeft} more ${surveysLeft === 1 ? "survey" : "surveys"}, or ${surveysAfterProfile} once your profile is done.`
-                  : undefined}
-              />
-            ) : null}
             {nextSurvey ? (
               <section className="mb-12" aria-labelledby="nx-h">
                 <div className="shop-head mb-6">
@@ -195,7 +152,6 @@ export default function SurveyComplete() {
                 </div>
               </section>
             ) : null}
-            {firstSurvey ? <GoalProfileNote user={user} /> : null}
 
             {surveysDone ? (
               <section className="mb-16" aria-labelledby="ad-h">
@@ -303,8 +259,6 @@ export default function SurveyComplete() {
                         index={index}
                         userCredits={credits}
                         avgSurveyCredits={avgSurveyCredits}
-                        goal={goal}
-                        settingGoal={settingGoal}
                         onRedeem={handleSelectOffer}
                         onViewStore={(businessId) =>
                           navigate(`/shop/merchant/${businessId}`)
@@ -334,7 +288,6 @@ export default function SurveyComplete() {
           offer={selectedOffer}
           receivedVia="survey_complete"
           userCredits={credits}
-          goal={goal}
           onClose={() => setSelectedOffer(null)}
           onRedeemed={handleRedeemed}
           onSuccess={() => setSelectedOffer(null)}

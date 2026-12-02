@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+﻿import React, { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AlertCircle, Check, Copy, Loader2, Shield, ShieldCheck } from "lucide-react";
 import toast from "react-hot-toast";
@@ -14,11 +14,9 @@ import mks1kBadge from "../../assets/mks-1k-badge.jpg";
 import "../../components/homepage/homepage.css";
 import "../../components/profile/profile.css";
 import { adminHomePath, isStaffAdmin } from "../../utils/adminRoles";
-import { isGoalFlow } from "../../utils/onboardingGate";
 import { PROFILE_REFRESH_BLOCKED, PROFILE_REFRESH_BODY, PROFILE_REFRESH_TITLE } from "../../utils/profileRefreshCopy";
 import { ProfileSurveyPrompt } from "../../components/sec/ProfileSurveySection";
 import PushSettings from "../../components/notifications/PushSettings";
-import GoalPanel from "../../components/goal/GoalPanel";
 
 const WEEK_LABELS = ["S", "M", "T", "W", "T", "F", "S"];
 const VOUCHER_COLORS = ["#16365c", "#e91e63", "#f5a623", "#16365c"];
@@ -188,7 +186,6 @@ export default function Profile() {
   const [scrollPct, setScrollPct] = useState(0);
   const [thumbW, setThumbW] = useState(32);
   const [showStreakGuard, setShowStreakGuard] = useState(false);
-  const [goal, setGoal] = useState(null);
 
   useEffect(() => {
     (async () => {
@@ -202,18 +199,12 @@ export default function Profile() {
         const userData = profileRes?.data?.data?.user;
         if (!userData) throw new Error("Invalid user data");
 
-        if (!userData.isProfileComplete && !isGoalFlow(userData)) {
+        if (!userData.isProfileComplete) {
           navigate("/complete-profile", { replace: true });
           return;
         }
 
         setUser(userData);
-        try {
-          const goalRes = await voucherAPI.getGoal({ skipErrorToast: true });
-          setGoal(goalRes.data?.goal || null);
-        } catch {
-          setGoal(null);
-        }
 
         const nextVouchers = voucherRes?.data?.data || [];
         setVouchers(nextVouchers);
@@ -288,7 +279,7 @@ export default function Profile() {
   };
 
   const handleLoadRetry = () => {
-    if (authUser && !authUser.isProfileComplete && !isGoalFlow(authUser)) {
+    if (authUser && !authUser.isProfileComplete) {
       navigate("/complete-profile", { replace: true });
       return;
     }
@@ -451,20 +442,6 @@ export default function Profile() {
           </div>
         </section>
 
-        <GoalPanel
-          goal={goal}
-          invite={!goal}
-          action={goal ? (
-            <button type="button" className="home-pill home-pill-white" onClick={() => navigate("/standalone-surveys")}>
-              Find a survey
-            </button>
-          ) : (
-            <button type="button" className="home-pill home-pill-blue" onClick={() => navigate("/goal")}>
-              Pick my goal
-            </button>
-          )}
-        />
-
         {user.referralCode && (
           <section className="profile-referral">
             <div>
@@ -508,7 +485,7 @@ export default function Profile() {
           </div>
 
           {vouchers.length === 0 ? (
-            <div className="profile-empty">No vouchers yet. Buy one in Rewards to see it here.</div>
+            <div className="profile-empty">No vouchers yet. Redeem credits in Rewards to see them here.</div>
           ) : (
             <>
               <div className="profile-voucher-row" ref={scrollerRef}>

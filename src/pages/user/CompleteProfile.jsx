@@ -1,4 +1,4 @@
-import React from "react";
+﻿import React from "react";
 import { useNavigate } from "react-router-dom";
 import DemographicsWizard from "../../components/demographics/DemographicsWizard";
 import OnboardingShell from "../../components/onboarding/OnboardingShell";
@@ -20,11 +20,7 @@ const CompleteProfile = ({ mode = "registration" }) => {
       navigate("/profile", { replace: true });
       return;
     }
-    // PC1 is like PC2 on the goal path — back to Surveys, no first-survey nudge.
-    navigate("/standalone-surveys", {
-      replace: true,
-      state: { scrollToCatalog: true },
-    });
+    navigate("/standalone-surveys", { replace: true });
   };
 
   return (

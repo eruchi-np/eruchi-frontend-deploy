@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+﻿import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import useDemographics, { clearDemographicsDraft } from "../../hooks/useDemographics";
 import Stepper, { Step } from "../layout/Stepper";
@@ -10,10 +10,9 @@ import toast from "react-hot-toast";
 import { demographicsStepSchema, parseStep } from "../../utils/onboardingSchemas";
 import { REFRESH_STORAGE_KEY, loadDraft } from "../../utils/demographicsDraft";
 import { hasSavedValue, valuesMatch } from "./ConfirmSame";
+import "../onboarding/onboarding.css";
 import { trackOnboardingError, trackOnboardingSubmit, trackOnboardingView } from "../../utils/healthEvents";
 import { PROFILE_COMPLETION_1_CREDITS } from "../../utils/onboardingCredits";
-import { useAuth } from "../../context/AuthContext";
-import "../onboarding/onboarding.css";
 
 const headingVariants = {
   enter: (dir) => ({
@@ -93,7 +92,6 @@ function RegistrationHeading({ step, direction }) {
 }
 
 const DemographicsWizard = ({ onComplete, mode = "registration" }) => {
-  const { user } = useAuth();
   const isRefresh = mode === "refresh";
   const storageKey = isRefresh ? REFRESH_STORAGE_KEY : undefined;
   const { formData, updateFormData, replaceFormData, errors: hookErrors, currentStep, goToStep } =
@@ -238,7 +236,7 @@ const DemographicsWizard = ({ onComplete, mode = "registration" }) => {
       educationLevel: (formData.education || "").trim(),
       maritalStatus: (formData.maritalStatus || "").trim(),
       occupation: (formData.occupation || "").trim(),
-      nationality: user?.nationality || "Nepali",
+      nationality: "Nepali",
 
       address: {
         municipality: formData.municipality,

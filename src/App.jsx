@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, lazy, Suspense } from 'react';
+﻿import React, { useEffect, useRef, lazy, Suspense } from 'react';
 import { createPortal } from 'react-dom';
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import toast, { Toaster } from "react-hot-toast";
@@ -28,7 +28,6 @@ import { isProfileOnboardingLocked } from './utils/onboardingGate';
 import OneSignalBridge from './components/notifications/OneSignalBridge';
 import PushPrompt from './components/notifications/PushPrompt';
 import PwaPrompt from './components/notifications/PwaPrompt';
-import GoalPrompt from './components/goal/GoalPrompt';
 
 const Homepage = lazy(() => import('./pages/public/Homepage'));
 const FAQs = lazy(() => import('./pages/public/FAQs.jsx'));
@@ -39,10 +38,6 @@ const SurveyTap = lazy(() => import('./pages/auth/SurveyTap'));
 const Profile = lazy(() => import('./pages/user/Profile'));
 const CompleteProfile = lazy(() => import('./pages/user/CompleteProfile'));
 const CompleteBasicInfo = lazy(() => import('./pages/user/CompleteBasicInfo'));
-const OnboardingBirthday = lazy(() => import('./pages/onboarding/OnboardingBirthday'));
-const OnboardingCategories = lazy(() => import('./pages/onboarding/OnboardingCategories'));
-const OnboardingGoal = lazy(() => import('./pages/onboarding/OnboardingGoal'));
-const GoalPicker = lazy(() => import('./pages/user/GoalPicker'));
 const EmailVerificationPending = lazy(() => import('./pages/auth/EmailVerificationPending'));
 const VerifyEmail = lazy(() => import('./pages/auth/VerifyEmail'));
 const StandaloneSurvey = lazy(() => import('./pages/survey/StandaloneSurvey.jsx'));
@@ -120,8 +115,6 @@ function AppChrome({ children }) {
   const isProfileCompletion =
     pathname === '/complete-basic-info' ||
     pathname === '/complete-profile' ||
-    pathname.startsWith('/onboarding/') ||
-    pathname === '/goal' ||
     pathname === '/additional-profile' ||
     pathname === '/refresh-profile' ||
     pathname === '/refresh-additional-profile' ||
@@ -223,7 +216,6 @@ function App() {
         <PwaPrompt />
         <AppChrome>
         <OnboardingGate />
-      <GoalPrompt />
         <RouteErrorBoundary>
         <Suspense fallback={<RouteFallback />}>
         <Routes>
@@ -252,35 +244,11 @@ function App() {
             <Route path="/privacy-policy" element={<PrivacyPolicy />} />
 
             {/* ==================== BASIC INFO COMPLETION (Tier 1) ==================== */}
-            <Route
+           <Route
               path="/complete-basic-info"
               element={
                 <ProtectedRoute>
                   <CompleteBasicInfo />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/onboarding/birthday"
-              element={
-                <ProtectedRoute>
-                  <OnboardingBirthday />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/onboarding/categories"
-              element={
-                <ProtectedRoute>
-                  <OnboardingCategories />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/onboarding/goal"
-              element={
-                <ProtectedRoute>
-                  <OnboardingGoal />
                 </ProtectedRoute>
               }
             />
@@ -359,14 +327,6 @@ function App() {
             />
 
             <Route path="/shop" element={<Shop />} />
-            <Route
-              path="/goal"
-              element={
-                <ProtectedRoute>
-                  <GoalPicker />
-                </ProtectedRoute>
-              }
-            />
             <Route path="/shop/merchant/:id" element={<MerchantPublicProfile />} />
 
             <Route

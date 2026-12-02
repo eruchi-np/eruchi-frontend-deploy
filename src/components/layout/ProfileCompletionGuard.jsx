@@ -1,8 +1,7 @@
-import React from 'react';
+﻿import React from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { getPostLoginPath } from '../../utils/auth';
-import { isGoalFlow } from '../../utils/onboardingGate';
 
 const ProfileCompletionGuard = ({ children }) => {
   const { user, loading } = useAuth?.() || {};
@@ -12,17 +11,13 @@ const ProfileCompletionGuard = ({ children }) => {
   }
 
   // Profile just finished. First visit goes to Surveys, where the install card shows.
-  // Classic path nudges the first survey here. Goal path already nudged after the first goal.
   if (user?.isProfileComplete) {
     if (!user.first_survey_completed) {
       return (
         <Navigate
           to="/standalone-surveys"
           replace
-          state={{
-            scrollToCatalog: true,
-            ...(isGoalFlow(user) ? {} : { firstSurveyNudge: true }),
-          }}
+          state={{ scrollToCatalog: true, firstSurveyNudge: true }}
         />
       );
     }

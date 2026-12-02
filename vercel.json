@@ -1,6 +1,4 @@
 {
-    "outputDirectory":  "dist",
-    "buildCommand":  "npm run build",
     "rewrites":  [
                      {
                          "source":  "/api/:rest*",
@@ -11,5 +9,7 @@
                          "destination":  "/index.html"
                      }
                  ],
-    "framework":  "vite"
+    "framework":  "vite",
+    "buildCommand":  "npm run build",
+    "outputDirectory":  "dist"
 }

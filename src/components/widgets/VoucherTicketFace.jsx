@@ -1,4 +1,4 @@
-import React from "react";
+﻿import React from "react";
 import QRCode from "react-qr-code";
 import { X, Loader2, CheckCircle2 } from "lucide-react";
 import { VOUCHER_TERMS } from "../../constants/voucherTerms";
@@ -21,7 +21,6 @@ export default function VoucherTicketFace({
   notEnoughCredits,
   isOut,
   userCredits,
-  chargeCredits,
   loading,
   step,
   voucher,
@@ -111,8 +110,8 @@ export default function VoucherTicketFace({
 
             <div className="reward-claim-foot">
               <div>
-                <p className="reward-claim-credits">{chargeCredits ?? offer.creditsRequired ?? 0} Ruchi Credits</p>
-                <p className="reward-claim-balance">Your balance: {userCredits} Ruchi Credits</p>
+                <p className="reward-claim-credits">{offer.creditsRequired || 0} Credits</p>
+                <p className="reward-claim-balance">Your balance: {userCredits} credits</p>
               </div>
               {isOut ? (
                 <button type="button" className="reward-claim-cta" disabled>
@@ -145,7 +144,7 @@ export default function VoucherTicketFace({
           <div className="reward-claim-success">
             <div className="reward-claim-success-head">
               <CheckCircle2 size={22} />
-              <h2>Voucher bought</h2>
+              <h2>Voucher redeemed</h2>
             </div>
             <div ref={qrRef} className="reward-claim-qr">
               <QRCode

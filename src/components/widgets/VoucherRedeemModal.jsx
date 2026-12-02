@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+﻿import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import { voucherAPI } from "../../services/api";
@@ -12,7 +12,6 @@ import {
   formatAvailable,
 } from "./voucherOfferFormatters.js";
 import VoucherTicketFace from "./VoucherTicketFace.jsx";
-import { chargeForOffer } from "../../utils/voucherGoal";
 import "../shop/shop.css";
 
 export default function VoucherRedeemModal({
@@ -23,7 +22,6 @@ export default function VoucherRedeemModal({
   onRedeemed,
   index,
   receivedVia,
-  goal = null,
 }) {
   const [step, setStep] = useState("confirm");
   const [loading, setLoading] = useState(false);
@@ -49,8 +47,7 @@ export default function VoucherRedeemModal({
   const accent = claimColor(index, offer);
   const stockInfo = useMemo(() => getOfferStock(offer), [offer]);
   const isOut = stockInfo !== null && stockInfo.remaining === 0;
-  const chargeCredits = chargeForOffer(offer, goal);
-  const notEnoughCredits = userCredits < chargeCredits;
+  const notEnoughCredits = userCredits < offer.creditsRequired;
   const canRedeem = !notEnoughCredits && !isOut;
 
   const discountLabel =
@@ -114,7 +111,7 @@ export default function VoucherRedeemModal({
       }
       onRedeemed?.(res.data.voucher);
     } catch (err) {
-      setError(err.response?.data?.message || "Failed to buy this voucher");
+      setError(err.response?.data?.message || "Failed to redeem voucher");
     } finally {
       setLoading(false);
     }
@@ -390,146 +387,6 @@ export default function VoucherRedeemModal({
         className="reward-claim-motion"
         onClick={(event) => event.stopPropagation()}
       >
-        <article ref={cardRef} className="reward-claim" style={{ "--claim": accent }}>
-        <aside className="reward-claim-brand">
-          <p className="reward-claim-kicker">Eruchi exclusive</p>
-          <div className="reward-claim-arch">
-            <span>{brandName}</span>
-          </div>
-          <p className="reward-claim-tagline">
-            A little reward.
-            <br />
-            A great experience.
-          </p>
-          <p className="reward-claim-mark">Claim it. Enjoy it.</p>
-        </aside>
-
-        <div className="reward-claim-body">
-          <button
-            type="button"
-            className="reward-claim-close"
-            onClick={onClose}
-            aria-label="Close"
-          >
-            <X size={18} />
-          </button>
-
-          {step === "confirm" && (
-            <>
-              <p className="reward-claim-category">{category}</p>
-              <h2 className="reward-claim-title">{brandName}</h2>
-              <p className="reward-claim-copy">{description}</p>
-
-              <div className="reward-claim-deal">
-                <strong>{discountHeadline(offer)}</strong>
-                <span>{offer.title}</span>
-              </div>
-
-              <dl className="reward-claim-meta">
-                <div>
-                  <dt>Validity</dt>
-                  <dd>{validity}</dd>
-                </div>
-                <div>
-                  <dt>Available</dt>
-                  <dd>{available}</dd>
-                </div>
-                <div>
-                  <dt>Location</dt>
-                  <dd>{location}</dd>
-                </div>
-              </dl>
-
-              {canRedeem && (
-                <div className="reward-claim-legal">
-                  <label className="reward-claim-agree">
-                    <input
-                      type="checkbox"
-                      checked={agreed}
-                      onChange={(event) => setAgreed(event.target.checked)}
-                    />
-                    I have read and agree to the
-                  </label>
-                  <details className="reward-claim-terms">
-                    <summary>Terms &amp; Conditions</summary>
-                    <ul>
-                      {VOUCHER_TERMS.map((term, i) => (
-                        <li key={i}>{term}</li>
-                      ))}
-                    </ul>
-                  </details>
-                </div>
-              )}
-
-              {error ? <p className="reward-claim-error">{error}</p> : null}
-              {notEnoughCredits && !isOut ? (
-                <p className="reward-claim-error">Not enough credits</p>
-              ) : null}
-
-              <div className="reward-claim-foot">
-                <div>
-                  <p className="reward-claim-credits">{offer.creditsRequired || 0} Credits</p>
-                  <p className="reward-claim-balance">Your balance: {userCredits} credits</p>
-                </div>
-                {isOut ? (
-                  <button type="button" className="reward-claim-cta" disabled>
-                    Sold out
-                  </button>
-                ) : notEnoughCredits ? (
-                  <button type="button" className="reward-claim-cta" onClick={goSurveys}>
-                    Surveys
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    className="reward-claim-cta"
-                    onClick={handleRedeem}
-                    disabled={loading || !agreed}
-                  >
-                    {loading && <Loader2 size={16} className="animate-spin" />}
-                    Redeem
-                  </button>
-                )}
-              </div>
-
-              <p className="reward-claim-note">
-                Present your voucher at the venue. Terms and conditions apply.
-              </p>
-            </>
-          )}
-
-          {step === "success" && voucher && (
-            <div className="reward-claim-success">
-              <div className="reward-claim-success-head">
-                <CheckCircle2 size={22} />
-                <h2>Voucher redeemed</h2>
-              </div>
-              <div ref={qrRef} className="reward-claim-qr">
-                <QRCode
-                  value={JSON.stringify({ v: voucher._id, t: voucher.redemptionToken })}
-                  size={168}
-                />
-              </div>
-              <p className="reward-claim-copy">Show this QR to store staff to redeem.</p>
-              <div className="reward-claim-success-actions">
-                <button type="button" className="reward-claim-secondary" onClick={downloadVoucher}>
-                  Download voucher
-                </button>
-                <button
-                  type="button"
-                  className="reward-claim-cta"
-                  onClick={() => {
-                    onSuccess?.();
-                    navigate("/vouchers");
-                  }}
-                >
-                  View my vouchers
-                </button>
-              </div>
-            </div>
-          )}
-        </div>
-        </article>
         <VoucherTicketFace
           cardRef={cardRef}
           accent={accent}
@@ -547,7 +404,6 @@ export default function VoucherRedeemModal({
           notEnoughCredits={notEnoughCredits}
           isOut={isOut}
           userCredits={userCredits}
-          chargeCredits={chargeCredits}
           loading={loading}
           step={step}
           voucher={voucher}

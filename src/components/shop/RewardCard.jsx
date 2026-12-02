@@ -1,10 +1,9 @@
-import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+﻿import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { getOfferStock } from "../../utils/pickSurveyOffers";
 import {
   canAffordOffer,
   surveysAwayLabel,
 } from "../../utils/surveysAway";
-import { activeGoal, goalCardLines, isGoalOffer } from "../../utils/voucherGoal";
 
 export const CARD_COLORS = ["#003049", "#FF006E", "#F77F00", "#007F5F", "#E39B0E", "#7251B5"];
 
@@ -48,42 +47,6 @@ function offerBlurb(offer) {
   if (desc) return desc;
   const bits = [offer.title, discountLabel(offer)].filter(Boolean);
   return bits.join(" · ");
-}
-
-function GoalProgress({ goal, userCredits }) {
-  const lines = goalCardLines(goal, userCredits);
-  if (!lines) return null;
-  const balanceLine = lines.balanceLabel ? (
-    <span className="shop-card-goal-left">{lines.balanceLabel}</span>
-  ) : null;
-
-  if (lines.ready) {
-    return (
-      <div className="shop-card-goal">
-        <span className="shop-card-goal-price">{lines.countLabel}</span>
-        <span className="shop-card-goal-left">{lines.earnLabel}</span>
-        {balanceLine}
-      </div>
-    );
-  }
-
-  return (
-    <div
-      className="shop-card-goal"
-      role="progressbar"
-      aria-valuemin={0}
-      aria-valuemax={lines.price}
-      aria-valuenow={Math.min(lines.earned, lines.price)}
-      aria-label={lines.progressLabel}
-    >
-      <span className="shop-card-goal-count">{lines.countLabel}</span>
-      <span className="shop-card-goal-track" aria-hidden="true">
-        <span className="shop-card-goal-fill" style={{ width: `${lines.percent}%` }} />
-      </span>
-      <span className="shop-card-goal-left">{lines.earnLabel}</span>
-      {balanceLine}
-    </div>
-  );
 }
 
 function FitTitle({ text, onActivate }) {
@@ -187,7 +150,6 @@ export default function RewardCard({
   onViewStore,
   userCredits,
   avgSurveyCredits,
-  goal,
 }) {
   const [flipped, setFlipped] = useState(false);
   const titleBuysOnTap = useTitleBuysOnTap();
@@ -201,9 +163,6 @@ export default function RewardCard({
   const meta = cardMetaLabel(offer, userCredits, avgSurveyCredits);
   const deal = discountLabel(offer);
   const blurb = offerBlurb(offer);
-  const openGoal = activeGoal(goal);
-  const isGoal = isGoalOffer(offer, openGoal);
-  const goalLines = isGoal ? goalCardLines(openGoal, userCredits) : null;
 
   const openStore = (event) => {
     event.stopPropagation();
@@ -273,21 +232,8 @@ export default function RewardCard({
               text={offer.title}
               onActivate={titleBuysOnTap ? redeem : undefined}
             />
-            {isGoal ? <span className="shop-goal-tag">Your goal</span> : null}
-            {isGoal ? (
-              <GoalProgress goal={openGoal} userCredits={userCredits} />
-            ) : (
-              <span className="shop-card-credits">{offer.creditsRequired || 0} Ruchi Credits</span>
-            )}
-            {!isGoal && userCredits != null && Number(offer.creditsRequired) > Number(userCredits) ? (
-              <span className="shop-card-goal-track" aria-hidden="true">
-                <span
-                  className="shop-card-goal-fill"
-                  style={{ width: `${Math.min(100, (Number(userCredits) / Number(offer.creditsRequired)) * 100)}%` }}
-                />
-              </span>
-            ) : null}
-            {meta && !isGoal ? <span className="shop-card-meta">{meta}</span> : null}
+            <span className="shop-card-credits">{offer.creditsRequired || 0} CREDITS</span>
+            {meta ? <span className="shop-card-meta">{meta}</span> : null}
           </div>
 
           <div className="shop-card-panel shop-card-back">
@@ -305,9 +251,6 @@ export default function RewardCard({
             )}
             <p className="shop-card-back-desc">{blurb}</p>
             {deal ? <p className="shop-card-back-deal">{deal}</p> : null}
-            {isGoal ? (
-              <p className="shop-card-goal-note">{goalLines?.backLabel}</p>
-            ) : null}
             <div className="shop-card-back-actions">
               <button
                 type="button"
