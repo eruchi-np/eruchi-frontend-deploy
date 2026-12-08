@@ -674,9 +674,23 @@ export default function Shop() {
             setNextDiscountPercent(Number(meta?.nextDiscountPercent) || 15);
             toast.success(GOAL_SET_TOAST);
           }}
-          onRedeemed={() => {
+          onRedeemed={async () => {
             const spent = chargeForOffer(selectedOffer, goal);
             setUserCredits((current) => Math.max(0, Number(current) - spent));
+            try {
+              const goalRes = await voucherAPI.getGoal({
+                skipAuthRedirect: true,
+                skipErrorToast: true,
+              });
+              const payload = goalRes.data || {};
+              setGoal(payload.goal || null);
+              setEnded(payload.ended || null);
+              setSlotOpen(payload.slotOpen !== false);
+              setSlotAt(payload.slotAt || null);
+              setNextDiscountPercent(Number(payload.nextDiscountPercent) || 15);
+            } catch {
+              // Keep prior goal state if refresh fails.
+            }
           }}
           onClose={() => setSelectedOffer(null)}
           onSuccess={() => {

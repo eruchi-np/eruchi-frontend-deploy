@@ -737,17 +737,13 @@ export default function Profile() {
             setNextDiscountPercent(Number(meta?.nextDiscountPercent) || 15);
             toast.success(GOAL_SET_TOAST);
           }}
-          onRedeemed={() => {
+          onRedeemed={async () => {
             const spent = chargeForOffer(goalOffer, goal);
             setUser((current) => (
               current
                 ? { ...current, credits: Math.max(0, Number(current.credits || 0) - spent) }
                 : current
             ));
-          }}
-          onClose={() => setGoalOffer(null)}
-          onSuccess={async () => {
-            setGoalOffer(null);
             try {
               const goalRes = await voucherAPI.getGoal({ skipErrorToast: true });
               setGoal(goalRes.data?.goal || null);
@@ -764,6 +760,8 @@ export default function Profile() {
             }
             await refreshUser();
           }}
+          onClose={() => setGoalOffer(null)}
+          onSuccess={() => setGoalOffer(null)}
         />
       ) : null}
     </ProfileShell>

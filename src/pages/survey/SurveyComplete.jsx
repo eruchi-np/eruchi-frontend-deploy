@@ -54,6 +54,8 @@ export default function SurveyComplete() {
     settingGoal,
     openNextSurvey,
     handleRedeemed,
+    openGoalBuy,
+    ended,
     retry,
   } = useSurveyCompleteOffers(completion);
 
@@ -183,11 +185,15 @@ export default function SurveyComplete() {
                         to={streakCount}
                       />
                     ) : null}
-                    {goal ? (
+                    {goal || ended ? (
                       <GoalPanel
                         goal={goal}
+                        ended={ended}
                         compact
                         sub={goalSub}
+                        userCredits={credits}
+                        user={user}
+                        onBuy={goal?.unlocked ? openGoalBuy : null}
                       />
                     ) : null}
                   </div>
@@ -214,13 +220,15 @@ export default function SurveyComplete() {
                 </div>
               </section>
             ) : null}
-            {firstSurvey && goal ? (
+            {firstSurvey && (goal || ended) ? (
               <GoalPanel
                 goal={goal}
+                ended={ended}
                 sub={goalSub}
                 pendingCredits={profileFirst ? step2CreditsLeft : profileCreditsLeft}
                 user={user}
                 userCredits={credits}
+                onBuy={goal?.unlocked ? openGoalBuy : null}
               />
             ) : null}
             {nextSurvey ? (

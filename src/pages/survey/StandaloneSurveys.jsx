@@ -17,6 +17,8 @@ import QuickPoll from "../../components/survey/QuickPoll";
 import SurveysEmptyReminder from "../../components/survey/SurveysEmptyReminder";
 import ProfileSurveySection from "../../components/sec/ProfileSurveySection";
 import GoalPanel from "../../components/goal/GoalPanel";
+import VoucherRedeemModal from "../../components/widgets/VoucherRedeemModal";
+import { fetchOfferById, refreshGoalState } from "../../utils/openGoalOffer";
 import { isGoalFlow } from "../../utils/onboardingGate";
 import "../../components/onboarding/onboarding.css";
 import skyBg from "../../assets/home/sky.jpg";
@@ -68,6 +70,9 @@ export default function StandaloneSurveys() {
   const [retryTick, setRetryTick] = useState(0);
   const [showFirstSurveyNudge, setShowFirstSurveyNudge] = useState(false);
   const [goal, setGoal] = useState(null);
+  const [ended, setEnded] = useState(null);
+  const [goalOffer, setGoalOffer] = useState(null);
+  const [openingGoalOffer, setOpeningGoalOffer] = useState(false);
   const [showGoalTip, setShowGoalTip] = useState(false);
   const [showSpendNote, setShowSpendNote] = useState(false);
 
@@ -265,9 +270,16 @@ export default function StandaloneSurveys() {
     let cancel = false;
     voucherAPI.getGoal({ skipErrorToast: true, skipAuthRedirect: true })
       .then((res) => {
-        if (!cancel) setGoal(res.data?.goal || null);
+        if (cancel) return;
+        setGoal(res.data?.goal || null);
+        setEnded(res.data?.ended || null);
       })
-      .catch(() => {});
+      .catch(() => {
+        if (!cancel) {
+          setGoal(null);
+          setEnded(null);
+        }
+      });
     return () => {
       cancel = true;
     };
@@ -428,9 +440,31 @@ export default function StandaloneSurveys() {
                 </button>
               </div>
             ) : null}
-            {goal ? (
+            {goal || ended ? (
               <section>
-                <GoalPanel goal={goal} compact />
+                <GoalPanel
+                  goal={goal}
+                  ended={ended}
+                  compact
+                  user={user}
+                  userCredits={Number(user?.credits) || 0}
+                  onBuy={goal?.offerId ? async () => {
+                    if (openingGoalOffer) return;
+                    setOpeningGoalOffer(true);
+                    try {
+                      const offer = await fetchOfferById(goal.offerId);
+                      if (!offer) {
+                        toast.error("Could not open that reward.");
+                        return;
+                      }
+                      setGoalOffer(offer);
+                    } catch {
+                      toast.error("Could not open that reward.");
+                    } finally {
+                      setOpeningGoalOffer(false);
+                    }
+                  } : null}
+                />
                 {showSpendNote ? (
                   <p className="shop-head-copy">Goal set. Spending Ruchi Credits elsewhere never takes away from your progress.</p>
                 ) : null}
@@ -663,6 +697,26 @@ export default function StandaloneSurveys() {
         variant={goalReady ? "goal" : "classic"}
         onClose={() => setShowFirstSurveyNudge(false)}
       />
+
+      {goalOffer ? (
+        <VoucherRedeemModal
+          offer={goalOffer}
+          receivedVia="surveys_goal"
+          userCredits={Number(user?.credits) || 0}
+          goal={goal}
+          showGoalActions={Boolean(user)}
+          onClose={() => setGoalOffer(null)}
+          onRedeemed={async () => {
+            try {
+              await refreshGoalState({ setGoal, setEnded });
+              await refreshUser();
+            } catch {
+              // keep prior state
+            }
+          }}
+          onSuccess={() => setGoalOffer(null)}
+        />
+      ) : null}
     </div>
   );
 }

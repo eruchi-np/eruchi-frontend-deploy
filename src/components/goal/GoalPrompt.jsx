@@ -61,7 +61,8 @@ export default function GoalPrompt() {
             className="home-pill home-pill-blue"
             onClick={() => {
               setOpen(false);
-              navigate("/goal");
+              const hasCats = Array.isArray(user?.goalCategories) && user.goalCategories.length > 0;
+              navigate(hasCats ? "/goal" : "/onboarding/categories");
             }}
           >
             Pick my goal

@@ -4,6 +4,7 @@ import { Loader2 } from "lucide-react";
 import OnboardingShell from "../../components/onboarding/OnboardingShell";
 import { userAPI } from "../../services/api";
 import { useAuth } from "../../context/AuthContext";
+import { isGoalFlow } from "../../utils/onboardingGate";
 import cinemaIcon from "../../assets/goal-icons/category-cinema.svg";
 import ecommerceIcon from "../../assets/goal-icons/category-ecommerce.svg";
 import onlineFoodIcon from "../../assets/goal-icons/category-online-food.svg";
@@ -96,7 +97,11 @@ const OnboardingCategories = () => {
     try {
       await userAPI.saveOnboardingCategories(selected);
       await refreshUser();
-      navigate("/onboarding/goal", { replace: true });
+      // New goal funnel → 25% first-goal screen. Classic/existing → 15% GoalPicker.
+      navigate(
+        isGoalFlow(user) && !user?.firstGoalSet ? "/onboarding/goal" : "/goal",
+        { replace: true }
+      );
     } catch (err) {
       setError(err.response?.data?.message || "Could not save those categories.");
     } finally {

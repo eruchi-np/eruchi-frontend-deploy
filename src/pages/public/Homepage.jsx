@@ -14,6 +14,8 @@ import { isGoalFlow } from "../../utils/onboardingGate";
 import { trackEvent } from "../../utils/visitorEvents";
 import SurveyRow from "../../components/survey/SurveyRow";
 import GoalPanel from "../../components/goal/GoalPanel";
+import VoucherRedeemModal from "../../components/widgets/VoucherRedeemModal";
+import { fetchOfferById, refreshGoalState } from "../../utils/openGoalOffer";
 import skyBg from "../../assets/home/sky.jpg";
 import opinionsLogo from "../../assets/home/features/opinions.png";
 import creditsLogo from "../../assets/home/features/credits.png";
@@ -37,7 +39,7 @@ function mapDiscoverCard(card) {
 
 export default function Homepage() {
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, refreshUser } = useAuth();
   const [scrollPct, setScrollPct] = useState(0);
   const [thumbW, setThumbW] = useState(32);
   const [rewards, setRewards] = useState([]);
@@ -47,6 +49,8 @@ export default function Homepage() {
   const [ended, setEnded] = useState(null);
   const [nextDiscountPercent, setNextDiscountPercent] = useState(15);
   const [nextSurvey, setNextSurvey] = useState(null);
+  const [goalOffer, setGoalOffer] = useState(null);
+  const [openingGoalOffer, setOpeningGoalOffer] = useState(false);
   const scrollerRef = useRef(null);
   const pageRef = useRef(null);
 
@@ -261,7 +265,22 @@ export default function Homepage() {
               userCredits={credits}
               user={user}
               onPickGoal={() => navigate("/goal")}
-              onBuy={() => navigate("/shop")}
+              onBuy={goal?.offerId ? async () => {
+                if (openingGoalOffer) return;
+                setOpeningGoalOffer(true);
+                try {
+                  const offer = await fetchOfferById(goal.offerId);
+                  if (!offer) {
+                    toast.error("Could not open that reward.");
+                    return;
+                  }
+                  setGoalOffer(offer);
+                } catch {
+                  toast.error("Could not open that reward.");
+                } finally {
+                  setOpeningGoalOffer(false);
+                }
+              } : null}
               action={goal && !goal.unlocked ? (
                 <button
                   type="button"
@@ -455,6 +474,27 @@ export default function Homepage() {
       </div>
 
       <HomeFooter />
+
+      {goalOffer ? (
+        <VoucherRedeemModal
+          offer={goalOffer}
+          receivedVia="home_goal"
+          userCredits={credits}
+          goal={goal}
+          nextDiscountPercent={nextDiscountPercent}
+          showGoalActions={isLoggedIn}
+          onClose={() => setGoalOffer(null)}
+          onRedeemed={async () => {
+            try {
+              await refreshGoalState({ setGoal, setEnded, setNextDiscountPercent });
+              await refreshUser();
+            } catch {
+              // keep prior state
+            }
+          }}
+          onSuccess={() => setGoalOffer(null)}
+        />
+      ) : null}
     </div>
   );
 }

@@ -102,6 +102,7 @@ export default function useSurveyCompleteOffers(completion) {
   const [recommended, setRecommended] = useState([]);
   const [avgSurveyCredits, setAvgSurveyCredits] = useState(null);
   const [goal, setGoal] = useState(null);
+  const [ended, setEnded] = useState(null);
   const [slotOpen, setSlotOpen] = useState(true);
   const [slotAt, setSlotAt] = useState(null);
   const [nextDiscountPercent, setNextDiscountPercent] = useState(15);
@@ -146,6 +147,7 @@ export default function useSurveyCompleteOffers(completion) {
         const recommendedData = recommendedRes?.data?.data;
         setRecommended(Array.isArray(recommendedData) ? recommendedData : []);
         setGoal(goalRes?.data?.goal || null);
+        setEnded(goalRes?.data?.ended || null);
         setSlotOpen(goalRes?.data?.slotOpen !== false);
         setSlotAt(goalRes?.data?.slotAt || null);
         setNextDiscountPercent(Number(goalRes?.data?.nextDiscountPercent) || 15);
@@ -304,7 +306,41 @@ export default function useSurveyCompleteOffers(completion) {
         setRecommended(Array.isArray(data) ? data : []);
       })
       .catch(() => {});
+    voucherAPI
+      .getGoal({ skipErrorToast: true })
+      .then((res) => {
+        setGoal(res.data?.goal || null);
+        setEnded(res.data?.ended || null);
+        setSlotOpen(res.data?.slotOpen !== false);
+        setSlotAt(res.data?.slotAt || null);
+        setNextDiscountPercent(Number(res.data?.nextDiscountPercent) || 15);
+      })
+      .catch(() => {});
     refreshUser();
+  };
+
+  const openGoalBuy = async () => {
+    if (!goal?.offerId) return;
+    const fromList = offers.find((item) => String(item._id) === String(goal.offerId));
+    const fromRecommended = recommended.find((item) => String(item._id) === String(goal.offerId));
+    const offer = fromList || fromRecommended;
+    if (offer) {
+      setSelectedOffer(offer);
+      return;
+    }
+    try {
+      const offersRes = await voucherAPI.getOffers({ all: 1, skipErrorToast: true });
+      const responseData = offersRes.data?.data || offersRes.data;
+      const list = Array.isArray(responseData) ? responseData : [];
+      const found = list.find((item) => String(item._id) === String(goal.offerId));
+      if (!found) {
+        toast.error("Could not open that reward.");
+        return;
+      }
+      setSelectedOffer(found);
+    } catch {
+      toast.error("Could not open that reward.");
+    }
   };
 
   const shopLink = search.trim()
@@ -336,6 +372,8 @@ export default function useSurveyCompleteOffers(completion) {
     openNextSurvey,
     handleSearchChange,
     handleRedeemed,
+    openGoalBuy,
+    ended,
     retry: () => setRetryTick((n) => n + 1),
   };
 }
