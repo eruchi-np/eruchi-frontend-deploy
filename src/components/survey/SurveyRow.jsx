@@ -1,4 +1,5 @@
 import React from "react";
+import profileNoteIcon from "../../assets/goal-icons/profile-note-person.svg";
 
 function isSurveyOpen(survey) {
   const now = new Date();
@@ -27,7 +28,7 @@ export { isSurveyOpen, minutesLabel };
 
 export default function SurveyRow({ survey, onView, actionLabel }) {
   const expired = !isSurveyOpen(survey);
-  const label = actionLabel || (expired ? "closed" : "view");
+  const label = actionLabel || (expired ? "closed" : "View");
 
   return (
     <article
@@ -35,7 +36,17 @@ export default function SurveyRow({ survey, onView, actionLabel }) {
       data-survey-id={survey._id}
       onClick={() => !expired && onView(survey)}
     >
-      <span className="surveys-row-icon" aria-hidden="true" />
+      <span className="surveys-row-icon" aria-hidden="true">
+        {survey.isProfileSurvey ? (
+          <span
+            className="surveys-row-icon-glyph"
+            style={{
+              WebkitMaskImage: `url(${profileNoteIcon})`,
+              maskImage: `url(${profileNoteIcon})`,
+            }}
+          />
+        ) : null}
+      </span>
       <div className="surveys-row-copy">
         <h3>
           {survey.title}
@@ -64,9 +75,18 @@ export default function SurveyRow({ survey, onView, actionLabel }) {
         <p>{survey.description}</p>
       </div>
       <div className="surveys-row-meta">
-        <span className="surveys-row-time">{minutesLabel(survey)}</span>
         <span className="surveys-row-credits">
-          {creditsLabel(survey)}
+          {survey.hasLogic
+            ? creditsLabel(survey)
+            : `+${survey.credits || 0} Ruchi Credits`}
+        </span>
+        <span className="surveys-row-time">
+          {(() => {
+            const mins = Number(survey.estimatedMinutes);
+            if (!Number.isFinite(mins) || mins <= 0) return "—";
+            if (survey.hasLogic) return `Up to ${mins} min`;
+            return `${mins} min`;
+          })()}
         </span>
       </div>
       <button

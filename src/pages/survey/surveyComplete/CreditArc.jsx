@@ -13,8 +13,13 @@ function prefersReducedMotion() {
   );
 }
 
-export default function CreditArc({ amount }) {
+export default function CreditArc({
+  amount,
+  compactLabel = false,
+  variant = "balance",
+}) {
   const end = Math.max(0, Number(amount) || 0);
+  const isEarned = variant === "earned";
   const arcRef = useRef(null);
   const valueRef = useRef(null);
 
@@ -27,7 +32,10 @@ export default function CreditArc({ amount }) {
       const eased = Math.max(0, Math.min(1, t));
       const filled = RING_TRACK * eased;
       arc.setAttribute("stroke-dasharray", `${filled} ${RING_C}`);
-      label.textContent = `+${Math.round(end * eased)}`;
+      const value = Math.round(end * eased);
+      label.textContent = isEarned
+        ? `+${value}`
+        : value.toLocaleString();
     };
 
     if (prefersReducedMotion()) {
@@ -50,10 +58,17 @@ export default function CreditArc({ amount }) {
     return () => {
       tween.kill();
     };
-  }, [end]);
+  }, [end, isEarned]);
 
   return (
-    <div className="shop-ring" aria-label={`${end} Ruchi Credits earned`}>
+    <div
+      className="shop-ring"
+      aria-label={
+        isEarned
+          ? `${end} Ruchi Credits earned`
+          : `${end} Ruchi Credits in your balance`
+      }
+    >
       <svg viewBox="0 0 240 240" fill="none">
         <circle
           cx="120"
@@ -78,10 +93,12 @@ export default function CreditArc({ amount }) {
           transform="rotate(133 120 120)"
         />
       </svg>
-      <div className="shop-ring-inner">
-        <p className="shop-ring-label">Credits earned</p>
+      <div className={`shop-ring-inner${isEarned ? " is-earned" : ""}`}>
+        {compactLabel || isEarned ? null : (
+          <p className="shop-ring-label">Your balance</p>
+        )}
         <p className="shop-ring-value" ref={valueRef}>
-          +0
+          {isEarned ? "+0" : "0"}
         </p>
         <p className="shop-ring-unit">Ruchi Credits</p>
       </div>

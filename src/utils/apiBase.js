@@ -1,4 +1,4 @@
-﻿const configured = String(import.meta.env.VITE_API_BASE_URL || '').trim();
+const configured = String(import.meta.env.VITE_API_BASE_URL || '').trim();
 
 /**
  * Preview hosts call /api on themselves. Vercel forwards that to the API,

@@ -6,6 +6,7 @@ const LINKS = [
   { to: "/business/scan", label: "Scan" },
   { to: "/business/vouchers", label: "Vouchers" },
   { to: "/business/dashboard", label: "Dashboard" },
+  { to: "/business/settlement", label: "Settlement" },
 ];
 
 const isActive = (pathname, to) => {
@@ -105,14 +106,14 @@ export default function MerchantLayout({ children }) {
           </div>
         </div>
 
-        <nav className="sm:hidden flex items-center justify-center gap-2 px-4 pb-3">
+        <nav className="sm:hidden flex items-center gap-1.5 px-3 pb-3 overflow-x-auto no-scrollbar">
           {LINKS.map((link) => {
             const active = isActive(pathname, link.to);
             return (
               <Link
                 key={link.to}
                 to={link.to}
-                className={`px-3 py-1.5 rounded-full text-sm font-medium ${
+                className={`shrink-0 px-3 py-1.5 rounded-full text-sm font-medium whitespace-nowrap ${
                   active ? "bg-[#2f6fed] text-white" : "text-gray-500"
                 }`}
               >

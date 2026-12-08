@@ -28,7 +28,6 @@ import {
   STAGE_LABELS,
   UserIdButton,
   VOUCHER_CHANNEL_LABELS,
-  when,
 } from './healthUi.jsx';
 
 function CreditFlow({ data }) {

@@ -1,20 +1,33 @@
 import React, { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
-import { Award, BarChart3, Clock, EyeOff, Pencil, ShieldAlert, Ticket, Trash2, User, Upload, X } from "lucide-react";
+import { Award, BarChart3, Clock, EyeOff, Pencil, Pin, PinOff, ShieldAlert, Ticket, Trash2, User, Upload, X } from "lucide-react";
 import { sepSurveyAPI } from "../../../services/api";
 import toast from "react-hot-toast";
 import { formatCreatedAt, isScheduled } from "./surveyListUtils";
+
+function isActiveForPin(survey, status) {
+  if (status !== "published") return false;
+  if (survey.isPoll || survey.kind === "daily") return false;
+  if (survey.visibility === "targeted" && !survey.alsoPublishToOthers) return false;
+  const now = Date.now();
+  if (survey.startDate && new Date(survey.startDate).getTime() > now) return false;
+  if (survey.endDate && new Date(survey.endDate).getTime() < now) return false;
+  return true;
+}
 
 export default function SurveyDetailBody({ survey, NAVY, refetchSurveys, onDeleted }) {
   const navigate = useNavigate();
   const [deletingId, setDeletingId] = useState(null);
   const [statusSaving, setStatusSaving] = useState(false);
+  const [pinSaving, setPinSaving] = useState(false);
   const [status, setStatus] = useState(survey.status);
+  const [pinnedToTop, setPinnedToTop] = useState(Boolean(survey.pinnedToTop));
 
   useEffect(() => {
     setStatus(survey.status);
-  }, [survey.status]);
+    setPinnedToTop(Boolean(survey.pinnedToTop));
+  }, [survey.status, survey.pinnedToTop]);
 
   const handleStatus = async (nextStatus) => {
     setStatusSaving(true);
@@ -30,6 +43,7 @@ export default function SurveyDetailBody({ survey, NAVY, refetchSurveys, onDelet
         );
       }
       setStatus(nextStatus);
+      if (nextStatus !== "published") setPinnedToTop(false);
       refetchSurveys?.();
     } catch (err) {
       toast.error(err.response?.data?.message || "Failed to update status");
@@ -53,6 +67,23 @@ export default function SurveyDetailBody({ survey, NAVY, refetchSurveys, onDelet
       setDeletingId(null);
     }
   };
+
+  const handlePin = async () => {
+    const nextPinned = !pinnedToTop;
+    setPinSaving(true);
+    try {
+      const res = await sepSurveyAPI.setPinnedToTop(survey._id, nextPinned, { skipErrorToast: true });
+      toast.success(res.data?.message || (nextPinned ? "Survey pinned" : "Survey unpinned"));
+      setPinnedToTop(Boolean(res.data?.data?.pinnedToTop));
+      refetchSurveys?.();
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Failed to update pin");
+    } finally {
+      setPinSaving(false);
+    }
+  };
+
+  const canPin = isActiveForPin(survey, status);
 
   return (
     <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
@@ -83,6 +114,11 @@ export default function SurveyDetailBody({ survey, NAVY, refetchSurveys, onDelet
           {status !== "draft" && isScheduled(survey.startDate) && (
             <span className="text-xs px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
               Scheduled
+            </span>
+          )}
+          {pinnedToTop && (
+            <span className="text-xs px-2 py-0.5 rounded-full bg-sky-50 text-sky-800 border border-sky-200">
+              Pinned
             </span>
           )}
         </div>
@@ -124,6 +160,22 @@ export default function SurveyDetailBody({ survey, NAVY, refetchSurveys, onDelet
             style={{ borderColor: NAVY, color: NAVY }}
           >
             <Upload className="h-3.5 w-3.5" /> Publish
+          </button>
+        )}
+        {(canPin || pinnedToTop) && (
+          <button
+            type="button"
+            onClick={handlePin}
+            disabled={pinSaving || (!canPin && !pinnedToTop)}
+            title={
+              pinnedToTop
+                ? "Unpin from top of Available Surveys"
+                : "Pin to top of Available Surveys (replaces any current pin)"
+            }
+            className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium border border-gray-200 text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+          >
+            {pinnedToTop ? <PinOff className="h-3.5 w-3.5" /> : <Pin className="h-3.5 w-3.5" />}
+            {pinnedToTop ? "Unpin" : "Pin to top"}
           </button>
         )}
         <button

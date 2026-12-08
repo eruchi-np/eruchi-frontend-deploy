@@ -15,12 +15,14 @@ import BusinessList from './BusinessList.jsx';
 import BusinessFormModal from './BusinessFormModal.jsx';
 import BusinessPasswordModal from './BusinessPasswordModal.jsx';
 import VoucherOfferModal from './VoucherOfferModal.jsx';
+import { ResolveIssueModal, SettleSettlementModal } from './SettlementModals.jsx';
 import useAdminBusinessList from './useAdminBusinessList.js';
 import useRedeemedVouchersView from './useRedeemedVouchersView.js';
 import {
   EMPTY_BUSINESS_FORM,
   EMPTY_FEEDBACK_SURVEY_ROW,
   EMPTY_VOUCHER_FORM,
+  sharesSumOk,
   NAVY,
   formFromOffer,
   last7NepalDaysRange,
@@ -112,6 +114,8 @@ export default function AdminBusinessManagement() {
   const [passwordSubmitLoading, setPasswordSubmitLoading]             = useState(false);
   const [showNewPassword, setShowNewPassword]                         = useState(false);
   const [dashboardBusiness, setDashboardBusiness]                     = useState(null);
+  const [settleModal, setSettleModal]                                 = useState(null);
+  const [issueModal, setIssueModal]                                   = useState(null);
 
   const addPublicSurveyRow = () => {
     setVoucherForm((prev) => ({
@@ -233,6 +237,34 @@ export default function AdminBusinessManagement() {
       }
     }
 
+    const isSplit = Boolean(voucherForm.isSplitCost);
+    if (isSplit) {
+      if (voucherForm.currency === 'ruchi_gold') {
+        setVoucherModalError('Ruchi Gold is not available yet; choose Ruchi Credits.');
+        return;
+      }
+      if (!voucherForm.voucherPrice || Number(voucherForm.voucherPrice) <= 0) {
+        setVoucherModalError('Item Price (Rs.) is required for Split Cost.');
+        return;
+      }
+      if (voucherForm.merchantShareOfPrice === '' || voucherForm.eruchiShareOfPrice === '') {
+        setVoucherModalError('Merchant Share and eRuchi Share are required for Split Cost.');
+        return;
+      }
+      if (!sharesSumOk(
+        voucherForm.merchantShareOfPrice,
+        voucherForm.eruchiShareOfPrice,
+        voucherForm.discountValue,
+      )) {
+        setVoucherModalError('Merchant Share plus eRuchi Share must equal Discount Value.');
+        return;
+      }
+      if (!voucherForm.monthlyStock || Number(voucherForm.monthlyStock) < 1) {
+        setVoucherModalError('Total Stock per Calendar Month is required for Split Cost.');
+        return;
+      }
+    }
+
     setVoucherSubmitLoading(true);
     setVoucherModalError('');
     try {
@@ -240,11 +272,13 @@ export default function AdminBusinessManagement() {
         businessId:          selectedBusinessForModal._id,
         title:               voucherForm.title,
         description:         voucherForm.description,
-        discountType:        voucherForm.discountType,
-        discountValue:       (voucherForm.discountType === 'percentage' || voucherForm.discountType === 'flat')
+        discountType:        isSplit ? 'percentage' : voucherForm.discountType,
+        discountValue:       (isSplit || voucherForm.discountType === 'percentage' || voucherForm.discountType === 'flat')
           ? Number(voucherForm.discountValue)
           : (voucherForm.discountType === 'free_item' ? (voucherForm.discountValue || null) : null),
-        approxValue:         voucherForm.approxValue !== '' ? Number(voucherForm.approxValue) : null,
+        approxValue:         isSplit
+          ? null
+          : (voucherForm.approxValue !== '' ? Number(voucherForm.approxValue) : null),
         creditsRequired:     Number(voucherForm.creditsRequired),
         expiryDays:          Number(voucherForm.expiryDays),
         availableDays:       voucherForm.availableDays || [],
@@ -253,8 +287,18 @@ export default function AdminBusinessManagement() {
           close: voucherForm.availableClosingTime || '',
         },
         validUntil:          new Date(voucherForm.validUntil).toISOString(),
-        perUserMonthlyLimit: voucherForm.perUserMonthlyLimit !== '' ? Number(voucherForm.perUserMonthlyLimit) : null,
-        totalStock:          voucherForm.totalStock !== '' ? Number(voucherForm.totalStock) : null,
+        perUserMonthlyLimit: isSplit
+          ? null
+          : (voucherForm.perUserMonthlyLimit !== '' ? Number(voucherForm.perUserMonthlyLimit) : null),
+        totalStock:          isSplit
+          ? null
+          : (voucherForm.totalStock !== '' ? Number(voucherForm.totalStock) : null),
+        isSplitCost:         isSplit,
+        voucherPrice:        isSplit ? Number(voucherForm.voucherPrice) : null,
+        merchantShareOfPrice: isSplit ? Number(voucherForm.merchantShareOfPrice) : null,
+        eruchiShareOfPrice:  isSplit ? Number(voucherForm.eruchiShareOfPrice) : null,
+        currency:            isSplit ? (voucherForm.currency || 'ruchi_credits') : 'ruchi_credits',
+        monthlyStock:        isSplit ? Number(voucherForm.monthlyStock) : null,
         imageUrl:            voucherForm.imageUrl,
         feedbackSurveys:     voucherForm.feedbackSurveys.map(row => ({
           survey:       row.survey,
@@ -608,6 +652,10 @@ export default function AdminBusinessManagement() {
           repeatVisitSaving={repeatVisitSaving}
           setCurrentPage={setCurrentPage}
           setDashboardBusiness={setDashboardBusiness}
+          onOpenSettle={(business, month, openMonths) =>
+            setSettleModal({ business, initialMonth: month, openMonths })
+          }
+          onOpenIssue={(business, issue) => setIssueModal({ business, issue })}
           setNewPassword={setNewPassword}
           setPasswordModalError={setPasswordModalError}
           setSelectedBusinessForPassword={setSelectedBusinessForPassword}
@@ -700,6 +748,54 @@ export default function AdminBusinessManagement() {
         <BusinessDashboardModal
           business={dashboardBusiness}
           onClose={() => setDashboardBusiness(null)}
+        />
+      )}
+
+      {settleModal && (
+        <SettleSettlementModal
+          business={settleModal.business}
+          openMonths={settleModal.openMonths || []}
+          initialMonth={settleModal.initialMonth}
+          onClose={() => setSettleModal(null)}
+          onSaved={() => {
+            toast.success('Settlement published');
+            fetchBusinesses();
+          }}
+        />
+      )}
+
+      {issueModal && (
+        <ResolveIssueModal
+          business={issueModal.business}
+          issue={issueModal.issue}
+          onClose={() => setIssueModal(null)}
+          onResolved={(data, action) => {
+            toast.success(
+              action === 'same_receipt'
+                ? 'Reset to pending merchant confirmation'
+                : 'Previous receipt archived'
+            );
+            fetchBusinesses();
+            if (action === 'new_receipt' && data?.reopenSettleModal) {
+              setSettleModal({
+                business: issueModal.business,
+                initialMonth: {
+                  bsYear: data.bsYear,
+                  bsMonth: data.bsMonth,
+                  systemAmount: data.systemAmount,
+                  label: data.label,
+                },
+                openMonths: [
+                  {
+                    bsYear: data.bsYear,
+                    bsMonth: data.bsMonth,
+                    systemAmount: data.systemAmount,
+                    label: data.label,
+                  },
+                ],
+              });
+            }
+          }}
         />
       )}
     </div>

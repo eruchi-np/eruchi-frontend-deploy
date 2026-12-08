@@ -16,6 +16,7 @@ export const trackEvent = async (event, page) => {
       page,
       visitorId: getVisitorId(),
     });
-  } catch (_) {
+  } catch {
+    // Visitor analytics should never block the page.
   }
 };

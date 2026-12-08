@@ -31,6 +31,8 @@ export default function BusinessList({
   repeatVisitSaving,
   setCurrentPage,
   setDashboardBusiness,
+  onOpenSettle,
+  onOpenIssue,
   setNewPassword,
   setPasswordModalError,
   setSelectedBusinessForPassword,
@@ -119,6 +121,10 @@ export default function BusinessList({
               const offers          = businessOffers[business._id] || [];
               const isOffersLoading = !!offersLoading[business._id];
 
+              const settlements = business.settlements || {};
+              const openMonths = settlements.openMonths || [];
+              const issues = settlements.issues || [];
+
               return (
                 <div key={business._id} className="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden">
                   {/* Business row */}
@@ -153,6 +159,17 @@ export default function BusinessList({
                         <div>
                           <p className="text-xs text-gray-400 font-medium uppercase tracking-wider">Name</p>
                           <p className="text-sm font-semibold text-gray-900 mt-0.5">{business.name}</p>
+                          {issues.map((issue) => (
+                            <button
+                              key={issue.settlementId}
+                              type="button"
+                              onClick={() => onOpenIssue?.(business, issue)}
+                              className="mt-1 block text-left text-xs font-medium text-red-600 hover:underline"
+                            >
+                              Issue raised for Settlement of {issue.label}
+                              {issue.issueReason ? ` (${issue.issueReason})` : ''}
+                            </button>
+                          ))}
                         </div>
                         <div>
                           <p className="text-xs text-gray-400 font-medium uppercase tracking-wider">Email</p>
@@ -228,6 +245,24 @@ export default function BusinessList({
                     </div>
                   </div>
 
+                  <div className="px-4 md:px-6 pb-4 md:pb-5 -mt-1 md:-mt-2 flex flex-wrap items-center gap-2">
+                    {openMonths.length === 0 ? (
+                      <span className="text-xs text-gray-400">No open settlements.</span>
+                    ) : (
+                      openMonths.map((month) => (
+                        <button
+                          key={`${month.bsYear}-${month.bsMonth}`}
+                          type="button"
+                          onClick={() => onOpenSettle?.(business, month, openMonths)}
+                          className="px-3 py-2.5 text-sm font-medium text-white rounded-xl transition-opacity hover:opacity-90 min-h-[44px]"
+                          style={{ backgroundColor: NAVY }}
+                        >
+                          Settle for {month.label}
+                        </button>
+                      ))
+                    )}
+                  </div>
+
                   {/* Expanded offers panel */}
                   {isExpanded && (
                     <div className="border-t border-gray-100 bg-gray-50/50 p-4 md:p-6">
@@ -252,9 +287,14 @@ export default function BusinessList({
                       ) : (
                         <div className="flex flex-col gap-2">
                           {offers.map((offer) => {
-                            const currentLog = offer.monthlyRedemptionLog?.length > 0
-                              ? offer.monthlyRedemptionLog[offer.monthlyRedemptionLog.length - 1]
-                              : null;
+                            const monthKey = new Intl.DateTimeFormat('en-CA', {
+                              timeZone: 'Asia/Kathmandu',
+                              year: 'numeric',
+                              month: '2-digit',
+                            }).format(new Date()).slice(0, 7);
+                            const currentLog = (offer.monthlyRedemptionLog || []).find(
+                              (entry) => entry && entry.monthKey === monthKey
+                            );
                             const redeemedThisMonth = currentLog ? currentLog.count : 0;
 
                             return (
@@ -291,18 +331,31 @@ export default function BusinessList({
                                     )}
                                   </div>
                                   <div className="text-xs text-gray-400 mt-1 flex flex-wrap gap-x-2 items-center">
-                                    {offer.monthlyStock != null && (
+                                    {offer.isSplitCost && (
                                       <>
-                                        <span>Monthly Volume: {redeemedThisMonth}/{offer.monthlyStock}</span>
+                                        <span className="bg-indigo-50 text-indigo-700 px-1.5 py-0.5 rounded text-[10px]">
+                                          Split Cost
+                                        </span>
                                         <span>•</span>
                                       </>
                                     )}
-                                    <span>
-                                      Total Stock:{' '}
-                                      {offer.totalStock != null
-                                        ? `${offer.totalRedeemed ?? 0}/${offer.totalStock}`
-                                        : `${offer.totalRedeemed ?? 0} (unlimited)`}
-                                    </span>
+                                    {offer.monthlyStock != null && (
+                                      <>
+                                        <span>
+                                          {Math.max(0, offer.monthlyStock - redeemedThisMonth)} left this month
+                                          {' '}({redeemedThisMonth}/{offer.monthlyStock})
+                                        </span>
+                                        <span>•</span>
+                                      </>
+                                    )}
+                                    {!offer.isSplitCost && (
+                                      <span>
+                                        Total Stock:{' '}
+                                        {offer.totalStock != null
+                                          ? `${offer.totalRedeemed ?? 0}/${offer.totalStock}`
+                                          : `${offer.totalRedeemed ?? 0} (unlimited)`}
+                                      </span>
+                                    )}
                                     {offer.validUntil && (
                                       <>
                                         <span>•</span>

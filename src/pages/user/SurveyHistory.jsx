@@ -5,7 +5,7 @@ import { userAPI } from '../../services/api';
 import {
   Loader2, ArrowLeft, Calendar, AlertCircle,
   History as HistoryIcon, Package, FileText, Ticket,
-  Flame, Shield, Gift,
+  Flame, Shield, Gift, Target, CheckCircle2,
 } from 'lucide-react';
 import { CreditDelta, SurveyStreakMark } from '../../components/profile/ActivityMarks';
 import toast from 'react-hot-toast';
@@ -20,6 +20,8 @@ const TYPE_META = {
   streak_guard: { label: 'Streak Guard', Icon: Shield, tone: 'navy' },
   referral: { label: 'Referral', Icon: Gift, tone: 'green' },
   admin_credit: { label: 'Credit adjustment', Icon: Gift, tone: 'navy' },
+  goal_set: { label: 'Goal set', Icon: Target, tone: 'green' },
+  goal_unlocked: { label: 'Goal unlocked', Icon: CheckCircle2, tone: 'green' },
 };
 
 const toneClass = {
@@ -164,12 +166,20 @@ const SurveyHistory = () => {
                     </div>
 
                     <div className="flex flex-col items-end gap-1.5 shrink-0">
-                      <CreditDelta amount={entry.creditsDelta} placeholder={false} />
-                      <SurveyStreakMark
-                        type={entry.type}
-                        streakAfter={entry.streakAfter}
-                        placeholder={false}
-                      />
+                      {entry.type === 'goal_set' ? (
+                        <span className="text-xs font-bold text-gray-800">14 days</span>
+                      ) : entry.type === 'goal_unlocked' && Number(entry.meta?.goalPrice) > 0 ? (
+                        <span className="text-xs font-bold text-gray-800">{entry.meta.goalPrice}</span>
+                      ) : (
+                        <>
+                          <CreditDelta amount={entry.creditsDelta} placeholder={false} />
+                          <SurveyStreakMark
+                            type={entry.type}
+                            streakAfter={entry.streakAfter}
+                            placeholder={false}
+                          />
+                        </>
+                      )}
                       <span className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${toneClass[meta.tone]}`}>
                         {meta.label}
                       </span>

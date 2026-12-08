@@ -1,11 +1,13 @@
-﻿import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Clock, Instagram, Globe, MapPin, Phone, Loader2, Star } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { businessAPI, userAPI } from '../../services/api';
+import { businessAPI, userAPI, voucherAPI } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { rememberReturnPath } from '../../utils/auth';
+import { isGoalFlow } from '../../utils/onboardingGate';
 import VoucherRedeemModal from '../../components/widgets/VoucherRedeemModal';
+import { GOAL_SET_TOAST } from '../../utils/voucherGoal';
 import { instagramUrl, instagramLabel, websiteUrl } from '../../utils/merchantLinks';
 import usePageMeta from '../../hooks/usePageMeta';
 
@@ -30,6 +32,10 @@ export default function MerchantPublicProfile() {
   const [offers, setOffers] = useState([]);
   const [selectedOffer, setSelectedOffer] = useState(null);
   const [userCredits, setUserCredits] = useState(0);
+  const [goal, setGoal] = useState(null);
+  const [slotOpen, setSlotOpen] = useState(true);
+  const [slotAt, setSlotAt] = useState(null);
+  const [nextDiscountPercent, setNextDiscountPercent] = useState(15);
   const [posterIndex, setPosterIndex] = useState(0);
   const [retryTick, setRetryTick] = useState(0);
 
@@ -50,6 +56,25 @@ export default function MerchantPublicProfile() {
         } catch {
           setUserCredits(user?.credits || 0);
         }
+        if (user && !user.limitedSession) {
+          try {
+            const goalRes = await voucherAPI.getGoal({ skipAuthRedirect: true, skipErrorToast: true });
+            setGoal(goalRes.data?.goal || null);
+            setSlotOpen(goalRes.data?.slotOpen !== false);
+            setSlotAt(goalRes.data?.slotAt || null);
+            setNextDiscountPercent(Number(goalRes.data?.nextDiscountPercent) || 15);
+          } catch {
+            setGoal(null);
+            setSlotOpen(true);
+            setSlotAt(null);
+            setNextDiscountPercent(15);
+          }
+        } else {
+          setGoal(null);
+          setSlotOpen(true);
+          setSlotAt(null);
+          setNextDiscountPercent(15);
+        }
       } catch (err) {
         setBusiness(null);
         toast.error(err.response?.data?.message || 'Store not found');
@@ -58,7 +83,7 @@ export default function MerchantPublicProfile() {
       }
     };
     load();
-  }, [id, retryTick]);
+  }, [id, retryTick, user?._id, user?.limitedSession, user?.credits]);
 
   const displayName = business?.brandName || business?.name;
   usePageMeta({
@@ -89,8 +114,12 @@ export default function MerchantPublicProfile() {
       navigate('/login');
       return;
     }
-    if (!user.isProfileComplete) {
-      toast.error('Complete your profile to redeem vouchers.');
+    if (!user.isProfileComplete && !isGoalFlow(user)) {
+      toast.error('Complete your profile to buy vouchers.');
+      return;
+    }
+    if (isGoalFlow(user) && (!user.isRegistrationComplete || !user.isProfileComplete)) {
+      toast.error('Before you buy, finish a short profile.');
       return;
     }
     setSelectedOffer({
@@ -274,6 +303,18 @@ export default function MerchantPublicProfile() {
           offer={selectedOffer}
           receivedVia="merchant"
           userCredits={userCredits}
+          goal={goal}
+          slotOpen={slotOpen}
+          slotAt={slotAt}
+          nextDiscountPercent={nextDiscountPercent}
+          showGoalActions={Boolean(user) && !user.limitedSession}
+          onGoalSet={(nextGoal, meta) => {
+            setGoal(nextGoal);
+            setSlotOpen(meta?.slotOpen === true);
+            setSlotAt(meta?.slotAt || null);
+            setNextDiscountPercent(Number(meta?.nextDiscountPercent) || 15);
+            toast.success(GOAL_SET_TOAST);
+          }}
           onClose={() => setSelectedOffer(null)}
           onSuccess={() => setSelectedOffer(null)}
         />

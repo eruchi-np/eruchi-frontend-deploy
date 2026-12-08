@@ -30,7 +30,8 @@ export function plainSurveyText(value) {
 
 function normalizeTags(input) {
   let s = String(input ?? '')
-    .replace(/\u0000/g, '')
+    .split('\u0000')
+    .join('')
     .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
     .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '');
   for (let pass = 0; pass < 4; pass += 1) {

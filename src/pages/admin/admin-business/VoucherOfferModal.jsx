@@ -1,7 +1,14 @@
 // Create or edit a voucher offer, including feedback and public surveys.
 
 import { MessageSquarePlus, Plus, ShieldAlert, X } from 'lucide-react';
-import { DAYS_OF_WEEK, NAVY, TRIGGER_OPTIONS } from './businessShared.js';
+import {
+  DAYS_OF_WEEK,
+  NAVY,
+  SPLIT_PURCHASE_COOLDOWN_DAYS,
+  TRIGGER_OPTIONS,
+  prefillEruchiShare,
+  sharesSumOk,
+} from './businessShared.js';
 
 export default function VoucherOfferModal({
   addFeedbackSurveyRow,
@@ -24,11 +31,65 @@ export default function VoucherOfferModal({
   voucherModalError,
   voucherSubmitLoading,
 }) {
+  const isSplit = Boolean(voucherForm.isSplitCost);
+  const shareMismatch = isSplit
+    && voucherForm.discountValue !== ''
+    && voucherForm.merchantShareOfPrice !== ''
+    && voucherForm.eruchiShareOfPrice !== ''
+    && !sharesSumOk(
+      voucherForm.merchantShareOfPrice,
+      voucherForm.eruchiShareOfPrice,
+      voucherForm.discountValue,
+    );
+
+  const setVoucherType = (split) => {
+    setVoucherForm((f) => {
+      if (split) {
+        const discountValue = f.discountValue;
+        const merchant = f.merchantShareOfPrice;
+        return {
+          ...f,
+          isSplitCost: true,
+          discountType: 'percentage',
+          approxValue: '',
+          perUserMonthlyLimit: '',
+          totalStock: '',
+          currency: f.currency || 'ruchi_credits',
+          eruchiShareOfPrice:
+            f.eruchiShareOfPrice !== ''
+              ? f.eruchiShareOfPrice
+              : prefillEruchiShare(discountValue, merchant),
+        };
+      }
+      return {
+        ...f,
+        isSplitCost: false,
+        voucherPrice: '',
+        merchantShareOfPrice: '',
+        eruchiShareOfPrice: '',
+        currency: 'ruchi_credits',
+        monthlyStock: '',
+        perUserMonthlyLimit: f.perUserMonthlyLimit || '5',
+      };
+    });
+  };
+
+  const onDiscountOrMerchantChange = (key, value) => {
+    setVoucherForm((f) => {
+      const next = { ...f, [key]: value };
+      if (!f.isSplitCost) return next;
+      const discount = key === 'discountValue' ? value : f.discountValue;
+      const merchant = key === 'merchantShareOfPrice' ? value : f.merchantShareOfPrice;
+      next.eruchiShareOfPrice = prefillEruchiShare(discount, merchant);
+      return next;
+    });
+  };
+
   return (
     <>
       {selectedBusinessForModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4">
-          <div className="bg-white rounded-2xl w-full max-w-md p-6 shadow-xl max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-black/40 px-4 pt-16 pb-4 sm:py-4">
+          <div className="bg-white rounded-2xl w-full max-w-md p-6 shadow-xl max-h-[calc(100vh-5.5rem)] sm:max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between mb-5">
               <div>
                 <h3 className="text-lg font-bold text-gray-900">{editingOffer ? 'Edit Voucher Offer' : 'Add Voucher Offer'}</h3>
@@ -38,6 +99,36 @@ export default function VoucherOfferModal({
             </div>
 
             <form onSubmit={handleVoucherSubmit} className="flex flex-col gap-3.5">
+              <div>
+                <label className="block text-xs font-semibold text-gray-600 uppercase mb-1.5">Voucher Type *</label>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setVoucherType(false)}
+                    className={`px-3 py-2.5 rounded-lg text-xs font-medium border transition-colors text-left sm:text-center ${
+                      !isSplit
+                        ? 'text-white border-transparent'
+                        : 'bg-white text-gray-600 border-gray-200 hover:border-gray-300'
+                    }`}
+                    style={!isSplit ? { backgroundColor: NAVY } : {}}
+                  >
+                    Standard Merchant&apos;s Discount
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setVoucherType(true)}
+                    className={`px-3 py-2.5 rounded-lg text-xs font-medium border transition-colors text-left sm:text-center ${
+                      isSplit
+                        ? 'text-white border-transparent'
+                        : 'bg-white text-gray-600 border-gray-200 hover:border-gray-300'
+                    }`}
+                    style={isSplit ? { backgroundColor: NAVY } : {}}
+                  >
+                    Split Cost
+                  </button>
+                </div>
+              </div>
+
               <div>
                 <label className="block text-xs font-semibold text-gray-600 uppercase mb-1">Title *</label>
                 <input
@@ -59,15 +150,25 @@ export default function VoucherOfferModal({
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-gray-600 uppercase mb-1">Discount Type *</label>
-                  <select {...vField('discountType')} className={`${inputCls} bg-white`}>
-                    <option value="percentage">Percentage (%)</option>
-                    <option value="flat">Flat (Rs.)</option>
-                    <option value="free_item">Free Item</option>
-                    <option value="value_combo">Value Combo</option>
-                  </select>
+                  {isSplit ? (
+                    <select
+                      value="percentage"
+                      disabled
+                      className={`${inputCls} bg-gray-50 text-gray-700 cursor-not-allowed`}
+                    >
+                      <option value="percentage">Percentage (%)</option>
+                    </select>
+                  ) : (
+                    <select {...vField('discountType')} className={`${inputCls} bg-white`}>
+                      <option value="percentage">Percentage (%)</option>
+                      <option value="flat">Flat (Rs.)</option>
+                      <option value="free_item">Free Item</option>
+                      <option value="value_combo">Value Combo</option>
+                    </select>
+                  )}
                 </div>
                 {voucherForm.discountType !== 'value_combo' && (
                   <div>
@@ -87,29 +188,107 @@ export default function VoucherOfferModal({
                         placeholder="Value"
                         required
                         min="0"
-                        {...vField('discountValue')}
+                        value={voucherForm.discountValue}
+                        onChange={(e) => (
+                          isSplit
+                            ? onDiscountOrMerchantChange('discountValue', e.target.value)
+                            : setVoucherForm((f) => ({ ...f, discountValue: e.target.value }))
+                        )}
                         className={inputCls}
                       />
                     )}
                   </div>
                 )}
               </div>
-              
 
-                            <div>
-                <label className="block text-xs font-semibold text-gray-600 uppercase mb-1">Approx. Value (Rs.)</label>
-                <input
-                  type="number"
-                  placeholder="Estimated savings shown to users"
-                  min="0"
-                  {...vField('approxValue')}
-                  className={inputCls}
-                />
-              </div>
+              {isSplit ? (
+                <>
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-600 uppercase mb-1">
+                      Item Price (Rs.) *
+                    </label>
+                    <input
+                      type="number"
+                      placeholder="Face price shares apply to"
+                      required
+                      min="0"
+                      step="0.01"
+                      {...vField('voucherPrice')}
+                      className={inputCls}
+                    />
+                    <p className="text-[10px] text-gray-500 mt-1">Not shown to user</p>
+                  </div>
 
-              <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-semibold text-gray-600 uppercase mb-1">
+                        Merchant Share (% of price) *
+                      </label>
+                      <input
+                        type="number"
+                        placeholder="e.g. 30"
+                        required
+                        min="0"
+                        step="0.01"
+                        value={voucherForm.merchantShareOfPrice}
+                        onChange={(e) => onDiscountOrMerchantChange('merchantShareOfPrice', e.target.value)}
+                        className={inputCls}
+                      />
+                      <p className="text-[10px] text-gray-500 mt-1">Not shown to user</p>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-gray-600 uppercase mb-1">
+                        eRuchi Share (% of price) *
+                      </label>
+                      <input
+                        type="number"
+                        placeholder="Auto from discount − merchant"
+                        required
+                        min="0"
+                        step="0.01"
+                        {...vField('eruchiShareOfPrice')}
+                        className={inputCls}
+                      />
+                      <p className="text-[10px] text-gray-500 mt-1">Not shown to user</p>
+                    </div>
+                  </div>
+                  {shareMismatch && (
+                    <p className="text-[11px] text-red-600 -mt-2">
+                      Merchant Share + eRuchi Share must equal Discount Value.
+                    </p>
+                  )}
+
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-600 uppercase mb-1">Currency *</label>
+                    <select {...vField('currency')} className={`${inputCls} bg-white`}>
+                      <option value="ruchi_credits">Ruchi Credits</option>
+                      <option value="ruchi_gold">Ruchi Gold</option>
+                    </select>
+                    {voucherForm.currency === 'ruchi_gold' && (
+                      <p className="text-[11px] text-amber-700 mt-1">
+                        Ruchi Gold is not available yet — choose Ruchi Credits to submit.
+                      </p>
+                    )}
+                  </div>
+                </>
+              ) : (
                 <div>
-                  <label className="block text-xs font-semibold text-gray-600 uppercase mb-1">Credits Cost *</label>
+                  <label className="block text-xs font-semibold text-gray-600 uppercase mb-1">Approx. Value (Rs.)</label>
+                  <input
+                    type="number"
+                    placeholder="Estimated savings shown to users"
+                    min="0"
+                    {...vField('approxValue')}
+                    className={inputCls}
+                  />
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-gray-600 uppercase mb-1">
+                    {isSplit ? 'Credit/Gold Cost *' : 'Credits Cost *'}
+                  </label>
                   <input
                     type="number"
                     placeholder="e.g., 100"
@@ -133,9 +312,8 @@ export default function VoucherOfferModal({
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-red-600 uppercase mb-1 flex items-center gap-1">
-                  Calendar Offer Deadline *{' '}
-                  <span className="text-[10px] text-gray-400 lowercase">(Absolute expiration date)</span>
+                <label className="block text-xs font-semibold text-red-600 uppercase mb-1">
+                  Calendar Offer Deadline *
                 </label>
                 <input
                   type="date"
@@ -143,6 +321,7 @@ export default function VoucherOfferModal({
                   {...vField('validUntil')}
                   className={`${inputCls} border-red-200 bg-amber-50/20`}
                 />
+                <p className="text-[10px] text-gray-500 mt-1">Absolute expiration date</p>
               </div>
 
               <div>
@@ -181,7 +360,7 @@ export default function VoucherOfferModal({
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-gray-600 uppercase mb-1">Available From</label>
                   <input type="time" {...vField('availableOpeningTime')} className={inputCls} />
@@ -192,28 +371,60 @@ export default function VoucherOfferModal({
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-[10px] font-semibold text-gray-600 uppercase mb-1">Limit / User / Mo</label>
-                  <input
-                    type="number"
-                    placeholder="Unlimited"
-                    min="1"
-                    {...vField('perUserMonthlyLimit')}
-                    className={inputCls}
-                  />
+              {isSplit ? (
+                <>
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-600 uppercase mb-1">
+                      Purchase Cooldown *
+                    </label>
+                    <input
+                      type="text"
+                      value={`${SPLIT_PURCHASE_COOLDOWN_DAYS} days after redeem or expiry`}
+                      disabled
+                      className={`${inputCls} bg-gray-50 text-gray-500 cursor-not-allowed`}
+                    />
+                    <p className="text-[10px] text-gray-500 mt-1">
+                      Not shown to user. After purchase: wait until redeem + 15 days, or until expiry + 15 days, before buying again.
+                    </p>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-600 uppercase mb-1">
+                      Total Stock per Calendar Month *
+                    </label>
+                    <input
+                      type="number"
+                      placeholder="Shown to users as X left this month"
+                      required
+                      min="1"
+                      {...vField('monthlyStock')}
+                      className={inputCls}
+                    />
+                  </div>
+                </>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[10px] font-semibold text-gray-600 uppercase mb-1">Limit / User / Mo</label>
+                    <input
+                      type="number"
+                      placeholder="Unlimited"
+                      min="1"
+                      {...vField('perUserMonthlyLimit')}
+                      className={inputCls}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-semibold text-gray-600 uppercase mb-1">Total Stock</label>
+                    <input
+                      type="number"
+                      placeholder="Unlimited"
+                      min="1"
+                      {...vField('totalStock')}
+                      className={inputCls}
+                    />
+                  </div>
                 </div>
-                <div>
-                  <label className="block text-[10px] font-semibold text-gray-600 uppercase mb-1">Total Stock</label>
-                  <input
-                    type="number"
-                    placeholder="Unlimited"
-                    min="1"
-                    {...vField('totalStock')}
-                    className={inputCls}
-                  />
-                </div>
-              </div>
+              )}
 
               <div>
                 <label className="block text-xs font-semibold text-gray-600 uppercase mb-1">Image URL</label>

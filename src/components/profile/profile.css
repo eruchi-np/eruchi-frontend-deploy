@@ -1,4 +1,4 @@
-﻿.profile-page {
+.profile-page {
   background: #fff;
   min-height: 100vh;
 }
@@ -78,6 +78,104 @@
 .profile-outdated-alert span {
   font-size: 14px;
   line-height: 1.45;
+}
+
+.profile-add-prompt {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  margin: 8px 0 4px;
+  padding: 14px 16px;
+  border: 1px solid #d7e7ff;
+  border-radius: 18px;
+  background: #f3f8ff;
+  color: var(--navy);
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+}
+
+.profile-add-prompt:hover {
+  background: #eaf3ff;
+}
+
+.profile-add-prompt-icon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  background: #dcecff;
+}
+
+.profile-add-prompt-icon img {
+  width: 22px;
+  height: 22px;
+  display: block;
+}
+
+.profile-add-prompt-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.profile-add-prompt strong {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.profile-add-prompt-copy > span,
+.profile-add-prompt > span > span {
+  display: block;
+  font-size: 14px;
+  line-height: 1.45;
+  color: #5b6168;
+}
+
+.profile-add-prompt-chevron {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  background: #0c1520;
+  color: #fff;
+}
+
+.profile-add-prompt-btn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: #0c1520;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none !important;
+  white-space: nowrap;
+  margin-left: auto;
+}
+
+.activity-aside {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--navy);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
 }
 
 .profile-hero {
@@ -331,7 +429,7 @@
   padding: 0 12px;
   border-radius: 999px;
   background: #3399ff;
-  color: #fff;
+  color: #0c1520;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -373,7 +471,7 @@
 
 .profile-guard-confirm-buy {
   background: #3399ff;
-  color: #fff;
+  color: #0c1520;
 }
 
 .profile-guard-confirm-cancel:disabled,

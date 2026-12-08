@@ -1,18 +1,41 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { secAPI } from '../../services/api';
+import profileNoteIcon from '../../assets/goal-icons/profile-note-person.svg';
 
 function openSecPath(item) {
   if (item?.state === 'refresh') return '/sec-profile/refresh';
   return '/sec-profile';
 }
 
+function ProfileRowIcon() {
+  return (
+    <span className="surveys-row-icon" aria-hidden="true">
+      <span
+        className="surveys-row-icon-glyph"
+        style={{
+          WebkitMaskImage: `url(${profileNoteIcon})`,
+          maskImage: `url(${profileNoteIcon})`,
+        }}
+      />
+    </span>
+  );
+}
+
 /** Pinned "Add to your profile" / refresh section for the surveys list. */
-export default function ProfileSurveySection() {
+export default function ProfileSurveySection({
+  hideHeading = false,
+  prepend = null,
+  includeApiItems = true,
+}) {
   const navigate = useNavigate();
   const [data, setData] = useState(null);
 
   useEffect(() => {
+    if (!includeApiItems) {
+      setData(null);
+      return undefined;
+    }
     let cancel = false;
     secAPI.getProfileSurveys({ skipErrorToast: true })
       .then((res) => {
@@ -22,33 +45,40 @@ export default function ProfileSurveySection() {
         if (!cancel) setData(null);
       });
     return () => { cancel = true; };
-  }, []);
+  }, [includeApiItems]);
 
-  if (!data?.section || !data.items?.length) return null;
+  const items = includeApiItems ? (data?.items || []) : [];
+  const hasItems = Boolean(items.length);
+  if (!hasItems && !prepend) return null;
 
   return (
     <div className="mb-12">
-      <div className="shop-head mb-6">
-        <div>
-          <div className="shop-title-row">
-            <span className="shop-dots" aria-hidden="true">
-              {Array.from({ length: 16 }, (_, i) => (
-                <i key={i} style={{ '--i': i }} />
-              ))}
-            </span>
-            <h2>{data.section.heading}</h2>
+      {!hideHeading ? (
+        <div className="shop-head mb-6">
+          <div>
+            <div className="shop-title-row">
+              <span className="shop-dots" aria-hidden="true">
+                {Array.from({ length: 16 }, (_, i) => (
+                  <i key={i} style={{ '--i': i }} />
+                ))}
+              </span>
+              <h2>{data?.section?.heading || 'Add to your profile'}</h2>
+            </div>
+            {data?.section?.subheading ? (
+              <p className="shop-head-copy">{data.section.subheading}</p>
+            ) : null}
           </div>
-          <p className="shop-head-copy">{data.section.subheading}</p>
         </div>
-      </div>
+      ) : null}
       <div className="surveys-list">
-        {data.items.map((item) => (
+        {prepend}
+        {items.map((item) => (
           <article
             key={item.code}
             className="surveys-row"
             onClick={() => item.code === 'PC2' && navigate(openSecPath(item))}
           >
-            <span className="surveys-row-icon" aria-hidden="true" />
+            <ProfileRowIcon />
             <div className="surveys-row-copy">
               <h3>{item.title}</h3>
               <p>{item.description}</p>
@@ -98,16 +128,16 @@ export function ProfileSurveyPrompt() {
   return (
     <button
       type="button"
-      className="profile-outdated-alert"
+      className="profile-add-prompt"
       onClick={() => {
         if (data.prompt_target === 'PC2') navigate(openSecPath(item));
       }}
     >
       <span>
         <strong>{data.section.heading}</strong>
-        {' '}
-        {data.section.subheading}
+        <span>{data.section.subheading}</span>
       </span>
+      <span className="profile-add-prompt-btn">Continue</span>
     </button>
   );
 }

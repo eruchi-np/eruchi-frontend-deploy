@@ -72,6 +72,31 @@ export const EMPTY_VOUCHER_FORM = {
   imageUrl: '',
   feedbackSurveys: [],
   publicSurveys: [],
+  isSplitCost: false,
+  voucherPrice: '',
+  merchantShareOfPrice: '',
+  eruchiShareOfPrice: '',
+  currency: 'ruchi_credits',
+  monthlyStock: '',
+};
+
+export const SPLIT_PURCHASE_COOLDOWN_DAYS = 15;
+
+/** Prefill eRuchi share so merchant + eRuchi = discount (admin may edit after). */
+export const prefillEruchiShare = (discountValue, merchantShareOfPrice) => {
+  const discount = Number(discountValue);
+  const merchant = Number(merchantShareOfPrice);
+  if (!Number.isFinite(discount) || !Number.isFinite(merchant)) return '';
+  const eruchi = Math.round((discount - merchant) * 100) / 100;
+  return String(eruchi);
+};
+
+export const sharesSumOk = (merchantShareOfPrice, eruchiShareOfPrice, discountValue) => {
+  const merchant = Number(merchantShareOfPrice);
+  const eruchi = Number(eruchiShareOfPrice);
+  const discount = Number(discountValue);
+  if (![merchant, eruchi, discount].every(Number.isFinite)) return false;
+  return Math.abs(merchant + eruchi - discount) < 1e-6;
 };
 
 export const toDateInput = (value) => {
@@ -109,6 +134,12 @@ export const formFromOffer = (offer) => ({
     active: row.active !== false,
   })),
   publicSurveys: (offer.publicSurveys || []).map(idOf),
+  isSplitCost: Boolean(offer.isSplitCost),
+  voucherPrice: offer.voucherPrice ?? '',
+  merchantShareOfPrice: offer.merchantShareOfPrice ?? '',
+  eruchiShareOfPrice: offer.eruchiShareOfPrice ?? '',
+  currency: offer.currency || 'ruchi_credits',
+  monthlyStock: offer.monthlyStock ?? '',
 });
 
 export const EMPTY_BUSINESS_FORM = {

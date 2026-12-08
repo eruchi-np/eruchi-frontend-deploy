@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Menu, X } from "lucide-react";
-import ProfileCompletionBar from "../layout/ProfileCompletionBar";
 import { useAuth } from "../../context/AuthContext";
 import { trackEvent } from "../../utils/visitorEvents";
 import { adminHomePath, isStaffAdmin } from "../../utils/adminRoles";
@@ -126,7 +125,6 @@ export default function HomeNav({ variant = "page", sidebarOffset = false }) {
   return (
     <>
       <header className={headerClass}>
-        <ProfileCompletionBar />
         <div className="home-nav-inner">
           <Link to={isBusiness ? "/business/dashboard" : "/"} className="justify-self-start">
             <img
@@ -170,7 +168,7 @@ export default function HomeNav({ variant = "page", sidebarOffset = false }) {
                   style={{ color: linkColor }}
                   className="uppercase tracking-[0.16em] text-[12px] font-semibold"
                 >
-                  Survey
+                  Surveys
                 </button>
                 {isAdmin && (
                   <Link to={adminHomePath(user?.role)} style={{ color: linkColor }}>
@@ -278,7 +276,7 @@ export default function HomeNav({ variant = "page", sidebarOffset = false }) {
                   goSurveys();
                 }}
               >
-                Survey
+                Surveys
               </button>
               {isAdmin && (
                 <Link to={adminHomePath(user?.role)} onClick={() => setMenuOpen(false)}>

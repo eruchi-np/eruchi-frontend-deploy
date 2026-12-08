@@ -1,8 +1,8 @@
-﻿import React, { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { ChevronDown, SearchX } from "lucide-react";
 import toast from "react-hot-toast";
-import { sepSurveyAPI, fifteenDaySurveyAPI, userAPI } from "../../services/api";
+import { sepSurveyAPI, fifteenDaySurveyAPI, userAPI, voucherAPI } from "../../services/api";
 import { StreakArc, pageWindow } from "../../components/shop/CreditArc";
 import { flipShopCatalog, initShopCinema, scrollShopToCatalog } from "../../components/shop/shopCinema";
 import FirstSurveyNudge from "../../components/survey/FirstSurveyNudge";
@@ -16,21 +16,34 @@ import SurveyRow, { isSurveyOpen } from "../../components/survey/SurveyRow";
 import QuickPoll from "../../components/survey/QuickPoll";
 import SurveysEmptyReminder from "../../components/survey/SurveysEmptyReminder";
 import ProfileSurveySection from "../../components/sec/ProfileSurveySection";
+import GoalPanel from "../../components/goal/GoalPanel";
+import { isGoalFlow } from "../../utils/onboardingGate";
+import "../../components/onboarding/onboarding.css";
 import skyBg from "../../assets/home/sky.jpg";
 import "../../components/homepage/homepage.css";
 import "../../components/shop/shop.css";
 
 const SURVEY_PAGE_SIZE = 8;
 
+function pinFirst(a, b) {
+  return Number(Boolean(b.pinnedToTop)) - Number(Boolean(a.pinnedToTop));
+}
+
 function sortSurveys(items, sortOrder) {
   if (sortOrder === "credits-desc") {
-    return [...items].sort((a, b) => (b.credits || 0) - (a.credits || 0));
+    return [...items].sort(
+      (a, b) => pinFirst(a, b) || (b.credits || 0) - (a.credits || 0)
+    );
   }
   if (sortOrder === "credits-asc") {
-    return [...items].sort((a, b) => (a.credits || 0) - (b.credits || 0));
+    return [...items].sort(
+      (a, b) => pinFirst(a, b) || (a.credits || 0) - (b.credits || 0)
+    );
   }
-  return [...items].sort((a, b) =>
-    String(a.createdAt || "").localeCompare(String(b.createdAt || ""))
+  return [...items].sort(
+    (a, b) =>
+      pinFirst(a, b) ||
+      String(a.createdAt || "").localeCompare(String(b.createdAt || ""))
   );
 }
 
@@ -54,8 +67,14 @@ export default function StandaloneSurveys() {
   const [error, setError] = useState(null);
   const [retryTick, setRetryTick] = useState(0);
   const [showFirstSurveyNudge, setShowFirstSurveyNudge] = useState(false);
+  const [goal, setGoal] = useState(null);
+  const [showGoalTip, setShowGoalTip] = useState(false);
+  const [showSpendNote, setShowSpendNote] = useState(false);
 
-  const awaitingFirstSurvey = Boolean(user?.isProfileComplete && !user.first_survey_completed);
+  const goalReady = isGoalFlow(user) && user?.firstGoalSet;
+  const awaitingFirstSurvey = Boolean(
+    !user?.first_survey_completed && (user?.isProfileComplete || goalReady)
+  );
 
   const pollSurveys = useMemo(
     () => surveys.filter((survey) => survey.isPoll),
@@ -119,12 +138,18 @@ export default function StandaloneSurveys() {
 
   useEffect(() => {
     if (nudgeHandledRef.current) return undefined;
-    if (!location.state?.firstSurveyNudge) return undefined;
     if (!user) return undefined;
     if (user.first_survey_completed) {
       nudgeHandledRef.current = true;
       return undefined;
     }
+    // Goal path uses the in-hero tip. Classic path still gets the modal after PC1.
+    if (isGoalFlow(user) && user.firstGoalSet) {
+      nudgeHandledRef.current = true;
+      return undefined;
+    }
+    const classicNudge = !isGoalFlow(user) && location.state?.firstSurveyNudge;
+    if (!classicNudge) return undefined;
     nudgeHandledRef.current = true;
     const timer = window.setTimeout(() => setShowFirstSurveyNudge(true), 500);
     return () => window.clearTimeout(timer);
@@ -235,6 +260,54 @@ export default function StandaloneSurveys() {
     flipShopCatalog(listRef.current, rectsRef);
   }, [loading, pageIds, error, sortOrder]);
 
+  useEffect(() => {
+    if (!user) return undefined;
+    let cancel = false;
+    voucherAPI.getGoal({ skipErrorToast: true, skipAuthRedirect: true })
+      .then((res) => {
+        if (!cancel) setGoal(res.data?.goal || null);
+      })
+      .catch(() => {});
+    return () => {
+      cancel = true;
+    };
+  }, [user]);
+
+  useEffect(() => {
+    if (!goalReady || user?.first_survey_completed) {
+      setShowGoalTip(false);
+      return undefined;
+    }
+    let dismissed = false;
+    try {
+      dismissed = localStorage.getItem("eruchi_goal_tip_dismissed") === "1";
+    } catch {
+      dismissed = false;
+    }
+    setShowGoalTip(!dismissed);
+    return undefined;
+  }, [goalReady, user?.first_survey_completed]);
+
+  useEffect(() => {
+    if (!goal?.startedAt) return undefined;
+    const key = `eruchi_goal_spend_note:${goal.startedAt}`;
+    let seen = false;
+    try {
+      seen = localStorage.getItem(key) === "1";
+    } catch {
+      seen = false;
+    }
+    if (!seen) {
+      setShowSpendNote(true);
+      try {
+        localStorage.setItem(key, "1");
+      } catch {
+        // ignore
+      }
+    }
+    return undefined;
+  }, [goal]);
+
   const goCatalog = () => {
     scrollShopToCatalog(pageRef.current, { behavior: "smooth" });
   };
@@ -269,7 +342,10 @@ export default function StandaloneSurveys() {
   }, [refreshUser]);
 
   return (
-    <div className="home-page shop-page" ref={pageRef}>
+    <div
+      className={`home-page shop-page${awaitingFirstSurvey ? " surveys-first-page" : ""}`}
+      ref={pageRef}
+    >
       <div className="home-stage">
         <div className="home-hero-pin">
           <section className="home-hero shop-hero" style={{ "--sky": `url(${skyBg})` }}>
@@ -304,13 +380,31 @@ export default function StandaloneSurveys() {
                   </p>
                   <button
                     type="button"
-                    className={`home-pill home-pill-lg home-pill-white${awaitingFirstSurvey ? " home-pill-wide" : ""}`}
+                    className={`home-pill home-pill-lg home-pill-wide ${
+                      awaitingFirstSurvey ? "home-pill-turquoise" : "home-pill-white"
+                    }`}
                     onClick={goCatalog}
                   >
                     {awaitingFirstSurvey ? "My first survey" : "Surveys"}
                   </button>
+                  {showGoalTip ? (
+                    <button
+                      type="button"
+                      className="goal-tip"
+                      onClick={() => {
+                        try {
+                          localStorage.setItem("eruchi_goal_tip_dismissed", "1");
+                        } catch {
+                          // ignore
+                        }
+                        setShowGoalTip(false);
+                      }}
+                    >
+                      <b>Start here.</b> One survey gets your goal moving.
+                    </button>
+                  ) : null}
                 </div>
-                <StreakArc streak={streak} />
+                {user?.first_survey_completed ? <StreakArc streak={streak} /> : null}
               </div>
             </div>
           </section>
@@ -334,7 +428,20 @@ export default function StandaloneSurveys() {
                 </button>
               </div>
             ) : null}
-            {!user?.profileSurveyBlocked && !loading && pollSurveys.length > 0 ? (
+            {goal ? (
+              <section>
+                <GoalPanel goal={goal} compact />
+                {showSpendNote ? (
+                  <p className="shop-head-copy">Goal set. Spending Ruchi Credits elsewhere never takes away from your progress.</p>
+                ) : null}
+                {goalReady && !user?.first_survey_completed ? (
+                  <button type="button" className="home-pill home-pill-ghost" onClick={() => navigate("/onboarding/goal")}>
+                    Change goal
+                  </button>
+                ) : null}
+              </section>
+            ) : null}
+            {!user?.profileSurveyBlocked && !loading && pollSurveys.length > 0 && !(goalReady && !user?.first_survey_completed) ? (
               <div className="mb-10">
                 {pollSurveys.map((survey) => (
                   <QuickPoll
@@ -345,7 +452,49 @@ export default function StandaloneSurveys() {
                 ))}
               </div>
             ) : null}
-            {!user?.profileSurveyBlocked ? <ProfileSurveySection /> : null}
+            {(() => {
+              const needsProfileBits = goalReady
+                && (!user?.isProfileComplete || !user?.isRegistrationComplete);
+              const profilePrepend = needsProfileBits ? (
+                <>
+                  {!user?.isProfileComplete ? (
+                    <SurveyRow
+                      survey={{
+                        _id: "pc1",
+                        title: "Complete your profile",
+                        description: "About you, your address and your household",
+                        estimatedMinutes: 2,
+                        credits: 10,
+                        isProfileSurvey: true,
+                        status: "published",
+                      }}
+                      onView={() => navigate("/complete-profile")}
+                    />
+                  ) : null}
+                  {!user?.isRegistrationComplete ? (
+                    <SurveyRow
+                      survey={{
+                        _id: "step2",
+                        title: "A few more details",
+                        description: "Phone, nationality, gender",
+                        estimatedMinutes: 1,
+                        credits: 5,
+                        isProfileSurvey: true,
+                        status: "published",
+                      }}
+                      onView={() => navigate("/complete-basic-info")}
+                    />
+                  ) : null}
+                </>
+              ) : null;
+              if (user?.profileSurveyBlocked && !profilePrepend) return null;
+              return (
+                <ProfileSurveySection
+                  prepend={profilePrepend}
+                  includeApiItems={!user?.profileSurveyBlocked}
+                />
+              );
+            })()}
             {!user?.profileSurveyBlocked && !loading && sprintSurveys.length > 0 ? (
               <div className="mb-12">
                 <div className="shop-head mb-6">
@@ -511,6 +660,7 @@ export default function StandaloneSurveys() {
 
       <FirstSurveyNudge
         open={showFirstSurveyNudge}
+        variant={goalReady ? "goal" : "classic"}
         onClose={() => setShowFirstSurveyNudge(false)}
       />
     </div>

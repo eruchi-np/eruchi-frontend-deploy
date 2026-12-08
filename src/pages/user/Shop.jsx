@@ -1,4 +1,4 @@
-﻿import React, { useState, useMemo, useEffect, useLayoutEffect, useRef, useCallback } from "react";
+import React, { useState, useMemo, useEffect, useLayoutEffect, useRef, useCallback } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { ClipboardList, ChevronDown, Search, SearchX } from "lucide-react";
 import { userAPI, voucherAPI } from "../../services/api";
@@ -14,6 +14,16 @@ import { parsePage, writeSearchParams } from "../../utils/searchParams";
 import { trackEvent } from "../../utils/visitorEvents";
 import { healthSessionId, trackHealthEvent } from "../../utils/healthEvents";
 import { getShopShuffleSeed, shuffleOffersForSession } from "../../utils/shopShuffle";
+import {
+  chargeForOffer,
+  GOAL_SET_TOAST,
+  isGoalOffer,
+  markRewardsSeen,
+  rewardsAttention,
+  surveysForCredits,
+} from "../../utils/voucherGoal";
+import { isGoalFlow } from "../../utils/onboardingGate";
+import GoalPanel from "../../components/goal/GoalPanel";
 import skyBg from "../../assets/home/sky.jpg";
 import "../../components/homepage/homepage.css";
 import "../../components/shop/shop.css";
@@ -42,6 +52,13 @@ export default function Shop() {
   const [recommendedTick, setRecommendedTick] = useState(0);
   const [userCredits, setUserCredits] = useState(Number(user?.credits) || 0);
   const [avgSurveyCredits, setAvgSurveyCredits] = useState(null);
+  const [goal, setGoal] = useState(null);
+  const [ended, setEnded] = useState(null);
+  const [slotOpen, setSlotOpen] = useState(true);
+  const [slotAt, setSlotAt] = useState(null);
+  const [nextDiscountPercent, setNextDiscountPercent] = useState(15);
+  const [loadingGoal, setLoadingGoal] = useState(Boolean(user));
+  const [settingGoal, setSettingGoal] = useState(false);
   const [loadingOffers, setLoadingOffers] = useState(true);
   const [fetchError, setFetchError] = useState(null);
   const [retryTick, setRetryTick] = useState(0);
@@ -111,6 +128,50 @@ export default function Shop() {
   useEffect(() => {
     let cancelled = false;
 
+    if (!user) {
+      setGoal(null);
+      setEnded(null);
+      setSlotOpen(true);
+      setSlotAt(null);
+      setNextDiscountPercent(15);
+      setLoadingGoal(false);
+      return undefined;
+    }
+
+    setLoadingGoal(true);
+    voucherAPI.getGoal({ skipAuthRedirect: true, skipErrorToast: true })
+      .then((res) => {
+        if (cancelled) return;
+        const payload = res.data || {};
+        const nextGoal = payload.goal || null;
+        setGoal(nextGoal);
+        setEnded(payload.ended || null);
+        setSlotOpen(payload.slotOpen !== false);
+        setSlotAt(payload.slotAt || null);
+        setNextDiscountPercent(Number(payload.nextDiscountPercent) || 15);
+        markRewardsSeen(rewardsAttention(nextGoal, payload.slotOpen, payload.slotAt));
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setGoal(null);
+          setEnded(null);
+          setSlotOpen(true);
+          setSlotAt(null);
+          setNextDiscountPercent(15);
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingGoal(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [user, retryTick]);
+
+  useEffect(() => {
+    let cancelled = false;
+
     const fetchData = async () => {
       setLoadingOffers(true);
       setFetchError(null);
@@ -129,14 +190,13 @@ export default function Shop() {
           console.error("Fetch Failure:", offersResult.reason);
           setVoucherOffers([]);
           setFetchError("Could not load rewards. Check your connection and try again.");
-          return;
+        } else {
+          const offersRes = offersResult.value;
+          const responseData = offersRes.data?.data || offersRes.data;
+          setVoucherOffers(Array.isArray(responseData) ? responseData : []);
+          const avg = Number(offersRes.data?.avgSurveyCredits);
+          setAvgSurveyCredits(Number.isFinite(avg) && avg > 0 ? avg : null);
         }
-
-        const offersRes = offersResult.value;
-        const responseData = offersRes.data?.data || offersRes.data;
-        setVoucherOffers(Array.isArray(responseData) ? responseData : []);
-        const avg = Number(offersRes.data?.avgSurveyCredits);
-        setAvgSurveyCredits(Number.isFinite(avg) && avg > 0 ? avg : null);
 
         if (profileResult.status === "fulfilled" && profileResult.value) {
           const profileRes = profileResult.value;
@@ -197,7 +257,29 @@ export default function Shop() {
 
   const handleSelectOffer = (offer, index = 0, receivedVia = "shop") => {
     if (!user || user.limitedSession) {
-      toast.error("Please log in to redeem vouchers.");
+      toast.error("Please log in to buy vouchers.");
+      rememberReturnPath(
+        `${window.location.pathname}${window.location.search}${window.location.hash}`
+      );
+      navigate("/login");
+      return;
+    }
+    if (isGoalFlow(user) && (!user.isRegistrationComplete || !user.isProfileComplete)) {
+      toast.error("Before you buy, finish a short profile.");
+      return;
+    }
+    if (!user?.isProfileComplete && !isGoalFlow(user)) {
+      toast.error("Complete your profile to buy vouchers.");
+      return;
+    }
+    setSelectedIndex(index);
+    setSelectedVia(receivedVia);
+    setSelectedOffer(offer);
+  };
+
+  const handleSetGoal = async (offer) => {
+    if (!user || user.limitedSession) {
+      toast.error("Please log in to set a goal.");
       rememberReturnPath(
         `${window.location.pathname}${window.location.search}${window.location.hash}`
       );
@@ -205,12 +287,23 @@ export default function Shop() {
       return;
     }
     if (!user?.isProfileComplete) {
-      toast.error("Complete your profile to redeem vouchers.");
+      toast.error("Complete your profile to set a goal.");
       return;
     }
-    setSelectedIndex(index);
-    setSelectedVia(receivedVia);
-    setSelectedOffer(offer);
+    setSettingGoal(true);
+    try {
+      const res = await voucherAPI.setGoal(offer._id, { skipErrorToast: true });
+      setGoal(res.data?.goal || null);
+      setEnded(null);
+      setSlotOpen(false);
+      setSlotAt(null);
+      setNextDiscountPercent(Number(res.data?.nextDiscountPercent) || 15);
+      toast.success(GOAL_SET_TOAST);
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Could not set that goal.");
+    } finally {
+      setSettingGoal(false);
+    }
   };
 
   const goSurveys = () => {
@@ -247,9 +340,9 @@ export default function Shop() {
       vouchers = vouchers
         .filter(
           (offer) =>
-            isOfferAvailable(offer) && (Number(offer.creditsRequired) || 0) <= credits
+            isOfferAvailable(offer) && chargeForOffer(offer, goal) <= credits
         )
-        .sort((a, b) => (a.creditsRequired || 0) - (b.creditsRequired || 0));
+        .sort((a, b) => chargeForOffer(a, goal) - chargeForOffer(b, goal));
     } else if (sortOrder === "latest") {
       vouchers = [...vouchers].sort((a, b) =>
         String(b.createdAt || "").localeCompare(String(a.createdAt || ""))
@@ -260,7 +353,7 @@ export default function Shop() {
     }
 
     return vouchers;
-  }, [searchDraft, sortOrder, voucherOffers, userCredits]);
+  }, [searchDraft, sortOrder, voucherOffers, userCredits, goal]);
 
   const listPage = searchDraft === search ? catalogPage : 1;
   const catalogTotal = filteredCatalog.length;
@@ -285,7 +378,10 @@ export default function Shop() {
     }
     if (lastCatalogPage.current === catalogPage) return;
     lastCatalogPage.current = catalogPage;
-    scrollShopToCatalog(pageRef.current, { behavior: "smooth" });
+    scrollShopToCatalog(pageRef.current, {
+      behavior: "smooth",
+      selector: "#shop-rewards-list",
+    });
   }, [catalogPage]);
 
   const pageIds = pagedCatalog.map((offer) => offer._id).join();
@@ -330,6 +426,52 @@ export default function Shop() {
 
         <div className="home-sheet shop-sheet">
         <div className="shop-catalog">
+          {user && !loadingGoal ? (
+            <GoalPanel
+              goal={goal}
+              ended={ended}
+              invite={!goal && !ended}
+              nextDiscountPercent={nextDiscountPercent}
+              userCredits={userCredits}
+              user={user}
+              onPickGoal={() => navigate("/goal")}
+              onLogoClick={goal?.offerId ? () => {
+                const fromList = voucherOffers.find((item) => String(item._id) === String(goal.offerId));
+                const fromRecommended = recommendedOffers.find((item) => String(item._id) === String(goal.offerId));
+                const offer = fromList || fromRecommended;
+                if (!offer) {
+                  toast.error("Could not open that reward.");
+                  return;
+                }
+                handleSelectOffer(offer, 0, "shop_goal");
+              } : null}
+              onBuy={goal?.offerId ? () => {
+                const fromList = voucherOffers.find((item) => String(item._id) === String(goal.offerId));
+                const fromRecommended = recommendedOffers.find((item) => String(item._id) === String(goal.offerId));
+                const offer = fromList || fromRecommended;
+                if (!offer) {
+                  toast.error("Could not open that reward.");
+                  return;
+                }
+                handleSelectOffer(offer, 0, "shop_goal");
+              } : null}
+              action={goal && !goal.unlocked ? (
+                <button
+                  type="button"
+                  className="home-pill home-pill-sm home-pill-white"
+                  onClick={() => navigate("/standalone-surveys", { state: { scrollToCatalog: true } })}
+                >
+                  {surveysForCredits(Math.max(0, (Number(goal.goalPrice) || 0) - (Number(goal.earned) || 0))) <= 1
+                    ? "Take a survey"
+                    : "Find a survey"}
+                </button>
+              ) : !goal && !ended ? (
+                <button type="button" className="home-pill home-pill-sm home-pill-blue" onClick={() => navigate("/goal")}>
+                  Pick my goal
+                </button>
+              ) : null}
+            />
+          ) : null}
           {recommendedOffers.length > 0 && (
             <section className="shop-recommended" aria-label="Recommended for you">
               <div className="shop-title-row">
@@ -349,6 +491,8 @@ export default function Shop() {
                       index={idx}
                       userCredits={isLoggedIn ? userCredits : undefined}
                       avgSurveyCredits={avgSurveyCredits}
+                      goal={goal}
+                      settingGoal={settingGoal}
                       onRedeem={(offer, index) => handleSelectOffer(offer, index, "shop_recommended")}
                       onViewStore={(businessId) => navigate(`/shop/merchant/${businessId}`)}
                     />
@@ -357,7 +501,7 @@ export default function Shop() {
               </div>
             </section>
           )}
-          <div className="shop-head">
+          <div className="shop-head" id="shop-rewards-list">
             <div>
               <div className="shop-title-row">
                 <span className="shop-dots" aria-hidden="true">
@@ -448,6 +592,8 @@ export default function Shop() {
                       index={rangeStart + idx}
                       userCredits={isLoggedIn ? userCredits : undefined}
                       avgSurveyCredits={avgSurveyCredits}
+                      goal={goal}
+                      settingGoal={settingGoal}
                       onRedeem={handleSelectOffer}
                       onViewStore={(businessId) => navigate(`/shop/merchant/${businessId}`)}
                     />
@@ -515,10 +661,28 @@ export default function Shop() {
           index={selectedIndex}
           receivedVia={selectedVia}
           userCredits={userCredits}
+          goal={goal}
+          slotOpen={slotOpen}
+          slotAt={slotAt}
+          nextDiscountPercent={nextDiscountPercent}
+          showGoalActions={isLoggedIn}
+          onGoalSet={(nextGoal, meta) => {
+            setGoal(nextGoal);
+            setEnded(null);
+            setSlotOpen(meta?.slotOpen === true);
+            setSlotAt(meta?.slotAt || null);
+            setNextDiscountPercent(Number(meta?.nextDiscountPercent) || 15);
+            toast.success(GOAL_SET_TOAST);
+          }}
+          onRedeemed={() => {
+            const spent = chargeForOffer(selectedOffer, goal);
+            setUserCredits((current) => Math.max(0, Number(current) - spent));
+          }}
           onClose={() => setSelectedOffer(null)}
           onSuccess={() => {
             setSelectedOffer(null);
             setRecommendedTick((tick) => tick + 1);
+            setRetryTick((tick) => tick + 1);
           }}
         />
       )}

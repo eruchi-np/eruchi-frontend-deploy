@@ -1,4 +1,4 @@
-﻿const DEFAULT_DESCRIPTION =
+const DEFAULT_DESCRIPTION =
   'Earn Ruchi Credits by sharing feedback through surveys, then redeem them at partner cafes, gyms, and shops in Nepal.';
 
 const PUBLIC_PAGES = [
@@ -63,6 +63,10 @@ const PRIVATE_TITLES = [
   { test: (path) => path === '/brand/account', title: 'Brand account' },
   { test: (path) => path.startsWith('/brand'), title: 'Brand dashboard' },
   { test: (path) => path.startsWith('/complete-'), title: 'Complete profile' },
+  { test: (path) => path === '/onboarding/birthday', title: 'Date of birth' },
+  { test: (path) => path === '/onboarding/categories', title: 'Merchant categories' },
+  { test: (path) => path === '/onboarding/goal', title: 'First goal' },
+  { test: (path) => path === '/goal', title: 'Pick your goal' },
   { test: (path) => path === '/additional-profile' || path === '/refresh-additional-profile', title: 'About your household' },
   { test: (path) => path === '/refresh-profile', title: 'Update profile' },
   { test: (path) => path.startsWith('/sec-profile'), title: 'About your household' },

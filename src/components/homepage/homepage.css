@@ -1,4 +1,4 @@
-﻿:root {
+:root {
   --lime: #c8f53a;
   --navy: #0c1520;
   --muted: #8a8f96;
@@ -199,7 +199,9 @@
   filter: brightness(0) invert(1) drop-shadow(0 1px 10px rgba(0, 0, 0, 0.18));
 }
 
-.home-pill {
+.home-pill,
+a.home-pill,
+button.home-pill {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -211,6 +213,9 @@
   line-height: 1;
   border: none;
   cursor: pointer;
+  text-decoration: none !important;
+  -webkit-appearance: none;
+  appearance: none;
   transition: transform 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease,
     color 0.25s ease;
 }
@@ -221,6 +226,14 @@
 
 .home-pill:active {
   transform: translateY(0) scale(0.98);
+}
+
+.home-pill:disabled {
+  background: #e6e8eb;
+  color: #8b939c;
+  cursor: default;
+  box-shadow: none;
+  transform: none;
 }
 
 .home-pill-sm {
@@ -259,7 +272,7 @@
 
 .home-pill-blue {
   background: #3399ff;
-  color: #fff;
+  color: #0c1520;
 }
 
 .home-pill-blue:hover {
@@ -730,6 +743,33 @@ button.streak-badge {
   max-width: 1180px;
   margin: 0 auto;
   padding: 0 28px;
+}
+
+.home-logged-block {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  padding-top: 8px;
+}
+
+.home-next-survey {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 14px;
+  width: 100%;
+}
+
+.home-next-survey h2 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: #0c1520;
+}
+
+.home-next-survey .surveys-list {
+  width: 100%;
 }
 
 .home-meet {

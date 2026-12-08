@@ -423,13 +423,21 @@ export default function useStandaloneSurvey({
       setConfirmOpen(false);
       markSurveySaved();
       window.dispatchEvent(new Event("authChange"));
+      const submitData = res?.data?.data || {};
       goToSurveyComplete(
         navigate,
         completionFromSubmitResponse(res, {
           creditsEarned: survey.credits || 0,
           previousStreak,
+          credits:
+            submitData.credits ??
+            (Number(user?.credits) || 0) + (Number(survey.credits) || 0),
           kind: survey.kind || "normal",
-          firstSurvey: !user?.first_survey_completed,
+          // Prefer server flag; client fallback only if the API omits it.
+          firstSurvey:
+            typeof submitData.firstSurvey === "boolean"
+              ? submitData.firstSurvey
+              : !user?.first_survey_completed,
         })
       );
     } catch (err) {

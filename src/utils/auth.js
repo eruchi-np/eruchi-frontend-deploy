@@ -1,6 +1,6 @@
-﻿import { API_BASE_URL } from './apiBase';
 import axios from 'axios';
-
+import { API_BASE_URL } from './apiBase';
+import { goalFunnelPath, isGoalFlow } from './onboardingGate';
 
 const SESSION_HINT = 'USE_COOKIE_AUTH';
 const RETURN_PATH_KEY = 'eruchi_post_login_path';
@@ -112,6 +112,11 @@ export const isAuthenticated = () => {
  */
 export const getPostLoginPath = (user, fallback) => {
   if (!user) return '/';
+  const funnel = goalFunnelPath(user);
+  if (funnel) return funnel;
+  if (isGoalFlow(user)) {
+    return consumeReturnPath() || pathFromLocation(fallback) || '/standalone-surveys';
+  }
   if (!user.isRegistrationComplete) return '/complete-basic-info';
   if (!user.isProfileComplete) return '/complete-profile';
   return consumeReturnPath() || pathFromLocation(fallback) || '/';

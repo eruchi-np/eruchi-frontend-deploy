@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import { voucherAPI } from "../../services/api";
@@ -12,7 +12,7 @@ import {
   formatAvailable,
 } from "./voucherOfferFormatters.js";
 import VoucherTicketFace from "./VoucherTicketFace.jsx";
-import "../shop/shop.css";
+import { chargeForOffer, dialogGoalView, goalColor, isGoalOffer } from "../../utils/voucherGoal";
 
 export default function VoucherRedeemModal({
   offer,
@@ -20,11 +20,18 @@ export default function VoucherRedeemModal({
   onClose,
   onSuccess,
   onRedeemed,
+  onGoalSet,
   index,
   receivedVia,
+  goal = null,
+  slotOpen = true,
+  slotAt = null,
+  nextDiscountPercent = 15,
+  showGoalActions = false,
 }) {
   const [step, setStep] = useState("confirm");
   const [loading, setLoading] = useState(false);
+  const [settingGoal, setSettingGoal] = useState(false);
   const [error, setError] = useState("");
   const [voucher, setVoucher] = useState(null);
   const [agreed, setAgreed] = useState(false);
@@ -44,11 +51,15 @@ export default function VoucherRedeemModal({
       ? `${offer.expiryDays} day${offer.expiryDays === 1 ? "" : "s"} after claiming`
       : "See partner for details";
   const available = formatAvailable(offer);
-  const accent = claimColor(index, offer);
+  const accent = isGoalOffer(offer, goal) ? goalColor(offer?._id) : claimColor(index, offer);
   const stockInfo = useMemo(() => getOfferStock(offer), [offer]);
   const isOut = stockInfo !== null && stockInfo.remaining === 0;
-  const notEnoughCredits = userCredits < offer.creditsRequired;
+  const chargeCredits = chargeForOffer(offer, goal);
+  const notEnoughCredits = userCredits < chargeCredits;
   const canRedeem = !notEnoughCredits && !isOut;
+  const goalView = showGoalActions
+    ? dialogGoalView({ offer, goal, slotOpen, slotAt, userCredits, nextDiscountPercent })
+    : null;
 
   const discountLabel =
     offer.discountType === "percentage"
@@ -111,7 +122,7 @@ export default function VoucherRedeemModal({
       }
       onRedeemed?.(res.data.voucher);
     } catch (err) {
-      setError(err.response?.data?.message || "Failed to redeem voucher");
+      setError(err.response?.data?.message || "Failed to buy this voucher");
     } finally {
       setLoading(false);
     }
@@ -120,6 +131,24 @@ export default function VoucherRedeemModal({
   const goSurveys = () => {
     onClose?.();
     navigate("/standalone-surveys");
+  };
+
+  const handleSetGoal = async () => {
+    if (!offer?._id || settingGoal) return;
+    setSettingGoal(true);
+    setError("");
+    try {
+      const res = await voucherAPI.setGoal(offer._id, { skipErrorToast: true });
+      onGoalSet?.(res.data?.goal || null, {
+        slotOpen: false,
+        slotAt: null,
+        ...(res.data || {}),
+      });
+    } catch (err) {
+      setError(err.response?.data?.message || "Could not set that goal.");
+    } finally {
+      setSettingGoal(false);
+    }
   };
 
   const downloadVoucher = async () => {
@@ -380,17 +409,37 @@ export default function VoucherRedeemModal({
     a.click();
   };
 
+  const brandLogo =
+    offer.business?.brandLogo ||
+    offer.business?.logo ||
+    offer.business?.logoUrl ||
+    offer.business?.businessLogo ||
+    offer.businessLogo ||
+    goal?.businessLogo ||
+    null;
+
   return createPortal(
-    <div className="reward-claim-backdrop" onClick={onClose}>
-      <div ref={backdropRef} className="reward-claim-dim" aria-hidden="true" />
+    <div
+      className="reward-claim-backdrop fixed inset-0 z-[9999] flex cursor-pointer items-center justify-center bg-transparent px-4 py-6"
+      role="dialog"
+      aria-modal="true"
+      aria-label={`${brandName} reward`}
+      onClick={onClose}
+    >
       <div
-        className="reward-claim-motion"
+        ref={backdropRef}
+        className="reward-claim-dim pointer-events-none absolute inset-0 bg-[rgba(18,32,48,0.22)] backdrop-blur-[16px]"
+        aria-hidden="true"
+      />
+      <div
+        className="reward-claim-motion relative z-[1] w-[min(860px,100%)] cursor-default"
         onClick={(event) => event.stopPropagation()}
       >
         <VoucherTicketFace
           cardRef={cardRef}
           accent={accent}
           brandName={brandName}
+          brandLogo={brandLogo}
           category={category}
           description={description}
           offer={offer}
@@ -404,6 +453,7 @@ export default function VoucherRedeemModal({
           notEnoughCredits={notEnoughCredits}
           isOut={isOut}
           userCredits={userCredits}
+          chargeCredits={chargeCredits}
           loading={loading}
           step={step}
           voucher={voucher}
@@ -416,6 +466,9 @@ export default function VoucherRedeemModal({
             onSuccess?.();
             navigate("/vouchers");
           }}
+          goalView={goalView}
+          settingGoal={settingGoal}
+          onSetGoal={goalView?.setGoalEnabled ? handleSetGoal : null}
         />
       </div>
     </div>,

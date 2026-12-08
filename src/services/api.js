@@ -1,4 +1,4 @@
-﻿import axios from 'axios';
+import axios from 'axios';
 import toast from 'react-hot-toast';
 import { API_BASE_URL } from '../utils/apiBase';
 import { attachCsrf } from '../utils/csrf';
@@ -114,6 +114,14 @@ export const userAPI = {
   getProfile: (config = {}) => api.get('/users/me', config),
   deleteAccount: (config = {}) => api.delete('/users/me/delete', config),
   updateBasicProfile: (data, config = {}) => api.put('/users/me/basic-profile', data, config),
+  saveOnboardingBirthday: (dateOfBirth, config = {}) =>
+    api.post('/users/me/onboarding/birthday', { dateOfBirth }, config),
+  saveOnboardingCategories: (categories, config = {}) =>
+    api.put('/users/me/onboarding/categories', { categories }, config),
+  getOnboardingCategories: (config = {}) => api.get('/users/me/onboarding/categories', config),
+  getOnboardingVouchers: (config = {}) => api.get('/users/me/onboarding/vouchers', config),
+  pickOnboardingGoal: (offerId, config = {}) =>
+    api.post('/users/me/onboarding/goal', { offerId }, config),
   updateDemographics: (data, config = {}) => api.put('/users/me/demographics', data, config),
   updateAdditionalProfile: (data, config = {}) => api.put('/users/me/additional-profile', data, config),
   purchaseStreakGuard: (days, config = {}) => api.post('/users/me/streak-guard', { days }, config),
@@ -172,6 +180,15 @@ export const adminAPI = {
     }),
   deleteBusinessPoster: (id, index, config = {}) => api.delete(`/admin/businesses/${id}/posters/${index}`, config),
   refreshBusinessGoogleRating: (id, config = {}) => api.post(`/admin/businesses/${id}/google-rating/refresh`, {}, config),
+  getBusinessSettlementSummary: (id, config = {}) =>
+    api.get(`/admin/businesses/${id}/settlements/summary`, config),
+  createBusinessSettlement: (id, formData, config = {}) =>
+    api.post(`/admin/businesses/${id}/settlements`, formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+      ...config,
+    }),
+  resolveBusinessSettlementIssue: (id, settlementId, data, config = {}) =>
+    api.post(`/admin/businesses/${id}/settlements/${settlementId}/resolve`, data, config),
   getVoucherOffers: (options = {}) => getRequest('/admin/voucher-offers', options),
   getVoucherRecommendations: (options = {}) => getRequest('/admin/voucher-recommendations', options),
   createVoucherRecommendation: (data, config = {}) => api.post('/admin/voucher-recommendations', data, config),
@@ -296,6 +313,8 @@ export const sepSurveyAPI = {
   create: (data, config = {}) => api.post('/sepsurveys', data, config),
   update: (surveyId, data, config = {}) => api.put(`/sepsurveys/${surveyId}`, data, config),
   updateStatus: (surveyId, status, config = {}) => api.put(`/sepsurveys/${surveyId}/status`, { status }, config),
+  setPinnedToTop: (surveyId, pinned, config = {}) =>
+    api.put(`/sepsurveys/${surveyId}/pin`, { pinned: Boolean(pinned) }, config),
   delete: (surveyId, config = {}) => api.delete(`/sepsurveys/${surveyId}`, config),
   exportTimingsCSV: (surveyId, config = {}) => api.get(`/sepsurveys/${surveyId}/timings/csv`, { responseType: 'blob', ...config }),
 };
@@ -332,6 +351,8 @@ export const voucherAPI = {
   // ALL PATHS PERFECTLY ALIGNED TO BACKEND BASE PATH
   getOffers: (options = {}) => getRequest('/vouchers/voucher-offers', options),
   getRecommended: (options = {}) => getRequest('/vouchers/recommended', options),
+  getGoal: (options = {}) => getRequest('/vouchers/goal', options),
+  setGoal: (offerId, config = {}) => api.post('/vouchers/goal', { offerId }, config),
   redeem: (offerId, { receivedVia, ...config } = {}) => api.post('/vouchers/redeem', {
     offerId,
     ...(receivedVia ? { receivedVia } : {}),
@@ -363,6 +384,12 @@ export const businessAPI = {
       ...config,
     }),
   getPublicProfile: (id, config = {}) => api.get(`/business/public/${id}`, config),
+  getSettlementRedemptions: (params = {}, config = {}) =>
+    api.get('/business/settlements/redemptions', { params, ...config }),
+  getMonthlySettlements: (config = {}) => api.get('/business/settlements/monthly', config),
+  acceptSettlement: (id, config = {}) => api.post(`/business/settlements/${id}/accept`, {}, config),
+  raiseSettlementIssue: (id, data, config = {}) =>
+    api.post(`/business/settlements/${id}/raise-issue`, data, config),
 };
 
 export const brandAPI = {

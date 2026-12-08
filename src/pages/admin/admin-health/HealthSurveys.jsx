@@ -29,13 +29,6 @@ import {
 } from './healthUi.jsx';
 
 function SurveyVolume({ data }) {
-  if (!data.S1) return null;
-  const s6Weeks = data.S6?.weeks || [];
-  const latest = s6Weeks.length ? s6Weeks[s6Weeks.length - 1] : null;
-  const streakRows = Object.entries(STREAK_LABELS).map(([key, label]) => ({
-    label,
-    count: data.S14?.length?.buckets?.[key] || 0,
-  }));
   const s16Weeks = (data.S16?.weeks || []).map((week) => ({ week }));
   const s16Select = useDefaultWeekSelection(s16Weeks);
   const s16Clusters = useMemo(() => {
@@ -61,6 +54,15 @@ function SurveyVolume({ data }) {
       rate: row.denominator ? row.numerator / row.denominator : null,
     })).sort((a, b) => (b.rate || 0) - (a.rate || 0));
   }, [data.S16?.pairs, s16Select.selected]);
+
+  if (!data.S1) return null;
+
+  const s6Weeks = data.S6?.weeks || [];
+  const latest = s6Weeks.length ? s6Weeks[s6Weeks.length - 1] : null;
+  const streakRows = Object.entries(STREAK_LABELS).map(([key, label]) => ({
+    label,
+    count: data.S14?.length?.buckets?.[key] || 0,
+  }));
 
   return (
     <>
@@ -133,13 +135,19 @@ function SurveyVolume({ data }) {
 }
 
 function SurveyPath({ data }) {
-  if (!data.S2 || !data.S3) return null;
-  if (data.S2.available === false) return (<><Missing metric={data.S2} /><Missing metric={data.S3} /></>);
-  const shown = (data.S2.surveys || []).filter((row) => !row.targeted).slice(0, 8);
-  const s3Weeks = data.S3.weeks || [];
+  const s3Weeks = data.S3?.weeks || [];
   const s3Select = useDefaultWeekSelection(s3Weeks);
   const s3Picked = s3Weeks.filter((week) => s3Select.selected.has(week.week));
   const s3Merged = useMemo(() => {
+    if (!data.S3) {
+      return {
+        viewed: 0,
+        started: null,
+        completed: null,
+        overall: null,
+        startedWithoutView: 0,
+      };
+    }
     if (!s3Picked.length) {
       return {
         viewed: data.S3.viewed,
@@ -164,6 +172,10 @@ function SurveyPath({ data }) {
       startedWithoutView: without,
     };
   }, [s3Picked, data.S3]);
+
+  if (!data.S2 || !data.S3) return null;
+  if (data.S2.available === false) return (<><Missing metric={data.S2} /><Missing metric={data.S3} /></>);
+  const shown = (data.S2.surveys || []).filter((row) => !row.targeted).slice(0, 8);
   return (
     <>
       <Card metricId="S2" title="Survey exposure" summary="How often a survey card was shown to someone who could answer it." note={data.S2.note}>
@@ -215,11 +227,7 @@ function QuestionDropoff({ metric }) {
 }
 
 function SurveyQuality({ data }) {
-  if (!data.S8) return null;
-  const surveys = data.S8.surveys || [];
-  const shown = surveys.slice(0, 12);
-  const hours = data.S12?.hours || [];
-  const hourMax = Math.max(...hours.map((row) => row.count), 1);
+  const surveys = data.S8?.surveys || [];
   const impact = useMemo(() => {
     const weights = standardizedImpactWeights(
       surveys,
@@ -235,6 +243,11 @@ function SurveyQuality({ data }) {
     };
     return weights.map((row) => ({ ...row, variable: labels[row.variable] || row.variable }));
   }, [surveys]);
+
+  if (!data.S8) return null;
+  const shown = surveys.slice(0, 12);
+  const hours = data.S12?.hours || [];
+  const hourMax = Math.max(...hours.map((row) => row.count), 1);
   return (
     <>
       <Card metricId="S8" title="Survey traits" summary="How first-72h response rate relates to questions, observed time, reported time, and credits." note={data.S8.note}>
@@ -395,8 +408,6 @@ export function Surveys({ data }) {
     const denominator = s7Starved.reduce((sum, week) => sum + (week.denominator || 0), 0);
     return shareOf(numerator, denominator);
   }, [s7Starved]);
-  const bucketMax = Math.max(...Object.values(s5Merged?.buckets || data.S5?.buckets || { x: 1 }), 1);
-
   return (
     <div className="space-y-4">
       <p className="text-sm text-gray-600">Who is answering surveys, how often, and where people stop.</p>

@@ -1,23 +1,27 @@
 import { matchesRelatedSearch } from "./searchGroups";
 
+const nepalMonthKey = (date = new Date()) =>
+  new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Kathmandu',
+    year: 'numeric',
+    month: '2-digit',
+  }).format(date).slice(0, 7);
+
 export function getOfferStock(offer) {
+  if (offer?.monthlyStock !== null && offer?.monthlyStock !== undefined) {
+    const key = nepalMonthKey();
+    const currentLog = (offer.monthlyRedemptionLog || []).find(
+      (entry) => entry && entry.monthKey === key
+    );
+    return {
+      remaining: Math.max(0, offer.monthlyStock - (currentLog ? currentLog.count : 0)),
+      isMonthly: true,
+    };
+  }
   if (offer.totalStock !== null && offer.totalStock !== undefined) {
     return {
       remaining: Math.max(0, offer.totalStock - (offer.totalRedeemed || 0)),
       isMonthly: false,
-    };
-  }
-  if (offer.monthlyStock !== null && offer.monthlyStock !== undefined) {
-    const currentLog =
-      offer.monthlyRedemptionLog && offer.monthlyRedemptionLog.length > 0
-        ? offer.monthlyRedemptionLog[offer.monthlyRedemptionLog.length - 1]
-        : null;
-    return {
-      remaining: Math.max(
-        0,
-        offer.monthlyStock - (currentLog ? currentLog.count : 0)
-      ),
-      isMonthly: true,
     };
   }
   return null;

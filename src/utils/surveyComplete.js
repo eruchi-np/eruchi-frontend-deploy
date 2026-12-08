@@ -1,4 +1,4 @@
-﻿const STORAGE_KEY = "eruchi_survey_complete";
+const STORAGE_KEY = "eruchi_survey_complete";
 const MAX_AGE_MS = 30 * 60 * 1000;
 
 function toNumber(value, fallback = 0) {
@@ -27,18 +27,31 @@ export function completionFromSubmitResponse(res, fallback = {}) {
         : undefined,
     streakBonus: toNumber(data.streakBonus ?? fallback.streakBonus, 0),
     kind: data.kind || fallback.kind || "normal",
+    firstSurvey: Boolean(data.firstSurvey ?? fallback.firstSurvey),
+    source: data.source || fallback.source || "survey",
   };
 }
 
 export function goToSurveyComplete(
   navigate,
-  { creditsEarned, previousStreak, streakCount, credits, streakBonus, kind }
+  {
+    creditsEarned,
+    previousStreak,
+    streakCount,
+    credits,
+    streakBonus,
+    kind,
+    firstSurvey = false,
+    source = "survey",
+  } = {}
 ) {
   const payload = {
     creditsEarned: toNumber(creditsEarned, 0),
     previousStreak: toNumber(previousStreak, 0),
     streakBonus: toNumber(streakBonus, 0),
     kind: kind === "daily" ? "daily" : "normal",
+    firstSurvey: firstSurvey === true,
+    source: source === "profile" ? "profile" : "survey",
     completedAt: Date.now(),
     promptId: crypto.randomUUID(),
   };

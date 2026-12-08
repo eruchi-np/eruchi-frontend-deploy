@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { fifteenDaySurveyAPI, sepSurveyAPI, secAPI, userAPI, voucherAPI } from "../../../services/api";
 import { useAuth } from "../../../context/AuthContext";
@@ -8,7 +8,13 @@ import {
   matchesOfferSearch,
   pickSuggestedOffers,
 } from "../../../utils/pickSurveyOffers";
-import { canAffordOffer } from "../../../utils/surveysAway";
+import {
+  activeGoal,
+  chargeForOffer,
+  GOAL_SET_TOAST,
+  isGoalOffer,
+} from "../../../utils/voucherGoal";
+import { toast } from "react-hot-toast";
 import { trackHealthEvent } from "../../../utils/healthEvents";
 import { rememberReturnPath } from "../../../utils/auth";
 
@@ -69,9 +75,11 @@ async function lookupNextSurvey() {
       : [];
   const open = surveys.filter(isSurveyOpen);
   const regular = open
-    .filter((s) => s.kind !== "daily")
-    .sort((a, b) =>
-      String(a.createdAt || "").localeCompare(String(b.createdAt || ""))
+    .filter((s) => !s.isPoll && s.kind !== "daily")
+    .sort(
+      (a, b) =>
+        Number(Boolean(b.pinnedToTop)) - Number(Boolean(a.pinnedToTop)) ||
+        String(a.createdAt || "").localeCompare(String(b.createdAt || ""))
     );
   if (regular.length > 0) return regular[0];
 
@@ -93,6 +101,11 @@ export default function useSurveyCompleteOffers(completion) {
   const [offers, setOffers] = useState([]);
   const [recommended, setRecommended] = useState([]);
   const [avgSurveyCredits, setAvgSurveyCredits] = useState(null);
+  const [goal, setGoal] = useState(null);
+  const [slotOpen, setSlotOpen] = useState(true);
+  const [slotAt, setSlotAt] = useState(null);
+  const [nextDiscountPercent, setNextDiscountPercent] = useState(15);
+  const [settingGoal, setSettingGoal] = useState(false);
   const [loading, setLoading] = useState(true);
   const [fetchError, setFetchError] = useState("");
   const [search, setSearch] = useState("");
@@ -110,16 +123,17 @@ export default function useSurveyCompleteOffers(completion) {
       setFetchError("");
       try {
         const blocked = user?.profileSurveyBlocked || user?.profileOutdated;
-        const [profileRes, offersRes, recommendedRes, next] =
+        const [profileRes, offersRes, recommendedRes, goalRes, next] =
           await Promise.all([
-            userAPI.getProfile({ skipErrorToast: true }),
+            userAPI.getProfile({ skipErrorToast: true }).catch(() => null),
             voucherAPI.getOffers({ all: 1, skipErrorToast: true }),
             voucherAPI.getRecommended({ skipErrorToast: true }).catch(() => null),
+            voucherAPI.getGoal({ skipErrorToast: true }).catch(() => null),
             blocked ? Promise.resolve(null) : lookupNextSurvey(),
           ]);
         if (cancelled) return;
 
-        const nextUser = profileRes.data?.data?.user;
+        const nextUser = profileRes?.data?.data?.user;
         setCredits(
           nextUser?.credits ?? completion?.credits ?? user?.credits ?? 0
         );
@@ -131,6 +145,10 @@ export default function useSurveyCompleteOffers(completion) {
         setAvgSurveyCredits(Number.isFinite(avg) && avg > 0 ? avg : null);
         const recommendedData = recommendedRes?.data?.data;
         setRecommended(Array.isArray(recommendedData) ? recommendedData : []);
+        setGoal(goalRes?.data?.goal || null);
+        setSlotOpen(goalRes?.data?.slotOpen !== false);
+        setSlotAt(goalRes?.data?.slotAt || null);
+        setNextDiscountPercent(Number(goalRes?.data?.nextDiscountPercent) || 15);
         setNextSurvey(next);
       } catch (err) {
         if (cancelled) return;
@@ -166,10 +184,22 @@ export default function useSurveyCompleteOffers(completion) {
   }, [offers, search]);
 
   const showingSearch = Boolean(search.trim());
-  const displayedOffers = showingSearch ? searchResults : suggested.offers;
+  const displayedOffers = useMemo(() => {
+    const list = showingSearch ? searchResults : suggested.offers;
+    const openGoal = activeGoal(goal);
+    if (!openGoal?.offerId || showingSearch) return list;
+
+    const goalOffer =
+      offers.find((offer) => isGoalOffer(offer, openGoal)) ||
+      recommended.find((offer) => isGoalOffer(offer, openGoal));
+    if (!goalOffer) return list;
+
+    const rest = list.filter((offer) => !isGoalOffer(offer, openGoal));
+    return [goalOffer, ...rest].slice(0, Math.max(4, list.length || 1));
+  }, [showingSearch, searchResults, suggested.offers, goal, offers, recommended]);
   const canClaimSuggested =
     !showingSearch &&
-    displayedOffers.some((offer) => canAffordOffer(credits, offer));
+    displayedOffers.some((offer) => credits >= chargeForOffer(offer, goal));
   const almostThere =
     !showingSearch && displayedOffers.length > 0 && !canClaimSuggested;
 
@@ -220,8 +250,41 @@ export default function useSurveyCompleteOffers(completion) {
     }
   };
 
+  const handleSetGoal = async (offer) => {
+    if (user?.limitedSession) {
+      rememberReturnPath("/shop");
+      navigate("/login", { state: { from: { pathname: "/shop" } } });
+      return;
+    }
+    if (user && !user.isProfileComplete) {
+      toast.error("Complete your profile to set a goal.");
+      return;
+    }
+    setSettingGoal(true);
+    try {
+      const res = await voucherAPI.setGoal(offer._id, { skipErrorToast: true });
+      setGoal(res.data?.goal || null);
+      setSlotOpen(false);
+      setSlotAt(null);
+      setNextDiscountPercent(Number(res.data?.nextDiscountPercent) || 15);
+      toast.success(GOAL_SET_TOAST);
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Could not set that goal.");
+    } finally {
+      setSettingGoal(false);
+    }
+  };
+
+  const handleGoalSetFromDialog = (nextGoal, meta) => {
+    setGoal(nextGoal);
+    setSlotOpen(meta?.slotOpen === true);
+    setSlotAt(meta?.slotAt || null);
+    setNextDiscountPercent(Number(meta?.nextDiscountPercent) || 15);
+    toast.success(GOAL_SET_TOAST);
+  };
+
   const handleRedeemed = () => {
-    const spent = selectedOffer.creditsRequired || 0;
+    const spent = chargeForOffer(selectedOffer, goal);
     const redeemedId = selectedOffer._id;
     setCredits((current) => Math.max(0, current - spent));
     setOffers((current) =>
@@ -263,6 +326,13 @@ export default function useSurveyCompleteOffers(completion) {
     shopLink,
     trackAction,
     handleSelectOffer,
+    handleSetGoal,
+    handleGoalSetFromDialog,
+    goal,
+    slotOpen,
+    slotAt,
+    nextDiscountPercent,
+    settingGoal,
     openNextSurvey,
     handleSearchChange,
     handleRedeemed,

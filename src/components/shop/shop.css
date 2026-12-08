@@ -1,4 +1,4 @@
-﻿.shop-page {
+.shop-page {
   background: #fff;
   min-height: 100vh;
 }
@@ -72,6 +72,10 @@
   color: #fff;
 }
 
+.shop-ring-inner.is-earned {
+  gap: 6px;
+}
+
 .shop-ring-label,
 .shop-ring-unit {
   margin: 0;
@@ -89,8 +93,238 @@
   line-height: 0.9;
 }
 
+.shop-ring-inner.is-earned .shop-ring-value {
+  margin: 0;
+}
+
+.shop-ring-inner.is-earned .shop-ring-unit {
+  color: rgba(255, 255, 255, 0.88);
+}
+
 .shop-sheet {
   padding: 8px 0 8px;
+}
+
+/* First-survey complete: more sky so the centered ring + copy can breathe. */
+.survey-complete-page .home-hero-pin {
+  --home-sheet-peek: min(34vh, 300px);
+}
+
+/* Normal / PC2: sky room for ring + copy + streak + goal. */
+.survey-complete-page.is-standard .home-hero-pin {
+  --home-sheet-peek: min(30vh, 260px);
+}
+
+/* First-survey / goal-set: sheet a bit lower so more sky shows under the tip. */
+.surveys-first-page .home-hero-pin {
+  --home-sheet-peek: min(42vh, 380px);
+}
+
+.surveys-first-page .shop-hero-copy {
+  max-width: 520px;
+}
+
+.surveys-first-page .goal-tip {
+  margin-left: 0;
+}
+
+.survey-complete-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  width: 100%;
+  text-align: center;
+  padding: 8px 0 20px;
+}
+
+.survey-complete-hero .shop-ring {
+  width: min(200px, 48vw);
+  height: min(200px, 48vw);
+  flex-shrink: 0;
+}
+
+.survey-complete-hero .shop-hero-copy {
+  max-width: 420px;
+  text-align: center;
+}
+
+.survey-complete-hero .shop-hero-copy h1 {
+  margin-bottom: 10px;
+}
+
+.survey-complete-hero .shop-hero-copy p {
+  margin: 0 auto;
+  max-width: 340px;
+}
+
+/* Normal / PC2 complete: earned ring beside copy, then streak + goal. */
+.survey-complete-standard {
+  display: block;
+  width: 100%;
+  max-width: none;
+}
+
+.survey-complete-standard-main {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 20px;
+  min-width: 0;
+  max-width: 720px;
+}
+
+.survey-complete-standard-top {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 16px 20px;
+  align-items: center;
+  width: 100%;
+}
+
+.survey-complete-standard-top .shop-ring {
+  width: min(168px, 40vw);
+  height: min(168px, 40vw);
+  flex-shrink: 0;
+}
+
+.survey-complete-standard-top .shop-ring-value {
+  font-size: clamp(36px, 6vw, 48px);
+}
+
+.survey-complete-standard-top .shop-ring-unit {
+  font-size: 10px;
+}
+
+.survey-complete-standard .shop-hero-copy {
+  max-width: none;
+  text-align: left;
+}
+
+.survey-complete-standard .goal-panel {
+  margin: 0;
+}
+
+
+.survey-complete-page .shop-catalog > section:first-child h2 {
+  margin: 0 0 8px;
+  font-size: clamp(28px, 4vw, 36px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--navy);
+}
+
+.survey-complete-page .shop-catalog > section:first-child > .shop-head-copy {
+  margin: 0 0 4px;
+  max-width: none;
+}
+
+@media (max-width: 1024px) {
+  .survey-complete-page .home-hero-pin {
+    /* More sky for the centered first-survey hero; sheet still peeks bonuses. */
+    --home-sheet-peek: calc(30vh + env(safe-area-inset-bottom, 0px) + 56px);
+  }
+
+  .survey-complete-page.is-standard .home-hero-pin {
+    /* Room for ring + title + streak + goal above the sheet. */
+    --home-sheet-peek: calc(18vh + env(safe-area-inset-bottom, 0px) + 56px);
+  }
+
+  .surveys-first-page .home-hero-pin {
+    --home-sheet-peek: calc(36vh + env(safe-area-inset-bottom, 0px) + 56px);
+  }
+
+  .surveys-first-page .shop-hero {
+    justify-content: flex-start;
+    padding-top: calc(72px + env(safe-area-inset-top, 0px));
+  }
+
+  .surveys-first-page .shop-hero-copy {
+    text-align: center;
+  }
+
+  .surveys-first-page .goal-tip {
+    margin-left: auto;
+    margin-right: auto;
+    text-align: left;
+  }
+
+  .surveys-first-page .goal-tip::before {
+    left: 50%;
+    margin-left: -7px;
+  }
+
+  .survey-complete-page .shop-hero {
+    justify-content: flex-start;
+    padding-top: calc(72px + env(safe-area-inset-top, 0px));
+  }
+
+  .survey-complete-page:not(.is-standard) .shop-hero {
+    justify-content: center;
+    padding-bottom: 12px;
+  }
+
+  .survey-complete-page .shop-hero-inner.survey-complete-standard {
+    display: block;
+    text-align: left;
+    max-width: none;
+  }
+
+  .survey-complete-standard-main {
+    max-width: none;
+    gap: 16px;
+  }
+
+  .survey-complete-standard-top {
+    gap: 12px 14px;
+  }
+
+  .survey-complete-standard-top .shop-ring {
+    width: 112px;
+    height: 112px;
+  }
+
+  .survey-complete-standard-top .shop-ring-value {
+    font-size: 30px;
+  }
+
+  .survey-complete-standard-top .shop-ring-unit {
+    font-size: 9px;
+  }
+
+  .survey-complete-standard .shop-hero-copy h1 {
+    font-size: clamp(24px, 6.5vw, 34px);
+    margin-bottom: 8px;
+  }
+
+  .survey-complete-standard .shop-hero-copy p {
+    margin: 0;
+    max-width: none;
+    font-size: 14px;
+  }
+
+  .survey-complete-hero .shop-ring {
+    width: min(168px, 46vw);
+    height: min(168px, 46vw);
+  }
+
+  .survey-complete-hero .shop-hero-copy h1 {
+    font-size: clamp(26px, 7vw, 36px);
+  }
+
+  .survey-complete-hero .shop-hero-copy p {
+    font-size: 15px;
+  }
+
+  .survey-complete-hero .shop-ring-value {
+    font-size: 36px;
+  }
+
+  .survey-complete-hero .shop-ring-unit {
+    font-size: 10px;
+  }
+
 }
 
 .shop-catalog {
@@ -561,6 +795,91 @@ button.shop-card-back-title {
   color: rgba(255, 255, 255, 0.78);
 }
 
+.shop-card-goal,
+.shop-card-goal-actions {
+  width: 100%;
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.shop-card-goal-actions .shop-card-meta {
+  margin-top: 0;
+  padding-top: 0;
+}
+
+.shop-card-goal-count,
+.shop-card-goal-price {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+.shop-card-goal-track {
+  width: min(100%, 11rem);
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.28);
+  overflow: hidden;
+}
+
+.shop-card-goal-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #fff;
+}
+
+.shop-card-goal-left,
+.shop-card-goal-note {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.shop-card-goal-unlocked {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 26px;
+  margin: 0;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: #fff;
+  color: #0c1520;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.shop-card-goal-set {
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  border-radius: 999px;
+  height: 34px;
+  padding: 0 16px;
+}
+
+.shop-card-goal-set:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
 .shop-card-back-title {
   margin: 0;
   flex: none;
@@ -602,9 +921,21 @@ button.shop-card-back-title {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
+  gap: 8px;
   width: 100%;
   margin: 2px 0 0;
   flex: none;
+}
+
+.shop-goal-tag {
+  display: inline-flex;
+  align-self: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #fff;
+  color: #0c1520;
+  font-size: 12px;
+  font-weight: 700;
 }
 
 .shop-card-redeem {
@@ -918,7 +1249,22 @@ button.shop-card-back-title {
   height: 52px;
   border-radius: 12px;
   background: #d7f3ff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   transition: background-color 0.35s ease, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.surveys-row-icon-glyph {
+  width: 22px;
+  height: 22px;
+  background: #16365c;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
 }
 
 .surveys-row:hover:not(.is-expired) .surveys-row-icon {
@@ -1015,6 +1361,25 @@ button.shop-card-back-title {
 
 .surveys-row-view:active:not(:disabled) {
   transform: scale(0.97);
+}
+
+.home-next-survey .surveys-row-meta {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 14px;
+}
+
+.home-next-survey .surveys-row-time,
+.home-next-survey .surveys-row-credits {
+  text-align: left;
+}
+
+.home-next-survey .surveys-row-view {
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 700;
 }
 
 @media (hover: none) {
@@ -1174,440 +1539,6 @@ button.shop-card-back-title {
   }
 }
 
-.reward-claim-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 24px 16px;
-  background: transparent;
-  cursor: pointer;
-}
-
-.reward-claim-dim {
-  position: absolute;
-  inset: 0;
-  background: rgba(18, 32, 48, 0.22);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  pointer-events: none;
-}
-
-.reward-claim-motion {
-  position: relative;
-  z-index: 1;
-  width: min(860px, 100%);
-  cursor: default;
-}
-
-.reward-claim {
-  --claim: #003049;
-  display: grid;
-  grid-template-columns: minmax(240px, 0.92fr) minmax(0, 1.18fr);
-  width: 100%;
-  min-height: 430px;
-  overflow: hidden;
-  border-radius: 22px;
-  background: #fff;
-  box-shadow: 0 28px 80px rgba(12, 21, 32, 0.22);
-  font-family: Inter, "Helvetica Neue", Helvetica, sans-serif;
-}
-
-.reward-claim-brand {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: space-between;
-  padding: 28px 28px 22px;
-  overflow: hidden;
-  background: var(--claim);
-  color: #fff;
-  text-align: center;
-}
-
-.reward-claim-kicker {
-  margin: 0;
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.62);
-}
-
-.reward-claim-arch {
-  width: min(228px, 82%);
-  aspect-ratio: 1;
-  margin: 22px 0 4px;
-  padding: 36px 24px 20px;
-  border-radius: 50% 50% 0 0;
-  background: #fff;
-  color: #0c1520;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.reward-claim-arch span {
-  font-size: clamp(20px, 2.4vw, 28px);
-  font-weight: 600;
-  letter-spacing: -0.04em;
-  line-height: 1.12;
-  text-align: center;
-}
-
-.reward-claim-tagline {
-  margin: 18px 0 0;
-  font-size: clamp(16px, 1.7vw, 20px);
-  font-weight: 500;
-  letter-spacing: -0.03em;
-  line-height: 1.25;
-}
-
-.reward-claim-mark {
-  margin: 22px 0 0;
-  font-size: 9px;
-  font-weight: 600;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.55);
-}
-
-.reward-claim-body {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  padding: 32px 36px 22px;
-  color: #0c1520;
-}
-
-.reward-claim-close {
-  position: absolute;
-  top: 14px;
-  right: 14px;
-  z-index: 3;
-  width: 32px;
-  height: 32px;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: #9aa1a8;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition: background 0.2s ease, color 0.2s ease;
-}
-
-.reward-claim-close:hover {
-  background: #f4f6f8;
-  color: #0c1520;
-}
-
-.reward-claim-category {
-  margin: 0 0 8px;
-  font-size: 12px;
-  font-weight: 500;
-  color: #8a8f96;
-}
-
-.reward-claim-title {
-  margin: 0;
-  padding-right: 28px;
-  font-size: clamp(26px, 3vw, 34px);
-  font-weight: 700;
-  letter-spacing: -0.045em;
-  line-height: 1.08;
-}
-
-.reward-claim-copy {
-  margin: 10px 0 0;
-  max-width: 34rem;
-  font-size: 13px;
-  font-weight: 400;
-  line-height: 1.55;
-  color: #8a8f96;
-}
-
-.reward-claim-deal {
-  margin: 18px 0 0;
-  padding: 20px 22px;
-  border-radius: 16px;
-  background: #f3f4f6;
-}
-
-.reward-claim-deal strong {
-  display: block;
-  font-size: clamp(28px, 3.2vw, 36px);
-  font-weight: 800;
-  letter-spacing: -0.04em;
-  line-height: 1;
-  text-transform: uppercase;
-}
-
-.reward-claim-deal span {
-  display: block;
-  margin-top: 8px;
-  font-size: 13px;
-  font-weight: 400;
-  color: #8a8f96;
-}
-
-.reward-claim-meta {
-  display: grid;
-  gap: 8px 24px;
-  margin: 18px 0 0;
-}
-
-.reward-claim-meta div {
-  display: grid;
-  grid-template-columns: 88px minmax(0, 1fr);
-  gap: 12px;
-  align-items: baseline;
-}
-
-.reward-claim-meta dt,
-.reward-claim-meta dd {
-  margin: 0;
-  font-size: 12px;
-  line-height: 1.4;
-}
-
-.reward-claim-meta dt {
-  color: #9aa1a8;
-  font-weight: 400;
-}
-
-.reward-claim-meta dd {
-  color: #5b6168;
-  font-weight: 500;
-  text-align: right;
-}
-
-.reward-claim-legal {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  margin: 14px 0 0;
-}
-
-.reward-claim-agree {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  margin: 0;
-  font-size: 11px;
-  color: #5b6168;
-  cursor: pointer;
-}
-
-.reward-claim-agree input {
-  margin-top: 2px;
-}
-
-.reward-claim-terms {
-  margin: 0;
-  font-size: 11px;
-  color: #8a8f96;
-}
-
-.reward-claim-terms[open] {
-  flex: 1 1 100%;
-}
-
-.reward-claim-terms summary {
-  cursor: pointer;
-  font-weight: 500;
-  color: #5b6168;
-  list-style: none;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
-.reward-claim-terms summary::-webkit-details-marker {
-  display: none;
-}
-
-.reward-claim-terms ul {
-  width: 100%;
-  margin: 8px 0 0;
-  padding-left: 18px;
-  display: grid;
-  gap: 4px;
-}
-
-.reward-claim-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin-top: auto;
-  padding-top: 16px;
-  border-top: 1px solid #eceff2;
-}
-
-.reward-claim-credits {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 700;
-  letter-spacing: -0.03em;
-}
-
-.reward-claim-balance {
-  margin: 4px 0 0;
-  font-size: 12px;
-  color: #8a8f96;
-}
-
-.reward-claim-cta,
-.reward-claim-secondary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  height: 42px;
-  min-width: 118px;
-  padding: 0 22px;
-  border: 0;
-  border-radius: 999px;
-  background: #0c1520;
-  color: #fff;
-  font: inherit;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: transform 0.22s ease, box-shadow 0.22s ease;
-}
-
-.reward-claim-cta:hover:not(:disabled),
-.reward-claim-secondary:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 10px 20px rgba(12, 21, 32, 0.16);
-}
-
-.reward-claim-cta:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-.reward-claim-secondary {
-  background: #fff;
-  color: #0c1520;
-  border: 1px solid #d8dde3;
-}
-
-.reward-claim-error {
-  margin: 8px 0 0;
-  font-size: 12px;
-  font-weight: 500;
-  color: #e11d48;
-}
-
-.reward-claim-note {
-  margin: 12px 0 0;
-  font-size: 10px;
-  line-height: 1.4;
-  color: #b0b4b8;
-}
-
-.reward-claim-success {
-  display: flex;
-  flex-direction: column;
-  min-height: 100%;
-}
-
-.reward-claim-success-head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: #0c1520;
-}
-
-.reward-claim-success-head h2 {
-  margin: 0;
-  font-size: 22px;
-  font-weight: 700;
-  letter-spacing: -0.04em;
-}
-
-.reward-claim-success-head svg {
-  color: #16a34a;
-}
-
-.reward-claim-qr {
-  width: fit-content;
-  margin: 22px auto 0;
-  padding: 12px;
-  border: 1px solid #eceff2;
-  border-radius: 16px;
-  background: #fff;
-  transform-origin: center center;
-}
-
-.reward-claim-code {
-  margin: 14px 0 0;
-  text-align: center;
-}
-
-.reward-claim-code-label,
-.reward-claim-code-value {
-  margin: 0;
-}
-
-.reward-claim-code-label {
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: #9aa1a8;
-}
-
-.reward-claim-code-value {
-  margin-top: 4px;
-  font-size: 22px;
-  font-weight: 700;
-  letter-spacing: 0.28em;
-  color: #0c1520;
-}
-
-.reward-claim-success-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 18px;
-}
-
-@media (max-width: 760px) {
-  .reward-claim {
-    grid-template-columns: 1fr;
-    min-height: 0;
-    max-height: 90vh;
-    overflow: auto;
-  }
-
-  .reward-claim-brand {
-    min-height: 280px;
-  }
-
-  .reward-claim-body {
-    padding: 24px 20px 18px;
-  }
-
-  .reward-claim-foot {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .reward-claim-cta,
-  .reward-claim-secondary {
-    width: 100%;
-  }
-}
 
 @media (hover: none), (pointer: coarse) {
   .reward-claim-cta:hover:not(:disabled),

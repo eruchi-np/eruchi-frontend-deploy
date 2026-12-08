@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ChevronLeft, ChevronRight, Copy } from "lucide-react";
 import toast from "react-hot-toast";
@@ -9,14 +9,18 @@ import HomeDots from "../../components/homepage/HomeDots";
 import HomeFooter from "../../components/homepage/HomeFooter";
 import { initHomeCinema } from "../../components/homepage/homeCinema";
 import { useAuth } from "../../context/AuthContext";
-import { discoverAPI } from "../../services/api";
+import { discoverAPI, sepSurveyAPI, voucherAPI } from "../../services/api";
+import { isGoalFlow } from "../../utils/onboardingGate";
 import { trackEvent } from "../../utils/visitorEvents";
+import SurveyRow from "../../components/survey/SurveyRow";
+import GoalPanel from "../../components/goal/GoalPanel";
 import skyBg from "../../assets/home/sky.jpg";
 import opinionsLogo from "../../assets/home/features/opinions.png";
 import creditsLogo from "../../assets/home/features/credits.png";
 import rewardsLogo from "../../assets/home/features/rewards.png";
 import trustedLogo from "../../assets/home/features/trusted.png";
 import "../../components/homepage/homepage.css";
+import "../../components/shop/shop.css";
 
 function mapDiscoverCard(card) {
   return {
@@ -39,6 +43,10 @@ export default function Homepage() {
   const [rewards, setRewards] = useState([]);
   const [activeReward, setActiveReward] = useState(null);
   const [discoverState, setDiscoverState] = useState("loading");
+  const [goal, setGoal] = useState(null);
+  const [ended, setEnded] = useState(null);
+  const [nextDiscountPercent, setNextDiscountPercent] = useState(15);
+  const [nextSurvey, setNextSurvey] = useState(null);
   const scrollerRef = useRef(null);
   const pageRef = useRef(null);
 
@@ -74,6 +82,40 @@ export default function Homepage() {
       cancelled = true;
     };
   }, []);
+
+  useEffect(() => {
+    if (!isLoggedIn) {
+      setGoal(null);
+      setEnded(null);
+      setNextSurvey(null);
+      return undefined;
+    }
+    let cancel = false;
+    voucherAPI.getGoal({ skipErrorToast: true, skipAuthRedirect: true })
+      .then((res) => {
+        if (cancel) return;
+        setGoal(res.data?.goal || null);
+        setEnded(res.data?.ended || null);
+        setNextDiscountPercent(Number(res.data?.nextDiscountPercent) || 15);
+      })
+      .catch(() => {
+        if (!cancel) {
+          setGoal(null);
+          setEnded(null);
+          setNextDiscountPercent(15);
+        }
+      });
+    sepSurveyAPI.getAvailable({ page: 1, limit: 20, skipErrorToast: true })
+      .then((res) => {
+        const rows = Array.isArray(res.data?.data) ? res.data.data : [];
+        const next = rows.find((survey) => !survey.isPoll);
+        if (!cancel) setNextSurvey(next || null);
+      })
+      .catch(() => {});
+    return () => {
+      cancel = true;
+    };
+  }, [isLoggedIn]);
 
   useEffect(() => {
     trackEvent("page_view", "/");
@@ -138,7 +180,12 @@ export default function Homepage() {
 
   const goSurveys = () => {
     trackEvent("cta_click", "/surveys");
-    navigate(isLoggedIn ? "/standalone-surveys" : "/signup");
+    navigate("/standalone-surveys");
+  };
+
+  const goStarted = () => {
+    trackEvent("cta_click", "/get_started");
+    navigate("/signup");
   };
 
   const copyReferral = async () => {
@@ -182,9 +229,15 @@ export default function Homepage() {
                   <button type="button" className="home-pill home-pill-lg home-pill-turquoise" onClick={goRewards}>
                     Rewards
                   </button>
-                  <button type="button" className="home-pill home-pill-lg home-pill-white" onClick={goSurveys}>
-                    Surveys
-                  </button>
+                  {isLoggedIn ? (
+                    <button type="button" className="home-pill home-pill-lg home-pill-white" onClick={goSurveys}>
+                      Surveys
+                    </button>
+                  ) : (
+                    <button type="button" className="home-pill home-pill-lg home-pill-white" onClick={goStarted}>
+                      Get Started
+                    </button>
+                  )}
                 </div>
                 {isLoggedIn && (
                   <HomeStreakBonus streak={streak} credits={credits} />
@@ -198,6 +251,52 @@ export default function Homepage() {
         </div>
 
         <div className="home-sheet">
+        {isLoggedIn ? (
+          <section className="home-section home-logged-block">
+            <GoalPanel
+              goal={goal}
+              ended={ended}
+              invite={!goal && !ended && !(isGoalFlow(user) && !user?.firstGoalSet)}
+              nextDiscountPercent={nextDiscountPercent}
+              userCredits={credits}
+              user={user}
+              onPickGoal={() => navigate("/goal")}
+              onBuy={() => navigate("/shop")}
+              action={goal && !goal.unlocked ? (
+                <button
+                  type="button"
+                  className="home-pill home-pill-sm home-pill-white"
+                  onClick={() => navigate("/standalone-surveys", { state: { scrollToCatalog: true } })}
+                >
+                  Find a survey
+                </button>
+              ) : !goal && !ended && !(isGoalFlow(user) && !user?.firstGoalSet) ? (
+                <button type="button" className="home-pill home-pill-sm home-pill-blue" onClick={() => navigate("/goal")}>
+                  Pick my goal
+                </button>
+              ) : null}
+            />
+            {nextSurvey ? (
+              <div className="home-next-survey">
+                <div className="shop-title-row">
+                  <span className="shop-dots" aria-hidden="true">
+                    {Array.from({ length: 16 }, (_, i) => (
+                      <i key={i} style={{ "--i": i }} />
+                    ))}
+                  </span>
+                  <h2>Your next survey</h2>
+                </div>
+                <div className="surveys-list">
+                  <SurveyRow
+                    survey={nextSurvey}
+                    actionLabel="Start"
+                    onView={(survey) => navigate(`/standalone-survey/${survey._id}`)}
+                  />
+                </div>
+              </div>
+            ) : null}
+          </section>
+        ) : null}
         {isLoggedIn && user?.referralCode && (
           <section className="home-section home-referral-slot">
             <div className="home-referral">
@@ -224,7 +323,7 @@ export default function Homepage() {
             </div>
           </section>
         )}
-        <section className="home-section home-meet" id="meet">
+        {!isLoggedIn ? <section className="home-section home-meet" id="meet">
           <HomeDots />
 
           <div className="home-meet-copy">
@@ -234,9 +333,9 @@ export default function Homepage() {
             </p>
             <h2>Meet your new favourite rewards platform</h2>
           </div>
-        </section>
+        </section> : null}
 
-        <section className="home-section home-features">
+        {!isLoggedIn ? <section className="home-section home-features">
           <div className="home-feature-col">
             <Feature
               icon={opinionsLogo}
@@ -264,7 +363,7 @@ export default function Homepage() {
               body="Your data stays private. We only share aggregated insights, never your personal answers."
             />
           </div>
-        </section>
+        </section> : null}
 
         <section className="home-section home-discover">
           <div className="home-discover-head">

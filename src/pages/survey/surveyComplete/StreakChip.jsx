@@ -18,7 +18,7 @@ function prefersReducedMotion() {
   );
 }
 
-export default function StreakChip({ from, to }) {
+export default function StreakChip({ from, to, centered = false }) {
   const start = Math.max(0, Number(from) || 0);
   const target = Math.max(start, Number(to) || 0);
   const bumped = target > start;
@@ -126,48 +126,62 @@ export default function StreakChip({ from, to }) {
 
   return (
     <div
-      ref={rootRef}
-      className="flex flex-wrap items-center gap-x-[22px] gap-y-3 text-white max-md:gap-x-4"
+      className={`flex flex-col gap-2.5 text-white${centered ? " items-center" : ""}`}
       role="status"
     >
-      <span className="inline-flex items-center gap-2.5">
-        <span className="grid h-6 w-6 place-items-center" aria-hidden="true">
-          <svg
-            viewBox="0 0 24 24"
-            className="block h-6 w-6 fill-[rgba(255,255,255,.22)] stroke-white stroke-2 [stroke-linecap:round] [stroke-linejoin:round]"
-          >
-            <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z" />
-          </svg>
-        </span>
-        <span className="whitespace-nowrap text-lg font-bold tabular-nums leading-none tracking-[-0.01em]">
-          Streak <span ref={valueRef}>{target}</span>
-        </span>
-      </span>
-      <span className="sr-only">
-        {bumped
-          ? start === 0
-            ? `Your streak started at ${target} day${target === 1 ? "" : "s"}.`
-            : `Your streak went from ${start} days to ${target} days.`
-          : `Your streak is ${target} day${target === 1 ? "" : "s"}.`}
-      </span>
-      <span
-        className="flex items-center gap-2 max-md:gap-1.5"
-        aria-hidden="true"
+      <div
+        ref={rootRef}
+        className={`flex flex-wrap items-center gap-x-[22px] gap-y-3 max-md:gap-x-4${
+          centered ? " justify-center" : ""
+        }`}
       >
-        {days.map((cls, i) => (
-          <i
-            key={i}
-            data-streak-day={cls}
-            className={`grid h-7 w-7 place-items-center rounded-full text-xs font-bold not-italic tabular-nums leading-none ${
-              cls
-                ? "bg-[#2efdd4] text-[#0c1520]"
-                : "bg-[rgba(255,255,255,.88)] text-[#3d4650]"
-            } ${cls === "n" ? "shadow-[0_0_0_4px_rgba(46,253,212,.32)]" : ""}`}
-          >
-            {cls ? CHECK : i + 1}
-          </i>
-        ))}
-      </span>
+        <span className="inline-flex items-center gap-2.5">
+          <span className="grid h-6 w-6 place-items-center" aria-hidden="true">
+            <svg
+              viewBox="0 0 24 24"
+              className="block h-6 w-6 fill-[rgba(255,255,255,.22)] stroke-white stroke-2 [stroke-linecap:round] [stroke-linejoin:round]"
+            >
+              <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z" />
+            </svg>
+          </span>
+          <span className="whitespace-nowrap text-lg font-bold tabular-nums leading-none tracking-[-0.01em]">
+            Streak <span ref={valueRef}>{target}</span>
+          </span>
+        </span>
+        <span className="sr-only">
+          {bumped
+            ? start === 0
+              ? `Your streak started at ${target} day${target === 1 ? "" : "s"}.`
+              : `Your streak went from ${start} days to ${target} days.`
+            : `Your streak is ${target} day${target === 1 ? "" : "s"}.`}
+        </span>
+        <span
+          className="flex items-end gap-2 max-md:gap-1.5"
+          aria-hidden="true"
+        >
+          {days.map((cls, i) => (
+            <span key={i} className="flex flex-col items-center gap-1">
+              <i
+                data-streak-day={cls}
+                className={`grid h-7 w-7 place-items-center rounded-full text-xs font-bold not-italic tabular-nums leading-none ${
+                  cls
+                    ? "bg-[#2efdd4] text-[#0c1520]"
+                    : "bg-[rgba(255,255,255,.88)] text-[#3d4650]"
+                } ${cls === "n" ? "shadow-[0_0_0_4px_rgba(46,253,212,.32)]" : ""}`}
+              >
+                {cls ? CHECK : i + 1}
+              </i>
+              {i === 6 ? (
+                <span className="text-[11px] font-bold leading-none tracking-[-0.01em] text-white/90">
+                  +35
+                </span>
+              ) : (
+                <span className="h-[11px]" aria-hidden="true" />
+              )}
+            </span>
+          ))}
+        </span>
+      </div>
     </div>
   );
 }

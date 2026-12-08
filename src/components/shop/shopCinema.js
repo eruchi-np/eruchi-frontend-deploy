@@ -107,8 +107,11 @@ export function flipShopCatalog(grid, rectsRef) {
   rectsRef.current = next;
 }
 
-export function scrollShopToCatalog(root, { behavior = "auto" } = {}) {
-  const target = root?.querySelector(".shop-sheet");
+export function scrollShopToCatalog(
+  root,
+  { behavior = "auto", selector = ".shop-sheet" } = {}
+) {
+  const target = root?.querySelector(selector);
   if (!target) return;
   const top = Math.round(target.getBoundingClientRect().top + window.scrollY);
   window.scrollTo({ top: Math.max(0, top), behavior });

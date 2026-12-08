@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import SecSurvey from '../../components/sec/SecSurvey';
 import OnboardingShell from '../../components/onboarding/OnboardingShell';
@@ -30,19 +30,37 @@ const SecProfile = ({ mode = 'first' }) => {
   const copy = COPY[mode] || COPY.first;
 
   const done = async (awarded = 0) => {
-    await refreshUser();
     if (mode === 'edit') {
+      await refreshUser();
       navigate('/edit-profiles', { replace: true });
       return;
     }
+    const earned = Number(awarded) || copy.credits || 0;
+    if (mode === 'first') {
+      // Same Profile-done survey-complete as PC1 / Step 2.
+      goToSurveyComplete(navigate, {
+        creditsEarned: earned,
+        previousStreak: Number(user?.streakCount) || 0,
+        streakCount: Number(user?.streakCount) || 0,
+        credits: (Number(user?.credits) || 0) + earned,
+        streakBonus: 0,
+        firstSurvey: true,
+        source: 'profile',
+      });
+      refreshUser();
+      return;
+    }
     goToSurveyComplete(navigate, {
-      creditsEarned: Number(awarded) || 0,
-      previousStreak: user?.streakCount,
-      streakCount: user?.streakCount,
-      credits: (Number(user?.credits) || 0) + (Number(awarded) || 0),
+      creditsEarned: earned,
+      previousStreak: Number(user?.streakCount) || 0,
+      streakCount: Number(user?.streakCount) || 0,
+      credits: (Number(user?.credits) || 0) + earned,
       streakBonus: 0,
       kind: 'normal',
+      firstSurvey: false,
+      source: 'survey',
     });
+    refreshUser();
   };
 
   return (

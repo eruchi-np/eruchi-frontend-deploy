@@ -1,4 +1,4 @@
-﻿.onboard-page {
+.onboard-page {
   min-height: 100vh;
   background: #fff;
 }
@@ -89,7 +89,7 @@
   padding: 0 12px;
   border-radius: 999px;
   background: #3399ff;
-  color: #fff;
+  color: #0c1520;
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.08em;
@@ -611,6 +611,496 @@
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+.onboard-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.onboard-choice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  border: 1.5px solid #e4e8ee;
+  background: #fff;
+  color: var(--navy);
+  border-radius: 16px;
+  padding: 14px 16px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+}
+
+.onboard-choice.is-on {
+  border-color: #c5cad1;
+  box-shadow: inset 0 0 0 1px #c5cad1;
+}
+
+.onboard-choice:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.onboard-tick {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid #c5cad1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+.onboard-choice.is-on .onboard-tick {
+  background: #3399ff;
+  border-color: #3399ff;
+  color: #fff;
+}
+
+.onboard-dock {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.onboard-dock p {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.goal-panel {
+  margin: 0 0 28px;
+  padding: 18px;
+  border-radius: 22px;
+  background: var(--goal, #007f5f);
+  color: #fff;
+}
+
+.goal-panel h2 {
+  margin: 0 0 4px;
+  font-size: 18px;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.goal-panel p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.goal-panel-invite,
+.goal-panel-ended {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 28px 28px 26px;
+  background: #fff;
+  color: var(--navy);
+  border: 1px solid #e4e8ee;
+}
+
+.goal-panel-ended h2 {
+  margin: 0;
+  font-size: clamp(20px, 2.4vw, 24px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  -webkit-line-clamp: unset;
+  display: block;
+  overflow: visible;
+}
+
+.goal-panel-ended p {
+  margin: 0;
+  max-width: 46ch;
+  font-size: 15px;
+  line-height: 1.55;
+  color: #5b6168;
+}
+
+.goal-panel-ended .home-pill {
+  margin-top: 4px;
+  text-decoration: none !important;
+}
+
+.goal-panel-unlocked-buy:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.goal-panel-invite h2 {
+  margin: 0;
+  font-size: clamp(20px, 2.4vw, 24px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  -webkit-line-clamp: unset;
+  display: block;
+  overflow: visible;
+}
+
+.goal-panel-invite p {
+  margin: 0;
+  max-width: 46ch;
+  font-size: 15px;
+  line-height: 1.55;
+  color: #5b6168;
+}
+
+.goal-panel-invite-action {
+  margin-top: 6px;
+}
+
+.goal-panel-invite .home-pill {
+  margin-top: 0;
+}
+
+.goal-panel-top {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.goal-panel-logo {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--navy, #0c1520);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  flex: none;
+  overflow: hidden;
+  padding: 0;
+  border: none;
+}
+
+.goal-panel-logo.is-button {
+  cursor: pointer;
+}
+
+.goal-panel-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.goal-panel-bar {
+  display: flex;
+  height: 8px;
+  margin-top: 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.28);
+  overflow: hidden;
+}
+
+.goal-panel-invite .goal-panel-bar {
+  background: #e6e8eb;
+}
+
+.goal-panel-bar i {
+  display: block;
+  height: 100%;
+  background: #fff;
+  flex: none;
+}
+
+/* Faint “still to earn from profile / Step 2” segment (Complete-First design). */
+.goal-panel-bar u {
+  display: block;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.42);
+  flex: none;
+  text-decoration: none;
+}
+
+/* Beat `.goal-panel p { margin: 0 }` so meta sits below the bar. */
+.goal-panel p.goal-panel-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.goal-panel-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+
+.goal-panel-sub,
+.goal-panel-note {
+  margin-top: 12px;
+}
+
+.goal-panel-note a,
+.goal-panel-invite a {
+  font-weight: 700;
+  color: #0c1520;
+}
+
+.goal-panel .home-pill {
+  margin-top: 0;
+  width: auto;
+  min-width: fit-content;
+  white-space: nowrap;
+  text-decoration: none !important;
+}
+
+.goal-panel-actions .home-pill:first-child {
+  margin-right: auto;
+}
+
+.goal-panel .home-pill-white {
+  background: #fff;
+  color: #0c1520;
+  text-decoration: none !important;
+}
+
+.goal-panel .goal-panel-buy {
+  margin-top: 0;
+  background: #1faa5a;
+  color: #fff;
+  box-shadow: 0 8px 20px rgba(31, 170, 90, 0.28);
+}
+
+.goal-panel .goal-panel-buy:hover {
+  background: #18964e;
+}
+
+/* Unlocked: voucher colour, badge, full Buy CTA (design §5). */
+.goal-panel.is-unlocked {
+  background: var(--goal, #007f5f);
+  color: #fff;
+}
+
+.goal-panel-unlocked-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.goal-panel.is-unlocked h2 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+
+.goal-panel-unlocked-badge {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 28px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: #fff;
+  color: #0c1520;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.goal-panel p.goal-panel-unlocked-price {
+  margin-top: 16px;
+  font-size: clamp(22px, 4.5vw, 28px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+
+.goal-panel p.goal-panel-unlocked-price b {
+  font-weight: 800;
+}
+
+.goal-panel p.goal-panel-unlocked-copy {
+  margin-top: 10px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.goal-panel-unlocked-buy {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  margin-top: 18px;
+  min-height: 48px;
+  padding: 0 18px;
+  border: none;
+  border-radius: 999px;
+  background: #fff;
+  color: #0c1520;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none !important;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.goal-panel-unlocked-buy:hover {
+  background: #f3f5f7;
+}
+
+.goal-bonus-row {
+  display: flex;
+  margin: 12px 0 20px;
+  border: 1px solid #e4e8ee;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.goal-bonus-row div {
+  flex: 1;
+  padding: 12px 8px;
+  text-align: center;
+  border-left: 1px solid #e4e8ee;
+}
+
+.goal-bonus-row div:first-child {
+  border-left: none;
+}
+
+.goal-bonus-row i,
+.goal-bonus-row span {
+  display: block;
+  color: #5b6470;
+  font-style: normal;
+  font-size: 12px;
+}
+
+.goal-bonus-row b {
+  display: block;
+  margin: 4px 0;
+  font-size: 20px;
+  color: #0c1520;
+}
+
+.goal-tip {
+  position: relative;
+  display: block;
+  margin: 14px auto 0;
+  max-width: 280px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 14px;
+  background: #fff;
+  color: var(--navy, #0c1520);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+  width: 100%;
+}
+
+/* Beat `.shop-hero-copy p` white text so the tip stays readable. */
+.shop-hero-copy .goal-tip,
+.shop-hero-copy p.goal-tip {
+  margin: 14px auto 0;
+  max-width: 280px;
+  color: var(--navy, #0c1520);
+}
+
+.goal-tip::before {
+  content: "";
+  position: absolute;
+  left: 28px;
+  top: -7px;
+  width: 14px;
+  height: 14px;
+  background: #fff;
+  transform: rotate(45deg);
+  border-radius: 2px;
+}
+
+.goal-prompt {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(12, 21, 32, 0.45);
+}
+
+.goal-prompt article {
+  width: min(420px, 100%);
+  margin-bottom: 12px;
+  padding: 22px;
+  border-radius: 24px;
+  background: #fff;
+  color: var(--navy);
+}
+
+.goal-prompt h2 {
+  margin: 0 0 8px;
+  font-size: 22px;
+}
+
+.goal-prompt p {
+  margin: 0;
+  color: #454c53;
+  line-height: 1.5;
+}
+
+.goal-prompt-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.nav-dot {
+  position: absolute;
+  top: 2px;
+  right: 18px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #2efdd4;
+  box-shadow: 0 0 0 2px #fff;
+}
+
+.goal-note-bar {
+  height: 10px;
+  border-radius: 999px;
+  background: #e6e8eb;
+  overflow: hidden;
+}
+
+.goal-note-bar > span {
+  display: block;
+  height: 100%;
+  background: #3399ff;
+  border-radius: inherit;
 }
 
 @media (max-width: 720px) {

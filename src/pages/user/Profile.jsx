@@ -1,6 +1,6 @@
-﻿import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { AlertCircle, Check, Copy, Loader2, Shield, ShieldCheck } from "lucide-react";
+import { AlertCircle, Check, ChevronRight, Copy, Loader2, Shield, ShieldCheck } from "lucide-react";
 import toast from "react-hot-toast";
 import { userAPI, voucherAPI } from "../../services/api";
 import { getNextStreakBonus } from "../../utils/streakBonus";
@@ -11,12 +11,18 @@ import { initProfileCinema } from "../../components/profile/profileCinema";
 import sectionIcon from "../../assets/home/features/opinions.png";
 import skyBg from "../../assets/home/sky.jpg";
 import mks1kBadge from "../../assets/mks-1k-badge.jpg";
+import profileNoteIcon from "../../assets/goal-icons/profile-note-person.svg";
 import "../../components/homepage/homepage.css";
 import "../../components/profile/profile.css";
 import { adminHomePath, isStaffAdmin } from "../../utils/adminRoles";
+import { isGoalFlow } from "../../utils/onboardingGate";
+import { BASIC_DETAILS_CREDITS, PROFILE_COMPLETION_1_CREDITS } from "../../utils/onboardingCredits";
 import { PROFILE_REFRESH_BLOCKED, PROFILE_REFRESH_BODY, PROFILE_REFRESH_TITLE } from "../../utils/profileRefreshCopy";
 import { ProfileSurveyPrompt } from "../../components/sec/ProfileSurveySection";
 import PushSettings from "../../components/notifications/PushSettings";
+import GoalPanel from "../../components/goal/GoalPanel";
+import VoucherRedeemModal from "../../components/widgets/VoucherRedeemModal";
+import { chargeForOffer, GOAL_SET_TOAST, surveysForCredits } from "../../utils/voucherGoal";
 
 const WEEK_LABELS = ["S", "M", "T", "W", "T", "F", "S"];
 const VOUCHER_COLORS = ["#16365c", "#e91e63", "#f5a623", "#16365c"];
@@ -89,6 +95,7 @@ function mapActivity(entry) {
     streakAfter: entry.streakAfter,
     createdAt: entry.createdAt,
     type: entry.type,
+    meta: entry.meta || null,
   };
 }
 
@@ -186,6 +193,13 @@ export default function Profile() {
   const [scrollPct, setScrollPct] = useState(0);
   const [thumbW, setThumbW] = useState(32);
   const [showStreakGuard, setShowStreakGuard] = useState(false);
+  const [goal, setGoal] = useState(null);
+  const [ended, setEnded] = useState(null);
+  const [slotOpen, setSlotOpen] = useState(true);
+  const [slotAt, setSlotAt] = useState(null);
+  const [nextDiscountPercent, setNextDiscountPercent] = useState(15);
+  const [goalOffer, setGoalOffer] = useState(null);
+  const [openingGoalOffer, setOpeningGoalOffer] = useState(false);
 
   useEffect(() => {
     (async () => {
@@ -199,12 +213,26 @@ export default function Profile() {
         const userData = profileRes?.data?.data?.user;
         if (!userData) throw new Error("Invalid user data");
 
-        if (!userData.isProfileComplete) {
+        if (!userData.isProfileComplete && !isGoalFlow(userData)) {
           navigate("/complete-profile", { replace: true });
           return;
         }
 
         setUser(userData);
+        try {
+          const goalRes = await voucherAPI.getGoal({ skipErrorToast: true });
+          setGoal(goalRes.data?.goal || null);
+          setEnded(goalRes.data?.ended || null);
+          setSlotOpen(goalRes.data?.slotOpen !== false);
+          setSlotAt(goalRes.data?.slotAt || null);
+          setNextDiscountPercent(Number(goalRes.data?.nextDiscountPercent) || 15);
+        } catch {
+          setGoal(null);
+          setEnded(null);
+          setSlotOpen(true);
+          setSlotAt(null);
+          setNextDiscountPercent(15);
+        }
 
         const nextVouchers = voucherRes?.data?.data || [];
         setVouchers(nextVouchers);
@@ -279,7 +307,7 @@ export default function Profile() {
   };
 
   const handleLoadRetry = () => {
-    if (authUser && !authUser.isProfileComplete) {
+    if (authUser && !authUser.isProfileComplete && !isGoalFlow(authUser)) {
       navigate("/complete-profile", { replace: true });
       return;
     }
@@ -367,7 +395,37 @@ export default function Profile() {
             </span>
           </button>
         )}
-        {!(user.profileSurveyBlocked || user.profileOutdated) ? <ProfileSurveyPrompt /> : null}
+        {!(user.profileSurveyBlocked || user.profileOutdated)
+          && (!user.isRegistrationComplete || !user.isProfileComplete) ? (
+          <button
+            type="button"
+            className="profile-add-prompt"
+            onClick={() => navigate(!user.isRegistrationComplete ? "/complete-basic-info" : "/complete-profile")}
+          >
+            <span className="profile-add-prompt-icon" aria-hidden="true">
+              <img src={profileNoteIcon} alt="" />
+            </span>
+            <span className="profile-add-prompt-copy">
+              <strong>
+                {goal?.unlocked ? "Finish your profile to buy" : "Add to your profile"}
+              </strong>
+              <span>
+                {`A few minutes, +${
+                  (!user.isRegistrationComplete ? BASIC_DETAILS_CREDITS : 0)
+                  + (!user.isProfileComplete ? PROFILE_COMPLETION_1_CREDITS : 0)
+                } Ruchi Credits`}
+              </span>
+            </span>
+            <span className="profile-add-prompt-chevron" aria-hidden="true">
+              <ChevronRight size={18} strokeWidth={2.5} />
+            </span>
+          </button>
+        ) : null}
+        {!(user.profileSurveyBlocked || user.profileOutdated)
+          && user.isRegistrationComplete
+          && user.isProfileComplete
+          ? <ProfileSurveyPrompt />
+          : null}
         <section className="profile-hero">
           <div>
             <div className="profile-hero-name">
@@ -442,6 +500,69 @@ export default function Profile() {
           </div>
         </section>
 
+        <GoalPanel
+          goal={goal}
+          ended={ended}
+          invite={!goal && !ended}
+          nextDiscountPercent={nextDiscountPercent}
+          userCredits={Number(user?.credits) || 0}
+          user={user}
+          onPickGoal={() => navigate("/goal")}
+          onLogoClick={goal?.offerId ? async () => {
+            if (openingGoalOffer) return;
+            setOpeningGoalOffer(true);
+            try {
+              const offersRes = await voucherAPI.getOffers({ all: 1, skipErrorToast: true });
+              const responseData = offersRes.data?.data || offersRes.data;
+              const list = Array.isArray(responseData) ? responseData : [];
+              const offer = list.find((item) => String(item._id) === String(goal.offerId));
+              if (!offer) {
+                toast.error("Could not open that reward.");
+                return;
+              }
+              setGoalOffer(offer);
+            } catch {
+              toast.error("Could not open that reward.");
+            } finally {
+              setOpeningGoalOffer(false);
+            }
+          } : null}
+          onBuy={goal?.offerId ? async () => {
+            if (openingGoalOffer) return;
+            setOpeningGoalOffer(true);
+            try {
+              const offersRes = await voucherAPI.getOffers({ all: 1, skipErrorToast: true });
+              const responseData = offersRes.data?.data || offersRes.data;
+              const list = Array.isArray(responseData) ? responseData : [];
+              const offer = list.find((item) => String(item._id) === String(goal.offerId));
+              if (!offer) {
+                toast.error("Could not open that reward.");
+                return;
+              }
+              setGoalOffer(offer);
+            } catch {
+              toast.error("Could not open that reward.");
+            } finally {
+              setOpeningGoalOffer(false);
+            }
+          } : null}
+          action={goal && !goal.unlocked ? (
+            <button
+              type="button"
+              className="home-pill home-pill-sm home-pill-white"
+              onClick={() => navigate("/standalone-surveys", { state: { scrollToCatalog: true } })}
+            >
+              {surveysForCredits(Math.max(0, (Number(goal.goalPrice) || 0) - (Number(goal.earned) || 0))) <= 1
+                ? "Take a survey"
+                : "Find a survey"}
+            </button>
+          ) : !goal && !ended ? (
+            <button type="button" className="home-pill home-pill-sm home-pill-blue" onClick={() => navigate("/goal")}>
+              Pick my goal
+            </button>
+          ) : null}
+        />
+
         {user.referralCode && (
           <section className="profile-referral">
             <div>
@@ -485,7 +606,7 @@ export default function Profile() {
           </div>
 
           {vouchers.length === 0 ? (
-            <div className="profile-empty">No vouchers yet. Redeem credits in Rewards to see them here.</div>
+            <div className="profile-empty">No vouchers yet. Buy one in Rewards to see it here.</div>
           ) : (
             <>
               <div className="profile-voucher-row" ref={scrollerRef}>
@@ -532,7 +653,7 @@ export default function Profile() {
 
           <div className="profile-section-cta">
             <button type="button" className="home-pill home-pill-lg home-pill-navy" onClick={() => navigate("/shop")}>
-              Redeem Vouchers
+              Buy vouchers
             </button>
           </div>
         </section>
@@ -563,8 +684,16 @@ export default function Profile() {
                     <p>{item.description || " "}</p>
                   </div>
                   <div className="profile-survey-meta">
-                    <SurveyStreakMark type={item.type} streakAfter={item.streakAfter} />
-                    <CreditDelta amount={item.creditsDelta} />
+                    {item.type === "goal_set" ? (
+                      <span className="text-xs font-bold text-gray-800">14 days</span>
+                    ) : item.type === "goal_unlocked" && Number(item.meta?.goalPrice) > 0 ? (
+                      <span className="text-xs font-bold text-gray-800">{item.meta.goalPrice}</span>
+                    ) : (
+                      <>
+                        <SurveyStreakMark type={item.type} streakAfter={item.streakAfter} />
+                        <CreditDelta amount={item.creditsDelta} />
+                      </>
+                    )}
                   </div>
                   <button
                     type="button"
@@ -589,6 +718,54 @@ export default function Profile() {
           onPurchased={handleGuardPurchased}
         />
       )}
+      {goalOffer ? (
+        <VoucherRedeemModal
+          offer={goalOffer}
+          index={0}
+          receivedVia="profile_goal"
+          userCredits={Number(user?.credits) || 0}
+          goal={goal}
+          slotOpen={slotOpen}
+          slotAt={slotAt}
+          nextDiscountPercent={nextDiscountPercent}
+          showGoalActions
+          onGoalSet={(nextGoal, meta) => {
+            setGoal(nextGoal);
+            setEnded(null);
+            setSlotOpen(meta?.slotOpen === true);
+            setSlotAt(meta?.slotAt || null);
+            setNextDiscountPercent(Number(meta?.nextDiscountPercent) || 15);
+            toast.success(GOAL_SET_TOAST);
+          }}
+          onRedeemed={() => {
+            const spent = chargeForOffer(goalOffer, goal);
+            setUser((current) => (
+              current
+                ? { ...current, credits: Math.max(0, Number(current.credits || 0) - spent) }
+                : current
+            ));
+          }}
+          onClose={() => setGoalOffer(null)}
+          onSuccess={async () => {
+            setGoalOffer(null);
+            try {
+              const goalRes = await voucherAPI.getGoal({ skipErrorToast: true });
+              setGoal(goalRes.data?.goal || null);
+              setEnded(goalRes.data?.ended || null);
+              setSlotOpen(goalRes.data?.slotOpen !== false);
+              setSlotAt(goalRes.data?.slotAt || null);
+              setNextDiscountPercent(Number(goalRes.data?.nextDiscountPercent) || 15);
+            } catch {
+              setGoal(null);
+              setEnded(null);
+              setSlotOpen(true);
+              setSlotAt(null);
+              setNextDiscountPercent(15);
+            }
+            await refreshUser();
+          }}
+        />
+      ) : null}
     </ProfileShell>
   );
 }
