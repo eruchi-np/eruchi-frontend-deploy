@@ -34,9 +34,6 @@
                      }
                  ],
     "framework":  "vite",
-    "buildCommand":  "npm run build",
-    "outputDirectory":  "dist",
-    "env": {
-        "APP_LINKS_ALLOW_PLACEHOLDERS": "1"
-    }
+    "buildCommand":  "APP_LINKS_ALLOW_PLACEHOLDERS=1 npm run build",
+    "outputDirectory":  "dist"
 }
