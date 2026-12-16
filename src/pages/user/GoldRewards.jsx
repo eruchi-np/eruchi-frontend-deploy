@@ -2,7 +2,6 @@ import React, { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { Banknote, Smartphone, Ticket } from "lucide-react";
 import toast from "react-hot-toast";
-import { voucherAPI } from "../../services/api";
 import skyBg from "../../assets/home/sky.jpg";
 import khaltiLogo from "../../assets/gold/khalti-partner.png";
 import CurrencyIcon from "../../components/gold/CurrencyIcon";
@@ -68,20 +67,10 @@ export default function GoldRewards() {
       setFailed(false);
       return undefined;
     }
-    let cancelled = false;
-    setOffers(null);
+    // Public site stays on Coming soon until launch (prod API already has offers).
+    setOffers([]);
     setFailed(false);
-    voucherAPI
-      .getGoldOffers({ skipErrorToast: true, skipAuthRedirect: true })
-      .then((res) => {
-        if (!cancelled) setOffers(Array.isArray(res.data?.data) ? res.data.data : []);
-      })
-      .catch(() => {
-        if (!cancelled) setFailed(true);
-      });
-    return () => {
-      cancelled = true;
-    };
+    return undefined;
   }, [preview, retryTick]);
 
   const sections = groupGoldOffers(offers || []);

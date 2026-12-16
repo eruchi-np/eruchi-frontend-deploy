@@ -56,8 +56,8 @@ writeFileSync(join(wellKnown, 'apple-app-site-association'), `${JSON.stringify(a
 writeFileSync(join(wellKnown, 'assetlinks.json'), `${JSON.stringify(assetlinks, null, 2)}\n`);
 
 const strict =
-  process.argv.includes('--check') &&
-  process.env.APP_LINKS_ALLOW_PLACEHOLDERS !== '1';
+  process.argv.includes('--check') ||
+  (process.env.VERCEL_ENV === 'production' && process.env.APP_LINKS_ALLOW_PLACEHOLDERS !== '1');
 
 if (problems.length) {
   const message = `app-links.config.json is not filled in:\n  - ${problems.join('\n  - ')}`;
@@ -65,5 +65,5 @@ if (problems.length) {
     console.error(`${message}\nFill frontend/app-links.config.json (see docs/mobile-release.md).`);
     process.exit(1);
   }
-  console.warn(`${message}\n(Allowed until Apple/Android IDs are filled; use --check to enforce.)`);
+  console.warn(`${message}\n(Allowed outside production builds.)`);
 }
