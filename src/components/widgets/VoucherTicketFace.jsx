@@ -143,7 +143,7 @@ export default function VoucherTicketFace({
             {Array.isArray(priceList) && priceList.length > 0 ? (
               <section className="reward-claim-price-list mt-1" aria-label="Price list">
                 <h3 className="m-0 pt-2.5 text-xs font-normal leading-[17px] text-[#9aa1a8]">
-                  Price list
+                  {priceList.some((item) => item.estimated) ? "Price (estimated)" : "Price list"}
                 </h3>
                 {priceList.map((item, index) => (
                   <div

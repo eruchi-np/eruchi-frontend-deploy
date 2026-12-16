@@ -5,6 +5,7 @@ import { ArrowLeft, Maximize2, Download } from "lucide-react";
 import { voucherAPI } from "../../services/api";
 import { healthSessionId, trackHealthEvent } from "../../utils/healthEvents";
 import { VOUCHER_TERMS } from "../../constants/voucherTerms";
+import { resolveOfferPriceList } from "../../components/widgets/voucherOfferFormatters.js";
 
 // Vibrant ticket palettes — bg, darker accent, and soft ray color
 const TICKET_PALETTES = [
@@ -374,11 +375,19 @@ export default function VoucherDetail() {
 
   const snap = voucher.offerSnapshot || {};
   const publicSurveys = voucher.offer?.publicSurveys || snap.publicSurveys || [];
-  const priceList = (
-    Array.isArray(snap.priceList) && snap.priceList.length > 0
-      ? snap.priceList
-      : (Array.isArray(voucher.offer?.priceList) ? voucher.offer.priceList : [])
-  ).filter((row) => row && String(row.name || "").trim());
+  const priceList = resolveOfferPriceList({
+    title: snap.title || voucher.offer?.title,
+    discountType: snap.discountType || voucher.offer?.discountType,
+    discountValue: snap.discountValue ?? voucher.offer?.discountValue,
+    approxValue: snap.approxValue ?? voucher.offer?.approxValue,
+    isSplitCost: voucher.offer?.isSplitCost,
+    voucherPrice: voucher.offer?.voucherPrice,
+    priceList: (
+      Array.isArray(snap.priceList) && snap.priceList.length > 0
+        ? snap.priceList
+        : (Array.isArray(voucher.offer?.priceList) ? voucher.offer.priceList : [])
+    ),
+  });
   const discountLabel =
     snap.discountType === "percentage"
       ? `${snap.discountValue}% off`
@@ -489,7 +498,7 @@ export default function VoucherDetail() {
                 aria-label="Price list"
               >
                 <h3 className="m-0 text-xs font-normal leading-[17px] text-[#9aa1a8]">
-                  Price list
+                  {priceList.some((item) => item.estimated) ? "Price (estimated)" : "Price list"}
                 </h3>
                 {priceList.map((item, index) => (
                   <div

@@ -261,6 +261,29 @@ export default function AdminBusinessManagement() {
       }
     }
 
+    const priceListRows = (voucherForm.priceList || [])
+      .map((row) => ({
+        name: String(row.name || '').trim(),
+        originalPrice: String(row.originalPrice || '').trim(),
+        afterDiscount: String(row.afterDiscount || '').trim(),
+      }))
+      .filter((row) => row.name || row.originalPrice || row.afterDiscount);
+    const completePriceRows = priceListRows.filter(
+      (row) => row.name && row.originalPrice && row.afterDiscount
+    );
+    if (!completePriceRows.length) {
+      setVoucherModalError(
+        'Add at least one Price list item with name, original price, and after-discount price so buyers see before/after NPR.'
+      );
+      return;
+    }
+    if (priceListRows.some((row) => !row.name || !row.originalPrice || !row.afterDiscount)) {
+      setVoucherModalError(
+        'Each Price list row needs an item name, original price, and after-discount price.'
+      );
+      return;
+    }
+
     const isSplit = Boolean(voucherForm.isSplitCost);
     if (isSplit) {
       if (voucherForm.currency === 'ruchi_gold') {
@@ -303,13 +326,7 @@ export default function AdminBusinessManagement() {
         approxValue:         isSplit
           ? null
           : (voucherForm.approxValue !== '' ? Number(voucherForm.approxValue) : null),
-        priceList: (voucherForm.priceList || [])
-          .map((row) => ({
-            name: String(row.name || '').trim(),
-            originalPrice: String(row.originalPrice || '').trim(),
-            afterDiscount: String(row.afterDiscount || '').trim(),
-          }))
-          .filter((row) => row.name),
+        priceList: completePriceRows,
         creditsRequired:     Number(voucherForm.creditsRequired),
         expiryDays:          Number(voucherForm.expiryDays),
         availableDays:       voucherForm.availableDays || [],

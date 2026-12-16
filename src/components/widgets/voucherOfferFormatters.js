@@ -91,3 +91,71 @@ export function formatAvailable(offer) {
   if (hours) return hours;
   return "See partner for hours";
 }
+
+export function formatRsDisplay(value) {
+  const n = Number(value);
+  if (Number.isFinite(n)) {
+    return `Rs. ${Math.round(n).toLocaleString("en-IN")}`;
+  }
+  const text = String(value || "").trim();
+  return text || "—";
+}
+
+/**
+ * Authored priceList when present. Otherwise estimate Original / After from
+ * split-cost item price, or from approxValue savings + percentage off.
+ */
+export function resolveOfferPriceList(offer) {
+  const authored = (Array.isArray(offer?.priceList) ? offer.priceList : [])
+    .filter((row) => row && String(row.name || "").trim())
+    .map((row) => ({
+      name: String(row.name).trim(),
+      originalPrice: String(row.originalPrice || "").trim(),
+      afterDiscount: String(row.afterDiscount || "").trim(),
+      estimated: false,
+    }));
+  if (authored.length) return authored;
+
+  const title = String(offer?.title || "Item").trim() || "Item";
+  const pct = Number(offer?.discountValue);
+
+  if (offer?.isSplitCost && Number.isFinite(Number(offer.voucherPrice)) && Number(offer.voucherPrice) > 0) {
+    const original = Number(offer.voucherPrice);
+    if (offer.discountType === "percentage" && Number.isFinite(pct) && pct > 0 && pct < 100) {
+      const after = original * (1 - pct / 100);
+      return [{
+        name: title,
+        originalPrice: formatRsDisplay(original),
+        afterDiscount: formatRsDisplay(after),
+        estimated: true,
+      }];
+    }
+    return [{
+      name: title,
+      originalPrice: formatRsDisplay(original),
+      afterDiscount: "—",
+      estimated: true,
+    }];
+  }
+
+  const savings = Number(offer?.approxValue);
+  if (
+    offer?.discountType === "percentage"
+    && Number.isFinite(savings)
+    && savings > 0
+    && Number.isFinite(pct)
+    && pct > 0
+    && pct < 100
+  ) {
+    const original = savings / (pct / 100);
+    const after = original - savings;
+    return [{
+      name: title,
+      originalPrice: formatRsDisplay(original),
+      afterDiscount: formatRsDisplay(after),
+      estimated: true,
+    }];
+  }
+
+  return [];
+}

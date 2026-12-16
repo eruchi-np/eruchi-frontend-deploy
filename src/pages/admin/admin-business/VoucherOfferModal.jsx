@@ -168,11 +168,11 @@ export default function VoucherOfferModal({
                   </button>
                 </div>
                 <p className="text-[10px] text-gray-500 mb-2">
-                  Shown on the voucher card under Location. Use display text (e.g. NPR 800 or NPR 1,000–1,200).
+                  Required. Shown on the claim card under Location so buyers see before and after NPR (e.g. Blue Thunder · NPR 800 → NPR 400).
                 </p>
                 {(voucherForm.priceList || []).length === 0 ? (
-                  <p className="text-xs text-gray-400 rounded-lg border border-dashed border-gray-200 px-3 py-2.5">
-                    No price list items yet.
+                  <p className="text-xs text-amber-700 rounded-lg border border-dashed border-amber-200 bg-amber-50/60 px-3 py-2.5">
+                    Add at least one item with original and after-discount prices before saving.
                   </p>
                 ) : (
                   <div className="flex flex-col gap-2.5">
