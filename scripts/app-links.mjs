@@ -1,10 +1,10 @@
 /**
  * Writes public/.well-known/apple-app-site-association and assetlinks.json from app-links.config.json.
  *
- *   node scripts/app-links.mjs           regenerate; warn if placeholders remain (website can ship without app IDs)
- *   node scripts/app-links.mjs --check   regenerate and fail if placeholders remain
+ *   node scripts/app-links.mjs           regenerate; on a Vercel production build, fail if placeholders remain
+ *   node scripts/app-links.mjs --check   regenerate and fail if placeholders remain, whatever the environment
  *
- * APP_LINKS_ALLOW_PLACEHOLDERS=1 also forces warn-only when a host would otherwise treat production as strict.
+ * APP_LINKS_ALLOW_PLACEHOLDERS=1 lets a production build through (website-only release before the app exists).
  */
 import { readFileSync, writeFileSync, mkdirSync } from 'fs';
 import { dirname, join } from 'path';
@@ -55,7 +55,6 @@ mkdirSync(wellKnown, { recursive: true });
 writeFileSync(join(wellKnown, 'apple-app-site-association'), `${JSON.stringify(aasa, null, 2)}\n`);
 writeFileSync(join(wellKnown, 'assetlinks.json'), `${JSON.stringify(assetlinks, null, 2)}\n`);
 
-// Website deploy ships before native app IDs exist. Only `npm run check:app-links` fails hard.
 const strict =
   process.argv.includes('--check') &&
   process.env.APP_LINKS_ALLOW_PLACEHOLDERS !== '1';
@@ -63,7 +62,7 @@ const strict =
 if (problems.length) {
   const message = `app-links.config.json is not filled in:\n  - ${problems.join('\n  - ')}`;
   if (strict) {
-    console.error(`${message}\nFill app-links.config.json (see docs/mobile-release.md).`);
+    console.error(`${message}\nFill frontend/app-links.config.json (see docs/mobile-release.md).`);
     process.exit(1);
   }
   console.warn(`${message}\n(Allowed until Apple/Android IDs are filled; use --check to enforce.)`);
