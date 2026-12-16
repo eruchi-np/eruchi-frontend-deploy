@@ -412,6 +412,9 @@ export default function useSepSurveyForm() {
           clusterSendAt,
           questions,
           hasLogic: isPoll ? false : formHasLogic(current),
+          draftCategory: status === 'draft'
+            ? (current.draftCategoryId || null)
+            : null,
         };
       };
 

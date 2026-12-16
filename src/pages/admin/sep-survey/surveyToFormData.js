@@ -56,6 +56,9 @@ export const surveyToFormData = (survey) => {
     clusterIds: Array.isArray(survey.clusterIds)
       ? survey.clusterIds.map((id) => String(id?._id || id))
       : [],
+    draftCategoryId: survey.draftCategory
+      ? String(survey.draftCategory._id || survey.draftCategory)
+      : '',
     questions: mapLoadedQuestions(survey.questions),
   };
 };

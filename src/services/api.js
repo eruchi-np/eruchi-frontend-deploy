@@ -337,6 +337,12 @@ export const sepSurveyAPI = {
     api.put(`/sepsurveys/${surveyId}/pin`, { pinned: Boolean(pinned) }, config),
   delete: (surveyId, config = {}) => api.delete(`/sepsurveys/${surveyId}`, config),
   exportTimingsCSV: (surveyId, config = {}) => api.get(`/sepsurveys/${surveyId}/timings/csv`, { responseType: 'blob', ...config }),
+  listDraftCategories: (config = {}) => api.get('/sepsurveys/draft-categories', config),
+  createDraftCategory: (name, config = {}) => api.post('/sepsurveys/draft-categories', { name }, config),
+  renameDraftCategory: (categoryId, name, config = {}) =>
+    api.put(`/sepsurveys/draft-categories/${categoryId}`, { name }, config),
+  deleteDraftCategory: (categoryId, config = {}) =>
+    api.delete(`/sepsurveys/draft-categories/${categoryId}`, config),
 };
 
 export const fifteenDaySurveyAPI = {

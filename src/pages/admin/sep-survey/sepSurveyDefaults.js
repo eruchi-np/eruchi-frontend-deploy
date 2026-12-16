@@ -61,6 +61,7 @@ export const createEmptyFormData = () => ({
   alsoPublishToOthers: false,
   clusterSendAt: new Date().toISOString().slice(0, 16),
   clusterIds: [],
+  draftCategoryId: '',
   questions: withStableQuestionIds([{ ...EMPTY_QUESTION }])
 });
 

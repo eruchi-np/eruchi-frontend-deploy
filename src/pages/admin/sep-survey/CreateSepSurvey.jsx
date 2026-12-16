@@ -5,6 +5,7 @@ import { ArrowLeft, Eye, Save, Loader2 } from 'lucide-react';
 import SurveySettings from './SurveySettings.jsx';
 import SurveyQuestions from './SurveyQuestions.jsx';
 import SavedSurveyPicker from './SavedSurveyPicker.jsx';
+import DraftFolderSelect from './DraftFolderSelect.jsx';
 import useSepSurveyForm from './useSepSurveyForm.js';
 import StandaloneSurvey from '../../survey/StandaloneSurvey.jsx';
 import { buildPreviewSurvey } from './previewSurvey.js';
@@ -190,12 +191,32 @@ const CreateSepSurvey = () => {
               loadingId={loadingSavedId}
               disabled={loading}
               selectedId={selectedSavedId}
+              draftCategoryId={formData.draftCategoryId || ''}
+              onDraftCategoryChange={(value) => handleInputChange('draftCategoryId', value)}
               onSelect={async (id) => {
                 setSelectedSavedId(id);
                 if (id) await applySavedSurvey(id);
               }}
               onDelete={deleteSavedSurvey}
             />
+          ) : null}
+
+          {isEditMode && !isSprint && formData.status === 'draft' ? (
+            <div className="bg-white rounded-2xl border border-gray-200 p-4 sm:p-5">
+              <h2 className="text-sm font-medium text-gray-900">Draft folder</h2>
+              <p className="text-sm text-gray-500 mt-1">
+                Move this saved survey between shared folders. Save changes to apply.
+              </p>
+              <div className="mt-3">
+                <DraftFolderSelect
+                  id="edit-draft-folder"
+                  label="Folder"
+                  value={formData.draftCategoryId || ''}
+                  onChange={(value) => handleInputChange('draftCategoryId', value)}
+                  disabled={loading}
+                />
+              </div>
+            </div>
           ) : null}
 
           <SurveySettings
