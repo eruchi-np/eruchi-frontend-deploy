@@ -127,6 +127,9 @@ const PrivacyPolicy = () => {
             <SubSection title="3.4 Marketing Communications">
               <p>We may use your email or phone number to send marketing communications about the Platform, new features, merchant partners, and rewards opportunities. Promotional messages are selected by default at signup (you can untick the box, or change preferences later). You may change preferences or unsubscribe at any time via the link in any message, or by contacting support@eruchi.com.np. Opting out of promotional or reminder messages does not affect transactional communications such as account verification, password reset, or Voucher delivery emails that you still allow under in-app notifications.</p>
             </SubSection>
+            <SubSection title="3.5 Push Notifications">
+              <p>If you allow notifications in your browser or in the eRuchi mobile app, we store a push token for that device so we can tell you about new surveys, credits, and Vouchers. We send push notifications only while you have them switched on. You can turn them off at any time in your Profile, in your browser settings, or in your phone's settings. Signing out of the app removes that device's token, and "Sign out everywhere" removes the tokens for all your devices.</p>
+            </SubSection>
           </Section>
 
           <Section number="4" title="Data Sharing and Disclosure">
@@ -167,7 +170,7 @@ const PrivacyPolicy = () => {
               <p>If you believe any personal data we hold is inaccurate or incomplete, you may request correction. You may also update certain account information directly through the Platform.</p>
             </SubSection>
             <SubSection title="6.3 Right to Deletion">
-              <p>You may request account deletion at any time. Your personal data will be anonymised as described in Section 7. Note that anonymised data that no longer identifies you is not subject to deletion under our retention policy.</p>
+              <p>You may delete your account at any time in the eRuchi mobile app (Profile, then Delete account), or by emailing support@eruchi.com.np as described at eruchi.com.np/delete-account. Your personal data will be anonymised as described in Section 7. Note that anonymised data that no longer identifies you is not subject to deletion under our retention policy.</p>
             </SubSection>
             <SubSection title="6.4 Right to Withdraw Consent">
               <p>Where we process your data based on consent (including marketing), you may withdraw that consent at any time. Withdrawal does not affect the lawfulness of processing carried out prior to withdrawal.</p>
@@ -184,6 +187,7 @@ const PrivacyPolicy = () => {
             </SubSection>
             <SubSection title="7.2 Account Deletion">
               <p>Upon deletion, all directly identifying information (name, email, phone number) will be removed or irreversibly anonymised within a reasonable timeframe. Anonymised Survey Response Data and platform activity logs will be retained for three (3) years for analytics integrity and security auditing. Once anonymised, data can no longer be linked back to you.</p>
+              <p>Deleting your account also signs you out on every device, removes your saved push tokens, and stops all emails, WhatsApp messages, and push notifications to you.</p>
             </SubSection>
             <SubSection title="7.3 Communications Records">
               <p>Support communication records will be retained for two (2) years following resolution of the relevant matter, after which they will be deleted or anonymised.</p>

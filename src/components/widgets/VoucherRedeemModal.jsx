@@ -46,6 +46,9 @@ export default function VoucherRedeemModal({
     String(offer.description || offer.business?.description || "").trim() ||
     "Turn your earned credits into a little more of what you love.";
   const location = String(offer.business?.address || "").trim() || "Kathmandu, Nepal";
+  const priceList = Array.isArray(offer.priceList)
+    ? offer.priceList.filter((row) => row && String(row.name || "").trim())
+    : [];
   const validity =
     offer.expiryDays != null
       ? `${offer.expiryDays} day${offer.expiryDays === 1 ? "" : "s"} after claiming`
@@ -446,6 +449,7 @@ export default function VoucherRedeemModal({
           validity={validity}
           available={available}
           location={location}
+          priceList={priceList}
           canRedeem={canRedeem}
           agreed={agreed}
           setAgreed={setAgreed}

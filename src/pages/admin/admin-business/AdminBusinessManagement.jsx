@@ -21,6 +21,7 @@ import useRedeemedVouchersView from './useRedeemedVouchersView.js';
 import {
   EMPTY_BUSINESS_FORM,
   EMPTY_FEEDBACK_SURVEY_ROW,
+  EMPTY_PRICE_LIST_ROW,
   EMPTY_VOUCHER_FORM,
   sharesSumOk,
   NAVY,
@@ -182,6 +183,29 @@ export default function AdminBusinessManagement() {
 
   // ── Feedback survey row helpers ─────────────────────────────────────────────
 
+  const addPriceListRow = () => {
+    setVoucherForm((f) => ({
+      ...f,
+      priceList: [...(f.priceList || []), { ...EMPTY_PRICE_LIST_ROW }],
+    }));
+  };
+
+  const removePriceListRow = (index) => {
+    setVoucherForm((f) => ({
+      ...f,
+      priceList: (f.priceList || []).filter((_, i) => i !== index),
+    }));
+  };
+
+  const updatePriceListRow = (index, key, value) => {
+    setVoucherForm((f) => ({
+      ...f,
+      priceList: (f.priceList || []).map((row, i) => (
+        i === index ? { ...row, [key]: value } : row
+      )),
+    }));
+  };
+
   const addFeedbackSurveyRow = () => {
     setVoucherForm(f => ({
       ...f,
@@ -279,6 +303,13 @@ export default function AdminBusinessManagement() {
         approxValue:         isSplit
           ? null
           : (voucherForm.approxValue !== '' ? Number(voucherForm.approxValue) : null),
+        priceList: (voucherForm.priceList || [])
+          .map((row) => ({
+            name: String(row.name || '').trim(),
+            originalPrice: String(row.originalPrice || '').trim(),
+            afterDiscount: String(row.afterDiscount || '').trim(),
+          }))
+          .filter((row) => row.name),
         creditsRequired:     Number(voucherForm.creditsRequired),
         expiryDays:          Number(voucherForm.expiryDays),
         availableDays:       voucherForm.availableDays || [],
@@ -443,7 +474,7 @@ export default function AdminBusinessManagement() {
           password: businessForm.password,
         };
         const res = await adminAPI.createBusiness(payload);
-        toast.success('Business created successfully!');
+        toast.success(`Business created. Login details are being emailed to ${businessForm.email}.`);
         const newBusiness = res.data.data;
         if (newBusiness) {
           setBusinesses((prev) => [newBusiness, ...prev]);
@@ -724,6 +755,7 @@ export default function AdminBusinessManagement() {
       ════════════════════════════════════════════════════════════════════ */}
       <VoucherOfferModal
         addFeedbackSurveyRow={addFeedbackSurveyRow}
+        addPriceListRow={addPriceListRow}
         addPublicSurveyRow={addPublicSurveyRow}
         availableSurveys={availableSurveys}
         closeVoucherModal={closeVoucherModal}
@@ -731,12 +763,14 @@ export default function AdminBusinessManagement() {
         handleVoucherSubmit={handleVoucherSubmit}
         inputCls={inputCls}
         removeFeedbackSurveyRow={removeFeedbackSurveyRow}
+        removePriceListRow={removePriceListRow}
         removePublicSurveyRow={removePublicSurveyRow}
         selectedBusinessForModal={selectedBusinessForModal}
         setVoucherForm={setVoucherForm}
         surveysLoading={surveysLoading}
         toggleAvailableDay={toggleAvailableDay}
         updateFeedbackSurveyRow={updateFeedbackSurveyRow}
+        updatePriceListRow={updatePriceListRow}
         updatePublicSurveyRow={updatePublicSurveyRow}
         vField={vField}
         voucherForm={voucherForm}

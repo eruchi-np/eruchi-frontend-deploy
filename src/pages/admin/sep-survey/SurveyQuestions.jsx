@@ -278,38 +278,78 @@ export default function SurveyQuestions({
                             {q.options.map((opt, optIdx) => {
                               const label = optionLabel(opt);
                               return (
-                              <div key={opt?.id || optIdx} className="flex items-center gap-3">
-                                <span className="text-sm font-medium text-gray-500 w-8">{optIdx + 1}.</span>
-                                <SurveyVariableField
-                                  value={optionDraftLabel(opt)}
-                                  variables={q.variables || []}
-                                  questions={formData.questions}
-                                  questionIndex={idx}
-                                  placeholder={`Option ${optIdx + 1}`}
-                                  ariaLabel={`Option ${optIdx + 1}`}
-                                  onChange={(text, nextVariables) => {
-                                    const previousLabel = optionLabel(opt);
-                                    const options = q.options.map((item, itemIndex) => (
-                                      itemIndex === optIdx ? asOptionObject(text, item) : item
-                                    ));
-                                    const patch = { options };
-                                    if (nextVariables) patch.variables = nextVariables;
-                                    if (q.attentionAnswer === previousLabel) patch.attentionAnswer = text;
-                                    patchQuestion(idx, patch);
-                                  }}
-                                />
-                                {q.questionType === 'attention_check' && q.attentionAnswer === label && (
-                                  <span className="text-xs font-semibold text-green-700">Correct</span>
-                                )}
-                                {q.options.length > 1 && !logicTextOnlyLocked && (
-                                  <button
-                                    type="button"
-                                    onClick={() => removeOption(idx, optIdx)}
-                                    className="p-2 text-red-600 hover:bg-red-50 rounded-lg"
-                                  >
-                                    <Trash2 className="h-5 w-5" />
-                                  </button>
-                                )}
+                              <div key={opt?.id || optIdx} className="space-y-2">
+                                <div className="flex items-center gap-3">
+                                  <span className="text-sm font-medium text-gray-500 w-8">{optIdx + 1}.</span>
+                                  <SurveyVariableField
+                                    value={optionDraftLabel(opt)}
+                                    variables={q.variables || []}
+                                    questions={formData.questions}
+                                    questionIndex={idx}
+                                    placeholder={`Option ${optIdx + 1}`}
+                                    ariaLabel={`Option ${optIdx + 1}`}
+                                    onChange={(text, nextVariables) => {
+                                      const previousLabel = optionLabel(opt);
+                                      const options = q.options.map((item, itemIndex) => (
+                                        itemIndex === optIdx ? asOptionObject(text, item) : item
+                                      ));
+                                      const patch = { options };
+                                      if (nextVariables) patch.variables = nextVariables;
+                                      if (q.attentionAnswer === previousLabel) patch.attentionAnswer = text;
+                                      patchQuestion(idx, patch);
+                                    }}
+                                  />
+                                  {q.questionType === 'attention_check' && q.attentionAnswer === label && (
+                                    <span className="text-xs font-semibold text-green-700">Correct</span>
+                                  )}
+                                  {q.options.length > 1 && !logicTextOnlyLocked && (
+                                    <button
+                                      type="button"
+                                      onClick={() => removeOption(idx, optIdx)}
+                                      className="p-2 text-red-600 hover:bg-red-50 rounded-lg"
+                                    >
+                                      <Trash2 className="h-5 w-5" />
+                                    </button>
+                                  )}
+                                </div>
+                                {q.questionType === 'multiple_checkbox' && !q.options_from?.question ? (
+                                  <div className="ml-11 flex flex-wrap gap-x-4 gap-y-1">
+                                    <label className="flex items-center gap-2 text-xs text-gray-700">
+                                      <input
+                                        type="checkbox"
+                                        checked={!!opt?.exclusive}
+                                        disabled={logicTextOnlyLocked}
+                                        onChange={(e) => {
+                                          const options = q.options.map((item, itemIndex) => (
+                                            itemIndex === optIdx
+                                              ? asOptionObject({ ...asOptionObject(item), exclusive: e.target.checked }, item)
+                                              : item
+                                          ));
+                                          patchQuestion(idx, { options });
+                                        }}
+                                      />
+                                      Exclusive (cannot combine with other options)
+                                    </label>
+                                    {q.randomizeOptions ? (
+                                      <label className="flex items-center gap-2 text-xs text-gray-700">
+                                        <input
+                                          type="checkbox"
+                                          checked={!!opt?.pinInRandomize}
+                                          disabled={logicTextOnlyLocked}
+                                          onChange={(e) => {
+                                            const options = q.options.map((item, itemIndex) => (
+                                              itemIndex === optIdx
+                                                ? asOptionObject({ ...asOptionObject(item), pinInRandomize: e.target.checked }, item)
+                                                : item
+                                            ));
+                                            patchQuestion(idx, { options });
+                                          }}
+                                        />
+                                        Keep in place when randomised
+                                      </label>
+                                    ) : null}
+                                  </div>
+                                ) : null}
                               </div>
                             );})}
                           </div>
@@ -397,6 +437,9 @@ export default function SurveyQuestions({
                               </label>
                               <p className="text-xs text-gray-500">
                                 Each respondent sees the options in a shuffled order. The order stays the same if they reopen the survey.
+                                {q.questionType === 'multiple_checkbox'
+                                  ? ' Tick “Keep in place when randomised” on options like None of the above so they stay where you put them.'
+                                  : ''}
                               </p>
                             </div>
                           )}
@@ -753,7 +796,13 @@ export default function SurveyQuestions({
                               <p className="text-xs text-gray-500">Respondents see these options in a random order.</p>
                             )}
                             {(q.questionType === 'single_checkbox' || q.questionType === 'multiple_checkbox') && q.randomizeOptions && (
-                              <p className="text-xs text-gray-500">Respondents see these options in a random order.</p>
+                              <p className="text-xs text-gray-500">
+                                Respondents see these options in a random order
+                                {q.questionType === 'multiple_checkbox' && (q.options || []).some((opt) => opt?.pinInRandomize)
+                                  ? ', except options marked keep in place'
+                                  : ''}
+                                .
+                              </p>
                             )}
                           </div>
                         )}

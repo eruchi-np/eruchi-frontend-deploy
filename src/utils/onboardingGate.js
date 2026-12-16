@@ -43,11 +43,12 @@ export const isGoalFlow = (user) => resolveOnboardingFlow(user) === "goal";
 export const goalFunnelPath = (user) => {
   if (!isGoalFlow(user)) return null;
   if (!user.dateOfBirth) return "/onboarding/birthday";
+  // OnboardingCategories sends goal-set users away, so the funnel must not send them back.
+  if (user.firstGoalSet) return null;
   if (!Array.isArray(user.goalCategories) || user.goalCategories.length === 0) {
     return "/onboarding/categories";
   }
-  if (!user.firstGoalSet) return "/onboarding/goal";
-  return null;
+  return "/onboarding/goal";
 };
 
 export const isGoalFunnelStep = (pathname = "", user) => {

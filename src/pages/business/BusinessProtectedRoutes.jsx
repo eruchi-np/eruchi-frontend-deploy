@@ -5,15 +5,21 @@ import { businessAPI } from '../../services/api';
 import { rememberReturnPath } from '../../utils/auth';
 
 const BusinessProtectedRoute = ({ children }) => {
-  const [status, setStatus] = useState('loading'); // 'loading' | 'authed' | 'unauthed'
+  const [status, setStatus] = useState('loading'); // 'loading' | 'authed' | 'onboarding' | 'unauthed'
   const location = useLocation();
 
   useEffect(() => {
     const check = async () => {
       try {
-        await businessAPI.getDashboard();
+        await businessAPI.getDashboard({ skipAuthRedirect: true, skipErrorToast: true });
         setStatus('authed');
       } catch (err) {
+        if (err.response?.data?.code === 'MERCHANT_ONBOARDING') {
+          setStatus('onboarding');
+          return;
+        }
+        localStorage.removeItem('is_business');
+        localStorage.removeItem('business_name');
         setStatus('unauthed');
       }
     };
@@ -26,6 +32,10 @@ const BusinessProtectedRoute = ({ children }) => {
         <Loader2 className="w-10 h-10 animate-spin text-gray-400" />
       </div>
     );
+  }
+
+  if (status === 'onboarding') {
+    return <Navigate to="/business/onboarding" replace />;
   }
 
   if (status === 'unauthed') {

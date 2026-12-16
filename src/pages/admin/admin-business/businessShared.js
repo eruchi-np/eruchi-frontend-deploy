@@ -55,6 +55,12 @@ export const generatePassword = () => {
 
 // ─── Empty form states ────────────────────────────────────────────────────────
 
+export const EMPTY_PRICE_LIST_ROW = {
+  name: '',
+  originalPrice: '',
+  afterDiscount: '',
+};
+
 export const EMPTY_VOUCHER_FORM = {
   title: '',
   description: '',
@@ -62,6 +68,7 @@ export const EMPTY_VOUCHER_FORM = {
   discountValue: '',
   creditsRequired: '',
   approxValue: '',
+  priceList: [],
   expiryDays: '',
   availableDays: [],
   availableOpeningTime: '',
@@ -119,6 +126,11 @@ export const formFromOffer = (offer) => ({
   discountValue: offer.discountValue ?? '',
   creditsRequired: offer.creditsRequired ?? '',
   approxValue: offer.approxValue ?? '',
+  priceList: (offer.priceList || []).map((row) => ({
+    name: row.name || '',
+    originalPrice: row.originalPrice || '',
+    afterDiscount: row.afterDiscount || '',
+  })),
   expiryDays: offer.expiryDays ?? '',
   availableDays: Array.isArray(offer.availableDays) ? [...offer.availableDays] : [],
   availableOpeningTime: offer.availableHours?.open || '',

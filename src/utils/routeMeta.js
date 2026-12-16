@@ -16,6 +16,12 @@ const PUBLIC_PAGES = [
     index: true,
   },
   {
+    test: (path) => path === '/gold-rewards',
+    title: 'Gold Rewards',
+    description: 'Trade Ruchi Gold for cash, mobile top-ups and Ruchi Credits on eRuchi.',
+    index: true,
+  },
+  {
     test: (path) => path.startsWith('/shop/merchant/'),
     title: 'Partner store',
     description: 'View this eRuchi partner store and redeem credit rewards.',

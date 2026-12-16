@@ -471,10 +471,12 @@ export default function BusinessFormModal({
                     />
                     <div>
                       <p className="text-sm font-medium text-gray-700">
-                        {editingBusiness ? 'Verified (can log in)' : 'Mark as verified immediately'}
+                        {editingBusiness ? 'Verified' : 'Mark as verified immediately'}
                       </p>
                       <p className="text-[10px] text-gray-400">
-                        {editingBusiness ? 'Uncheck to block merchant login' : 'Business can log in right away if checked'}
+                        {editingBusiness
+                          ? 'Unverified merchants are hidden from users and must finish onboarding on next login'
+                          : 'Leave unticked for new partners: they sign the agreement and confirm details on first login. Login details are emailed to the merchant.'}
                       </p>
                     </div>
                   </label>

@@ -35,6 +35,15 @@ api.interceptors.response.use(
       return Promise.reject(error);
     }
 
+    if (
+      error.response?.data?.code === 'MERCHANT_ONBOARDING' &&
+      !error.config?.skipAuthRedirect &&
+      window.location.pathname !== '/business/onboarding'
+    ) {
+      window.location.href = '/business/onboarding';
+      return Promise.reject(error);
+    }
+
     if (status === 401 && !error.config?.skipAuthRedirect) {
       const url = error.config?.url || '';
       const isBrandRequest = url.includes('/brand/');
@@ -77,6 +86,17 @@ api.interceptors.response.use(
 function getRequest(url, options = {}) {
   const { skipErrorToast, skipAuthRedirect, ...params } = options;
   return api.get(url, { params, skipErrorToast, skipAuthRedirect });
+}
+
+const inFlight = new Map();
+
+/** Callers that ask at the same moment share one request; nothing is kept once it settles. */
+function sharedGetRequest(url, options = {}) {
+  const key = `${url}|${JSON.stringify(options)}`;
+  if (!inFlight.has(key)) {
+    inFlight.set(key, getRequest(url, options).finally(() => inFlight.delete(key)));
+  }
+  return inFlight.get(key);
 }
 
 export const healthAPI = {
@@ -350,8 +370,9 @@ export const fifteenDaySurveyAPI = {
 export const voucherAPI = {
   // ALL PATHS PERFECTLY ALIGNED TO BACKEND BASE PATH
   getOffers: (options = {}) => getRequest('/vouchers/voucher-offers', options),
+  getGoldOffers: (options = {}) => getRequest('/vouchers/voucher-offers', { all: 1, ...options, currency: 'ruchi_gold' }),
   getRecommended: (options = {}) => getRequest('/vouchers/recommended', options),
-  getGoal: (options = {}) => getRequest('/vouchers/goal', options),
+  getGoal: (options = {}) => sharedGetRequest('/vouchers/goal', options),
   setGoal: (offerId, config = {}) => api.post('/vouchers/goal', { offerId }, config),
   redeem: (offerId, { receivedVia, ...config } = {}) => api.post('/vouchers/redeem', {
     offerId,
@@ -390,6 +411,11 @@ export const businessAPI = {
   acceptSettlement: (id, config = {}) => api.post(`/business/settlements/${id}/accept`, {}, config),
   raiseSettlementIssue: (id, data, config = {}) =>
     api.post(`/business/settlements/${id}/raise-issue`, data, config),
+  getOnboarding: (config = {}) => api.get('/business/onboarding', config),
+  signAgreement: (data, config = {}) => api.post('/business/onboarding/agreement', data, config),
+  downloadAgreementReceipt: (config = {}) =>
+    api.get('/business/onboarding/agreement/receipt', { responseType: 'blob', ...config }),
+  confirmDetails: (config = {}) => api.post('/business/onboarding/details', { confirmed: true }, config),
 };
 
 export const brandAPI = {

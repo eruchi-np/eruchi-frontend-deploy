@@ -31,7 +31,7 @@ const BusinessAccessGuard = () => {
     );
 
     if (isBusiness && !onBusinessRoute && onUserApp) {
-      navigate('/business/dashboard', { replace: true });
+      navigate('/business/scan', { replace: true });
     }
   }, [location.pathname, navigate]);
 

@@ -12,6 +12,7 @@ import {
 
 export default function VoucherOfferModal({
   addFeedbackSurveyRow,
+  addPriceListRow,
   addPublicSurveyRow,
   availableSurveys,
   closeVoucherModal,
@@ -19,12 +20,14 @@ export default function VoucherOfferModal({
   handleVoucherSubmit,
   inputCls,
   removeFeedbackSurveyRow,
+  removePriceListRow,
   removePublicSurveyRow,
   selectedBusinessForModal,
   setVoucherForm,
   surveysLoading,
   toggleAvailableDay,
   updateFeedbackSurveyRow,
+  updatePriceListRow,
   updatePublicSurveyRow,
   vField,
   voucherForm,
@@ -148,6 +151,83 @@ export default function VoucherOfferModal({
                   {...vField('description')}
                   className={inputCls}
                 />
+              </div>
+
+              <div>
+                <div className="flex items-center justify-between gap-2 mb-1.5">
+                  <label className="block text-xs font-semibold text-gray-600 uppercase">
+                    Price list
+                  </label>
+                  <button
+                    type="button"
+                    onClick={addPriceListRow}
+                    className="inline-flex items-center gap-1 text-xs font-medium text-gray-600 hover:text-gray-900"
+                  >
+                    <Plus size={14} />
+                    Add item
+                  </button>
+                </div>
+                <p className="text-[10px] text-gray-500 mb-2">
+                  Shown on the voucher card under Location. Use display text (e.g. NPR 800 or NPR 1,000–1,200).
+                </p>
+                {(voucherForm.priceList || []).length === 0 ? (
+                  <p className="text-xs text-gray-400 rounded-lg border border-dashed border-gray-200 px-3 py-2.5">
+                    No price list items yet.
+                  </p>
+                ) : (
+                  <div className="flex flex-col gap-2.5">
+                    {(voucherForm.priceList || []).map((row, index) => (
+                      <div
+                        key={`price-${index}`}
+                        className="rounded-xl border border-gray-200 bg-gray-50/60 p-3 space-y-2"
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <input
+                            type="text"
+                            placeholder="Item name (e.g. Day Pass)"
+                            value={row.name}
+                            onChange={(e) => updatePriceListRow(index, 'name', e.target.value)}
+                            className={inputCls}
+                          />
+                          <button
+                            type="button"
+                            onClick={() => removePriceListRow(index)}
+                            className="flex-none text-gray-400 hover:text-red-600 p-1"
+                            aria-label="Remove price list item"
+                          >
+                            <X size={16} />
+                          </button>
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          <div>
+                            <label className="block text-[10px] font-medium text-gray-500 mb-1">
+                              Original price
+                            </label>
+                            <input
+                              type="text"
+                              placeholder="NPR 800"
+                              value={row.originalPrice}
+                              onChange={(e) => updatePriceListRow(index, 'originalPrice', e.target.value)}
+                              className={inputCls}
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-[10px] font-medium text-gray-500 mb-1">
+                              After discount
+                            </label>
+                            <input
+                              type="text"
+                              placeholder="NPR 480"
+                              value={row.afterDiscount}
+                              onChange={(e) => updatePriceListRow(index, 'afterDiscount', e.target.value)}
+                              className={inputCls}
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

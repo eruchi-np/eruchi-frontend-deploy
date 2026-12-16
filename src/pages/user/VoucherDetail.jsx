@@ -374,6 +374,11 @@ export default function VoucherDetail() {
 
   const snap = voucher.offerSnapshot || {};
   const publicSurveys = voucher.offer?.publicSurveys || snap.publicSurveys || [];
+  const priceList = (
+    Array.isArray(snap.priceList) && snap.priceList.length > 0
+      ? snap.priceList
+      : (Array.isArray(voucher.offer?.priceList) ? voucher.offer.priceList : [])
+  ).filter((row) => row && String(row.name || "").trim());
   const discountLabel =
     snap.discountType === "percentage"
       ? `${snap.discountValue}% off`
@@ -477,6 +482,43 @@ export default function VoucherDetail() {
                </div>
              </div>
            )}
+
+            {priceList.length > 0 ? (
+              <section
+                className="mt-4 pt-3 border-t border-blue-50 text-left max-w-xs mx-auto"
+                aria-label="Price list"
+              >
+                <h3 className="m-0 text-xs font-normal leading-[17px] text-[#9aa1a8]">
+                  Price list
+                </h3>
+                {priceList.map((item, index) => (
+                  <div
+                    key={`${item.name || "item"}-${index}`}
+                    className={`py-2.5 ${index === 0 ? "" : "border-t border-[#e7e7e7]"} ${
+                      index === priceList.length - 1 ? "pb-1" : "pb-3"
+                    }`}
+                  >
+                    <p className="m-0 text-sm font-semibold leading-5 text-[#101a23]">
+                      {item.name}
+                    </p>
+                    <div className="mt-1.5 grid grid-cols-2 gap-3">
+                      <div>
+                        <span className="block text-xs leading-4 text-[#9aa1a8]">Original price</span>
+                        <span className="mt-0.5 block text-sm leading-[22px] text-[#6b7280] line-through decoration-[#6b7280]">
+                          {item.originalPrice || "—"}
+                        </span>
+                      </div>
+                      <div>
+                        <span className="block text-xs leading-4 text-[#9aa1a8]">After discount</span>
+                        <span className="mt-0.5 block text-base font-bold leading-[22px] tracking-[-0.01em] text-[#101a23]">
+                          {item.afterDiscount || "—"}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </section>
+            ) : null}
 
             <details className="text-xs text-gray-500 border-t border-blue-50 mt-3 pt-3 text-left max-w-xs mx-auto">
               <summary className="cursor-pointer font-medium text-gray-600 text-center">Terms & Conditions</summary>

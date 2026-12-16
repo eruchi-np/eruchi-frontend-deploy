@@ -114,8 +114,8 @@ export function yAxisTitle(metric, item = null) {
   if (metric === 'spend_per_trip') return 'Rupees per trip';
   if (metric === 'purchase_frequency') return 'Purchases per month';
   if (metric === 'sensory_mean') return 'Score (1 to 5)';
-  if (metric === 'cross_purchase_lift') return 'Lift';
-  if (metric === 'cross_purchase_affinity') return '% of buyers';
+  if (metric === 'paired_products' || metric === 'cross_purchase_affinity') return '% of buyers';
+  if (metric === 'cross_purchase_lift' || metric === 'brand_overlap_lift') return 'Lift';
   if (metric === 'brand_switching') return '% of people';
   if (metric === 'switch_reason') return '% of switchers';
   if (metric === 'occasion_usage') return '% of people';

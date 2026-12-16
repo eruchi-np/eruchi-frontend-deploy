@@ -35,16 +35,26 @@ export function optionId(option) {
   return optionLabel(option);
 }
 
+function optionFlags(opt) {
+  if (!opt || typeof opt !== 'object' || Array.isArray(opt)) {
+    return { exclusive: false, pinInRandomize: false };
+  }
+  return {
+    exclusive: Boolean(opt.exclusive),
+    pinInRandomize: Boolean(opt.pinInRandomize),
+  };
+}
+
 export function normalizeOptions(options) {
   if (!Array.isArray(options)) return [];
   return options.map((opt) => {
     if (opt && typeof opt === 'object' && !Array.isArray(opt)) {
       const label = optionLabel(opt);
       const id = opt.id != null && String(opt.id).trim() ? String(opt.id) : newOptionId();
-      return { id, label };
+      return { id, label, ...optionFlags(opt) };
     }
     const label = String(opt ?? '').trim();
-    return { id: newOptionId(), label };
+    return { id: newOptionId(), label, exclusive: false, pinInRandomize: false };
   }).filter((o) => o.label);
 }
 
@@ -64,11 +74,16 @@ export function normalizeOptionsPreservingIds(options, previous = []) {
       const id = opt.id != null && String(opt.id).trim()
         ? String(opt.id)
         : (prevByLabel.get(label) || newOptionId());
-      return { id, label };
+      return { id, label, ...optionFlags(opt) };
     }
     const label = String(opt ?? '').trim();
     if (!label) return null;
-    return { id: prevByLabel.get(label) || newOptionId(), label };
+    return {
+      id: prevByLabel.get(label) || newOptionId(),
+      label,
+      exclusive: false,
+      pinInRandomize: false,
+    };
   }).filter(Boolean);
 }
 

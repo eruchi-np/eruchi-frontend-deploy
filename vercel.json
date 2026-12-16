@@ -1,11 +1,35 @@
 {
+    "headers":  [
+                    {
+                        "source":  "/.well-known/apple-app-site-association",
+                        "headers":  [
+                                        {
+                                            "key":  "Content-Type",
+                                            "value":  "application/json"
+                                        }
+                                    ]
+                    },
+                    {
+                        "source":  "/.well-known/assetlinks.json",
+                        "headers":  [
+                                        {
+                                            "key":  "Content-Type",
+                                            "value":  "application/json"
+                                        }
+                                    ]
+                    }
+                ],
     "rewrites":  [
                      {
                          "source":  "/api/:rest*",
                          "destination":  "/api/proxy"
                      },
                      {
-                         "source":  "/((?!api/|assets/).*)",
+                         "source":  "/mobile-oauth",
+                         "destination":  "/mobile-oauth.html"
+                     },
+                     {
+                         "source":  "/((?!api/|assets/|\\.well-known/|mobile-oauth).*)",
                          "destination":  "/index.html"
                      }
                  ],

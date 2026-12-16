@@ -4,6 +4,7 @@ import { businessAPI } from "../../services/api";
 import { discountLabel, formatRs } from "../../utils/billMath";
 
 const RESULT_IDLE = null;
+const HELP_VIDEO_SRC = "/videos/merchant-scan-help.mp4";
 
 const parseAmount = (raw) => {
   const cleaned = raw.trim().replace(/,/g, "");
@@ -24,9 +25,20 @@ export default function BusinessScan() {
   const [billAmountBefore, setBillAmountBefore] = useState("");
   const [billAmountAfter, setBillAmountAfter] = useState("");
   const [billAmountError, setBillAmountError] = useState("");
+  const [helpVideoOpen, setHelpVideoOpen] = useState(false);
   const scannerRef = useRef(null);
   const html5QrcodeRef = useRef(null);
   const billInputRef = useRef(null);
+  const helpVideoRef = useRef(null);
+
+  const closeHelpVideo = () => {
+    const video = helpVideoRef.current;
+    if (video) {
+      video.pause();
+      video.currentTime = 0;
+    }
+    setHelpVideoOpen(false);
+  };
 
   const parsedBefore = parseAmount(billAmountBefore);
   const parsedAfter = parseAmount(billAmountAfter);
@@ -161,6 +173,15 @@ export default function BusinessScan() {
       stopScanner();
     };
   }, []);
+
+  useEffect(() => {
+    if (!helpVideoOpen) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") closeHelpVideo();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [helpVideoOpen]);
 
   const handleReset = () => {
     setResult(RESULT_IDLE);
@@ -350,7 +371,7 @@ export default function BusinessScan() {
         {/* Scanner */}
         {!result && (
           <>
-          <div className="flex w-full rounded-full bg-gray-100 p-1">
+            <div className="flex w-full rounded-full bg-gray-100 p-1">
               <button
                 onClick={() => { setMode("qr"); setCodeInput(""); }}
                 className={`flex-1 py-2 rounded-full text-sm font-medium transition-colors ${
@@ -368,7 +389,15 @@ export default function BusinessScan() {
                 Enter Code
               </button>
             </div>
-  
+
+            <button
+              type="button"
+              onClick={() => setHelpVideoOpen(true)}
+              className="text-sm text-[#2f6fed] hover:text-[#1f54c7] underline-offset-2 hover:underline text-center"
+            >
+              Confused? Watch this quick video as a reminder.
+            </button>
+
             {mode === "qr" && (
             <div className="w-full bg-white rounded-2xl border border-gray-100 overflow-hidden">
               <div id="qr-reader" ref={scannerRef} className="w-full" />
@@ -437,6 +466,49 @@ export default function BusinessScan() {
           </>
         )}
       </div>
+
+      {helpVideoOpen && (
+        <div
+          className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/40 sm:px-4"
+          onClick={closeHelpVideo}
+          role="presentation"
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="merchant-help-video-title"
+            className="bg-white w-full sm:max-w-lg sm:rounded-2xl rounded-t-2xl p-5 sm:p-6 shadow-xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3 mb-3">
+              <h3
+                id="merchant-help-video-title"
+                className="text-base sm:text-lg font-bold text-gray-900 leading-snug"
+              >
+                How to scan a voucher
+              </h3>
+              <button
+                type="button"
+                onClick={closeHelpVideo}
+                className="shrink-0 w-9 h-9 rounded-full text-gray-400 hover:text-gray-700 hover:bg-gray-100 text-lg leading-none"
+                aria-label="Close"
+              >
+                ✕
+              </button>
+            </div>
+            <video
+              ref={helpVideoRef}
+              className="w-full rounded-xl bg-black aspect-video"
+              controls
+              playsInline
+              preload="metadata"
+              src={HELP_VIDEO_SRC}
+            >
+              Your browser does not support video playback.
+            </video>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

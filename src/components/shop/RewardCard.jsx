@@ -39,9 +39,8 @@ function cardMetaLabel(offer, userCredits, avgSurveyCredits) {
 
 function discountLabel(offer) {
   if (offer.discountType === "percentage") return `${offer.discountValue}% off`;
-  if (offer.discountType === "free_item") {
-    return offer.discountValue ? `Free ${offer.discountValue}` : "Free";
-  }
+  // Keep the back-face deal short like split-cost “50% OFF” — details live in the title/desc.
+  if (offer.discountType === "free_item") return "Free";
   if (offer.discountType === "value_combo") return "Value combo";
   if (offer.discountValue != null && offer.discountValue !== "") {
     return `Rs. ${offer.discountValue} off`;
@@ -299,26 +298,33 @@ export default function RewardCard({
           </div>
 
           <div className="shop-card-panel shop-card-back">
-            {titleBuysOnTap ? (
-              <button
-                type="button"
-                className="shop-card-back-title"
-                data-card-action="redeem"
-                onClick={redeem}
-              >
-                {offer.title}
-              </button>
-            ) : (
-              <p className="shop-card-back-title">{offer.title}</p>
-            )}
-            <p className="shop-card-back-desc">{blurb}</p>
+            <div
+              className="shop-card-back-scroll"
+              data-card-action="scroll"
+              onClick={(event) => event.stopPropagation()}
+              onWheel={(event) => event.stopPropagation()}
+            >
+              {titleBuysOnTap ? (
+                <button
+                  type="button"
+                  className="shop-card-back-title"
+                  data-card-action="redeem"
+                  onClick={redeem}
+                >
+                  {offer.title}
+                </button>
+              ) : (
+                <p className="shop-card-back-title">{offer.title}</p>
+              )}
+              <p className="shop-card-back-desc">{blurb}</p>
+            </div>
             {deal ? <p className="shop-card-back-deal">{deal}</p> : null}
             {isGoal ? (
               <p className="shop-card-goal-note">{goalLines?.backLabel}</p>
             ) : null}
             <div className="shop-card-back-actions">
               {stockInfo?.isMonthly && stockInfo.remaining > 0 ? (
-                <p className="shop-card-stock-left text-xs text-gray-500 mb-1">
+                <p className="shop-card-stock-left">
                   {stockInfo.remaining} left this month
                 </p>
               ) : null}

@@ -110,7 +110,7 @@ export function formatValue(metric, item, value) {
   const number = Number(value);
   if (metric === 'nps' && item === 'NPS') return `${Math.round(number)}`;
   if (metric === 'spend_per_trip') return `Rs ${Math.round(number)}`;
-  if (metric === 'sensory_mean' || metric === 'purchase_frequency' || metric === 'cross_purchase_lift') {
+  if (metric === 'sensory_mean' || metric === 'purchase_frequency' || metric === 'cross_purchase_lift' || metric === 'brand_overlap_lift') {
     return number.toFixed(1);
   }
   return `${number.toFixed(1)}%`;

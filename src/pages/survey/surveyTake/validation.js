@@ -2,6 +2,14 @@ import { isMatrixComplete } from "../../../components/survey/MatrixQuestion";
 import { isBreakdownAnswered, isBreakdownValid } from "@shared/numberBreakdown.js";
 import { optionLabel } from "../../../utils/surveyLogic";
 
+export {
+  EXCLUSIVE_CONFLICT_MESSAGE,
+  hasExclusiveConflict,
+  isExclusiveOption,
+  isNoneExclusiveOption,
+  labelIsExclusive,
+} from "@shared/surveyExclusive.js";
+
 export function matrixTouched(val) {
   return (
     val &&
@@ -27,29 +35,6 @@ export function choiceLabel(option) {
 
 export function optionLabels(options) {
   return (options || []).map(optionLabel);
-}
-
-/** Multi-select options that clear every other choice (and are cleared if another is picked). */
-export function isNoneExclusiveOption(label) {
-  const s = String(label || "")
-    .trim()
-    .toLowerCase()
-    .replace(/\s+/g, " ");
-  if (!s) return false;
-  if (
-    s === "none" ||
-    s === "n/a" ||
-    s === "na" ||
-    s === "nothing" ||
-    s === "not applicable" ||
-    s === "none of the above" ||
-    s === "none of these" ||
-    s === "none of the below" ||
-    s === "none of the options"
-  ) {
-    return true;
-  }
-  return /^none of\b/.test(s);
 }
 
 export function isQuestionAnswered(q, val) {

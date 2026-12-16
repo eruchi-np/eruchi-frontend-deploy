@@ -35,6 +35,7 @@ const FAQs = lazy(() => import('./pages/public/FAQs.jsx'));
 const Signup = lazy(() => import('./pages/auth/Signup'));
 const Login = lazy(() => import('./pages/auth/Login'));
 const LoginSuccess = lazy(() => import('./pages/auth/LoginSuccess'));
+const MobileOAuthBridge = lazy(() => import('./pages/auth/MobileOAuthBridge'));
 const SurveyTap = lazy(() => import('./pages/auth/SurveyTap'));
 const Profile = lazy(() => import('./pages/user/Profile'));
 const CompleteProfile = lazy(() => import('./pages/user/CompleteProfile'));
@@ -50,11 +51,13 @@ const StandaloneSurveys = lazy(() => import('./pages/survey/StandaloneSurveys.js
 const SurveyComplete = lazy(() => import('./pages/survey/SurveyComplete.jsx'));
 const SurveyHistory = lazy(() => import('./pages/user/SurveyHistory.jsx'));
 const Shop = lazy(() => import('./pages/user/Shop.jsx'));
+const GoldRewards = lazy(() => import('./pages/user/GoldRewards.jsx'));
 const Vouchers = lazy(() => import('./pages/user/Vouchers'));
 const VoucherDetail = lazy(() => import('./pages/user/VoucherDetail'));
 const EditProfile = lazy(() => import('./pages/user/EditProfile'));
 const Terms = lazy(() => import('./pages/public/Terms'));
 const PrivacyPolicy = lazy(() => import('./pages/public/LegalNotice'));
+const DeleteAccount = lazy(() => import('./pages/public/DeleteAccount'));
 const SecProfile = lazy(() => import('./pages/user/SecProfile'));
 const EditProfiles = lazy(() => import('./pages/user/EditProfiles'));
 const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'));
@@ -89,6 +92,7 @@ const BrandSessionGate = lazy(() => import('./pages/brand/BrandSessionGate'));
 const BusinessProfile = lazy(() => import('./pages/business/BusinessProfile'));
 const BusinessVouchers = lazy(() => import('./pages/business/BusinessVouchers'));
 const BusinessSettlement = lazy(() => import('./pages/business/BusinessSettlement'));
+const BusinessOnboarding = lazy(() => import('./pages/business/BusinessOnboarding'));
 const MerchantPublicProfile = lazy(() => import('./pages/public/MerchantPublicProfile'));
 const ResetPassword = lazy(() => import('./pages/auth/ResetPassword'));
 const ResetPasswordToken = lazy(() => import('./pages/auth/ResetPasswordToken'));
@@ -110,6 +114,7 @@ function AppChrome({ children }) {
   const isHome = pathname === '/';
   const isProfile = pathname === '/profile';
   const isShop = pathname === '/shop';
+  const isGoldRewards = pathname === '/gold-rewards';
   const isSurveys = pathname === '/standalone-surveys';
   const isSurveyTake = pathname.startsWith('/standalone-survey/');
   const isSurveyComplete = pathname === '/survey-complete';
@@ -142,6 +147,7 @@ function AppChrome({ children }) {
     isHome ||
     isProfile ||
     isShop ||
+    isGoldRewards ||
     isSurveys ||
     isSurveyComplete ||
     isOnboarding;
@@ -233,6 +239,7 @@ function App() {
             <Route path="/signup" element={<Signup />} />
            <Route path="/login" element={<Login />} />
             <Route path="/login/success" element={<LoginSuccess />} />
+            <Route path="/mobile-oauth" element={<MobileOAuthBridge />} />
             <Route path="/s/:code" element={<SurveyTap />} />
             <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/reset-password/:token" element={<ResetPasswordToken />} />
@@ -251,6 +258,7 @@ function App() {
             />
             <Route path="/terms" element={<Terms />} />
             <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+            <Route path="/delete-account" element={<DeleteAccount />} />
 
             {/* ==================== BASIC INFO COMPLETION (Tier 1) ==================== */}
             <Route
@@ -360,6 +368,7 @@ function App() {
             />
 
             <Route path="/shop" element={<Shop />} />
+            <Route path="/gold-rewards" element={<GoldRewards />} />
             <Route
               path="/goal"
               element={
@@ -555,6 +564,8 @@ function App() {
             </Route>
 
             {/* ==================== BUSINESS ROUTES ==================== */}
+
+            <Route path="/business/onboarding" element={<BusinessOnboarding />} />
 
             <Route
               path="/business/scan"

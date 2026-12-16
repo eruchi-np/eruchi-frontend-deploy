@@ -5,7 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "prebuild": "node scripts/app-links.mjs",
     "build": "vite build",
+    "app-links": "node scripts/app-links.mjs",
+    "check:app-links": "node scripts/app-links.mjs --check",
     "lint": "eslint .",
     "preview": "vite preview"
   },

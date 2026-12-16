@@ -13,11 +13,15 @@ export function asOptionObject(value, previous) {
     return {
       id: value.id || previous?.id || newOptionId(),
       label: optionLabel(value),
+      exclusive: Boolean(value.exclusive ?? previous?.exclusive),
+      pinInRandomize: Boolean(value.pinInRandomize ?? previous?.pinInRandomize),
     };
   }
   return {
     id: previous?.id || newOptionId(),
     label: String(value ?? ''),
+    exclusive: Boolean(previous?.exclusive),
+    pinInRandomize: Boolean(previous?.pinInRandomize),
   };
 }
 

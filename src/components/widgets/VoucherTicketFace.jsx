@@ -26,6 +26,7 @@ export default function VoucherTicketFace({
   validity,
   available,
   location,
+  priceList = [],
   canRedeem,
   agreed,
   setAgreed,
@@ -138,6 +139,40 @@ export default function VoucherTicketFace({
                 </div>
               ))}
             </dl>
+
+            {Array.isArray(priceList) && priceList.length > 0 ? (
+              <section className="reward-claim-price-list mt-1" aria-label="Price list">
+                <h3 className="m-0 pt-2.5 text-xs font-normal leading-[17px] text-[#9aa1a8]">
+                  Price list
+                </h3>
+                {priceList.map((item, index) => (
+                  <div
+                    key={`${item.name || "item"}-${index}`}
+                    className={`py-2.5 pb-3 ${index === 0 ? "" : "border-t border-[#e7e7e7]"} ${
+                      index === priceList.length - 1 ? "pb-1.5" : ""
+                    }`}
+                  >
+                    <p className="m-0 text-sm font-semibold leading-5 text-[#101a23]">
+                      {item.name}
+                    </p>
+                    <div className="mt-1.5 grid grid-cols-2 gap-3">
+                      <div>
+                        <span className="block text-xs leading-4 text-[#9aa1a8]">Original price</span>
+                        <span className="mt-0.5 block text-sm leading-[22px] text-[#6b7280] line-through decoration-[#6b7280]">
+                          {item.originalPrice || "—"}
+                        </span>
+                      </div>
+                      <div>
+                        <span className="block text-xs leading-4 text-[#9aa1a8]">After discount</span>
+                        <span className="mt-0.5 block text-base font-bold leading-[22px] tracking-[-0.01em] text-[#101a23]">
+                          {item.afterDiscount || "—"}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </section>
+            ) : null}
 
             {canRedeem && (
               <div className="reward-claim-legal mt-3.5 flex flex-wrap items-center gap-1.5">

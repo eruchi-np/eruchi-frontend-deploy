@@ -73,7 +73,7 @@ const Login = () => {
 
   useEffect(() => {
     if (localStorage.getItem("is_business") === "true") {
-      navigate("/business/dashboard", { replace: true });
+      navigate("/business/scan", { replace: true });
       return;
     }
     // Limited one-tap sessions may open /login to upgrade to full access.
@@ -208,7 +208,8 @@ const Login = () => {
       localStorage.setItem("business_name", response.data.business.name);
       window.dispatchEvent(new Event("authChange"));
 
-      navigate("/business/dashboard");
+      const step = response.data.business.onboardingStep;
+      navigate(step && step !== "done" ? "/business/onboarding" : "/business/scan");
     } catch (err) {
       setBizError(
         !err.response
@@ -388,9 +389,7 @@ const Login = () => {
 
             {bizError && (
               <p className="onboard-error">
-                {bizError === "Account pending admin approval"
-                  ? "Your account is pending admin approval. Please contact support."
-                  : bizError}
+                {bizError}
               </p>
             )}
 

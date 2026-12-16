@@ -1,0 +1,27 @@
+{
+  "_README": "THE ONE PLACE for app-link IDs. Fill the two REPLACE_ values, then `npm run app-links` regenerates public/.well-known/apple-app-site-association and assetlinks.json. A Vercel production build fails while REPLACE_ values remain. See docs/mobile-release.md.",
+  "appleTeamId": "REPLACE_WITH_APPLE_TEAM_ID",
+  "iosBundleId": "np.com.eruchi.app",
+  "androidPackage": "np.com.eruchi.app",
+  "androidSha256Fingerprints": ["REPLACE_WITH_SHA256_CERT_FINGERPRINT"],
+  "paths": [
+    "/s/*",
+    "/verify-email/*",
+    "/reset-password/*",
+    "/standalone-survey/*",
+    "/fifteen-day/*",
+    "/vouchers/*",
+    "/shop",
+    "/shop/*",
+    "/rewards",
+    "/rewards/*",
+    "/gold-rewards",
+    "/gold-rewards/*",
+    "/surveys",
+    "/profile",
+    "/goal",
+    "/onboarding/*",
+    "/complete-basic-info",
+    "/complete-profile"
+  ]
+}

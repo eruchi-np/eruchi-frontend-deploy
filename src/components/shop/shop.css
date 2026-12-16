@@ -620,10 +620,9 @@
 @media (hover: none), (pointer: coarse) {
   .shop-card {
     --arch-h: 130px;
-    --panel-time: 0.01s;
-    --panel-stagger: 0s;
   }
 
+  /* Touch devices: ignore sticky hover, keep the same flip timing as PC for .is-flipped */
   .shop-card:hover:not(.is-flipped) {
     transform: none;
   }
@@ -880,6 +879,28 @@ button.shop-card-back-title {
   opacity: 0.6;
 }
 
+.shop-card-back-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.shop-card-back-scroll::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
+}
+
 .shop-card-back-title {
   margin: 0;
   flex: none;
@@ -887,25 +908,16 @@ button.shop-card-back-title {
   font-size: 15px;
   font-weight: 700;
   line-height: 1.3;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
 }
 
 .shop-card-back-desc {
   margin: 0;
-  flex: 1;
-  min-height: 0;
+  flex: none;
   width: 100%;
   font-size: 15px;
   font-weight: 400;
   line-height: 1.5;
   color: rgba(255, 255, 255, 0.92);
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
 }
 
 .shop-card-back-deal {
@@ -917,9 +929,21 @@ button.shop-card-back-title {
   text-transform: uppercase;
 }
 
+.shop-card-stock-left {
+  margin: 0 0 4px;
+  width: 100%;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: rgba(255, 255, 255, 0.78);
+}
+
 .shop-card-back-actions {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: center;
   justify-content: center;
   gap: 8px;
   width: 100%;

@@ -1,0 +1,89 @@
+{
+  "applinks": {
+    "apps": [],
+    "details": [
+      {
+        "appID": "REPLACE_WITH_APPLE_TEAM_ID.np.com.eruchi.app",
+        "appIDs": [
+          "REPLACE_WITH_APPLE_TEAM_ID.np.com.eruchi.app"
+        ],
+        "paths": [
+          "/s/*",
+          "/verify-email/*",
+          "/reset-password/*",
+          "/standalone-survey/*",
+          "/fifteen-day/*",
+          "/vouchers/*",
+          "/shop",
+          "/shop/*",
+          "/rewards",
+          "/rewards/*",
+          "/gold-rewards",
+          "/gold-rewards/*",
+          "/surveys",
+          "/profile",
+          "/goal",
+          "/onboarding/*",
+          "/complete-basic-info",
+          "/complete-profile"
+        ],
+        "components": [
+          {
+            "/": "/s/*"
+          },
+          {
+            "/": "/verify-email/*"
+          },
+          {
+            "/": "/reset-password/*"
+          },
+          {
+            "/": "/standalone-survey/*"
+          },
+          {
+            "/": "/fifteen-day/*"
+          },
+          {
+            "/": "/vouchers/*"
+          },
+          {
+            "/": "/shop"
+          },
+          {
+            "/": "/shop/*"
+          },
+          {
+            "/": "/rewards"
+          },
+          {
+            "/": "/rewards/*"
+          },
+          {
+            "/": "/gold-rewards"
+          },
+          {
+            "/": "/gold-rewards/*"
+          },
+          {
+            "/": "/surveys"
+          },
+          {
+            "/": "/profile"
+          },
+          {
+            "/": "/goal"
+          },
+          {
+            "/": "/onboarding/*"
+          },
+          {
+            "/": "/complete-basic-info"
+          },
+          {
+            "/": "/complete-profile"
+          }
+        ]
+      }
+    ]
+  }
+}

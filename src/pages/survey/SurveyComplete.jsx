@@ -45,7 +45,6 @@ export default function SurveyComplete() {
     shopLink,
     trackAction,
     handleSelectOffer,
-    handleSetGoal,
     handleGoalSetFromDialog,
     goal,
     slotOpen,

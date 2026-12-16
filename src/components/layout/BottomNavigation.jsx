@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Home, HelpCircle, User, ClipboardList, ShoppingBag, QrCode, LayoutDashboard, Store, Banknote } from 'lucide-react';
+import { Home, User, ClipboardList, ShoppingBag, QrCode, LayoutDashboard, Store, Banknote } from 'lucide-react';
+import GoldNavIcon from '../gold/GoldNavIcon';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { voucherAPI } from '../../services/api';
@@ -95,12 +96,17 @@ const BottomNavigation = () => {
     };
   }, [user, location.pathname]);
 
-  if (location.pathname.startsWith('/brand')) {
+  if (location.pathname.startsWith('/brand') || location.pathname === '/business/onboarding') {
     return null;
   }
 
   if (location.pathname.startsWith('/business')) {
     return <BusinessBottomNavigation />;
+  }
+
+  // Admin surfaces use top nav / desktop chrome — keep the member bottom bar off them.
+  if (location.pathname.startsWith('/admin')) {
+    return null;
   }
 
   if (
@@ -122,12 +128,11 @@ const BottomNavigation = () => {
   }
 
   const navItems = [
+    { path: '/gold-rewards', icon: <GoldNavIcon size={24} />, label: 'Gold Rewards', gold: true },
+    { path: '/shop', icon: <ShoppingBag size={24} />, label: 'Rewards' },
     { path: '/', icon: <Home size={24} />, label: 'Home' },
     { path: '/standalone-surveys', icon: <ClipboardList size={24} />, label: 'Surveys', requiresProfile: true },
-    { path: '/shop', icon: <ShoppingBag size={24} />, label: 'REWARDS' },
-    { path: '/faqs', icon: <HelpCircle size={24} />, label: 'FAQs' },
     { path: '/profile', icon: <User size={24} />, label: 'Profile' },
-
   ];
 
   return (
@@ -153,6 +158,7 @@ const BottomNavigation = () => {
               icon={item.icon}
               label={item.label}
               dot={item.path === "/shop" && rewardsDot}
+              gold={item.gold}
               isActive={location.pathname === item.path || location.pathname.startsWith(item.path + '/')}
             />
           </Link>
@@ -162,12 +168,13 @@ const BottomNavigation = () => {
   );
 };
 
-const NavItem = ({ icon, label, isActive, dot = false }) => {
+const NavItem = ({ icon, label, isActive, dot = false, gold = false }) => {
+  const idleColor = gold ? 'text-[#b57a00]' : 'text-gray-600';
   return (
     <li className="relative flex flex-col bg-white text-black items-center min-w-0">
       {dot ? <span className="nav-dot" aria-label="Something is waiting" /> : null}
       <button className={`p-1 rounded-full focus:outline-none focus:ring-2 focus:ring-gray-200 ${
-        isActive ? 'text-blue-600' : 'text-gray-600 hover:bg-gray-100'
+        isActive ? 'text-blue-600' : `${idleColor} hover:bg-gray-100`
       }`}>
         {icon}
       </button>

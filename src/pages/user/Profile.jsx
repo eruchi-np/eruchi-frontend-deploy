@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { AlertCircle, Check, ChevronRight, Copy, Loader2, Shield, ShieldCheck } from "lucide-react";
+import { AlertCircle, Check, ChevronDown, ChevronRight, Loader2, Shield, ShieldCheck } from "lucide-react";
 import toast from "react-hot-toast";
 import { userAPI, voucherAPI } from "../../services/api";
 import { getNextStreakBonus } from "../../utils/streakBonus";
@@ -200,6 +200,8 @@ export default function Profile() {
   const [nextDiscountPercent, setNextDiscountPercent] = useState(15);
   const [goalOffer, setGoalOffer] = useState(null);
   const [openingGoalOffer, setOpeningGoalOffer] = useState(false);
+  const [vouchersOpen, setVouchersOpen] = useState(false);
+  const [activityOpen, setActivityOpen] = useState(false);
 
   useEffect(() => {
     (async () => {
@@ -283,7 +285,7 @@ export default function Profile() {
       el.removeEventListener("scroll", syncCarousel);
       window.removeEventListener("resize", syncCarousel);
     };
-  }, [vouchers.length, loading]);
+  }, [vouchers.length, vouchersOpen, loading]);
 
   useEffect(() => {
     if (loading || !user) return undefined;
@@ -352,18 +354,6 @@ export default function Profile() {
   const nextBonus = getNextStreakBonus(streak);
   const streakGoal = nextBonus.rewardCounter + nextBonus.remaining;
   const previewActivities = activities.slice(0, 4);
-
-  const copyReferral = async () => {
-    const code = user?.referralCode;
-    if (!code) return;
-    const link = `${window.location.origin}/signup?ref=${code}`;
-    try {
-      await navigator.clipboard.writeText(link);
-      toast.success("Invite link copied");
-    } catch {
-      toast.error("Could not copy the invite link");
-    }
-  };
 
   const handleGuardPurchased = (data) => {
     setUser((prev) => ({
@@ -563,150 +553,194 @@ export default function Profile() {
           ) : null}
         />
 
-        {user.referralCode && (
-          <section className="profile-referral">
-            <div>
-              <p className="profile-referral-kicker">Refer your friends and earn more <b>Ruchi Credits</b></p>
-              <p className="profile-referral-code">{user.referralCode}</p>
-              <p className="profile-referral-note">
-                {`${user.referralsCompleted || 0} of ${user.referralsMax || 5} people referred.`}
-                {user.nextReferralCredits
-                  ? ` Next referral pays ${user.nextReferralCredits} credits.
-                  Each refers earns you more credits`
-                  : " You've used all 5 referrals."}
-                {user.referralsReserved > 0
-                  ? ` ${user.referralsReserved} waiting to verify their email.`
-                  : ""}
-                {user.acceptingReferrals === false && user.nextReferralCredits
-                  ? " This code is full until one of those signups verifies or expires."
-                  : ""}
-              </p>
-            </div>
-            <button type="button" className="profile-btn profile-btn-outline" onClick={copyReferral}>
-              <Copy size={14} />
-              Copy invite link
-            </button>
-          </section>
-        )}
-
         <PushSettings />
 
-        <section className="profile-section">
-          <div className="profile-section-head">
-            <div className="profile-section-title">
-              <img src={sectionIcon} alt="" />
-              <div>
-                <h2>Your Vouchers</h2>
-                <p>Every reward you&apos;ve picked up, all in one place.</p>
-              </div>
-            </div>
-            <button type="button" className="home-pill home-pill-blue profile-view-all" onClick={() => navigate("/vouchers")}>
-              View All
-            </button>
-          </div>
-
-          {vouchers.length === 0 ? (
-            <div className="profile-empty">No vouchers yet. Buy one in Rewards to see it here.</div>
-          ) : (
-            <>
-              <div className="profile-voucher-row" ref={scrollerRef}>
-                {vouchers.map((voucher, i) => {
-                  const snap = voucher.offerSnapshot || {};
-                  const logo = snap.imageUrl || snap.brandLogo;
-                  const brand = snap.brandName || snap.businessName || "Reward";
-                  return (
+        <div className="profile-acc">
+          <section className="profile-acc-row">
+            <h2 className="profile-acc-heading">
+              <button
+                type="button"
+                className="profile-acc-trigger"
+                aria-expanded={vouchersOpen}
+                aria-controls="profile-vouchers"
+                onClick={() => setVouchersOpen((open) => !open)}
+              >
+                <img src={sectionIcon} alt="" />
+                <span className="profile-acc-title">Your Vouchers</span>
+                <ChevronDown
+                  size={22}
+                  strokeWidth={2}
+                  className={`profile-acc-chevron ${vouchersOpen ? "is-open" : ""}`}
+                  aria-hidden="true"
+                />
+              </button>
+            </h2>
+            <div
+              className={`profile-acc-collapse ${vouchersOpen ? "is-open" : ""}`}
+              id="profile-vouchers"
+              inert={!vouchersOpen || undefined}
+              aria-hidden={!vouchersOpen}
+            >
+              <div className="profile-acc-collapse-inner">
+                <div className="profile-acc-panel">
+                  <div className="profile-acc-sub">
+                    <p>Every reward you&apos;ve picked up, all in one place.</p>
                     <button
-                      key={voucher._id}
                       type="button"
-                      className="profile-voucher"
-                      style={{ background: VOUCHER_COLORS[i % VOUCHER_COLORS.length] }}
-                      onClick={() => navigate(`/vouchers/${voucher._id}`)}
+                      className="home-pill home-pill-blue profile-view-all"
+                      onClick={() => navigate("/vouchers")}
                     >
-                      <div className="profile-voucher-cap">
-                        {logo ? (
-                          <img src={logo} alt={brand} />
-                        ) : (
-                          <span className="profile-voucher-initial">{brand.charAt(0).toUpperCase()}</span>
-                        )}
-                      </div>
-                      <p className="profile-voucher-credits">
-                        {voucher.giftedBy ? "GIFT" : `${voucher.creditsSpent ?? 0} CREDITS`}
-                      </p>
-                      <p className="profile-voucher-title">{snap.title || brand}</p>
+                      View All
                     </button>
-                  );
-                })}
-              </div>
-              <div className="profile-voucher-scroll" aria-hidden="true">
-                <div className="home-scroll-track">
-                  <span
-                    className="home-scroll-thumb"
-                    style={{
-                      width: `${thumbW}%`,
-                      left: `${scrollPct * (100 - thumbW)}%`,
-                    }}
-                  />
+                  </div>
+
+                  {vouchers.length === 0 ? (
+                    <div className="profile-empty">No vouchers yet. Buy one in Rewards to see it here.</div>
+                  ) : (
+                    <>
+                      <div className="profile-voucher-row" ref={scrollerRef}>
+                        {vouchers.map((voucher, i) => {
+                          const snap = voucher.offerSnapshot || {};
+                          const logo = snap.imageUrl || snap.brandLogo;
+                          const brand = snap.brandName || snap.businessName || "Reward";
+                          return (
+                            <button
+                              key={voucher._id}
+                              type="button"
+                              className="profile-voucher"
+                              style={{ background: VOUCHER_COLORS[i % VOUCHER_COLORS.length] }}
+                              onClick={() => navigate(`/vouchers/${voucher._id}`)}
+                            >
+                              <div className="profile-voucher-cap">
+                                {logo ? (
+                                  <img src={logo} alt={brand} />
+                                ) : (
+                                  <span className="profile-voucher-initial">{brand.charAt(0).toUpperCase()}</span>
+                                )}
+                              </div>
+                              <p className="profile-voucher-credits">
+                                {voucher.giftedBy ? "GIFT" : `${voucher.creditsSpent ?? 0} CREDITS`}
+                              </p>
+                              <p className="profile-voucher-title">{snap.title || brand}</p>
+                            </button>
+                          );
+                        })}
+                      </div>
+                      <div className="profile-voucher-scroll" aria-hidden="true">
+                        <div className="home-scroll-track">
+                          <span
+                            className="home-scroll-thumb"
+                            style={{
+                              width: `${thumbW}%`,
+                              left: `${scrollPct * (100 - thumbW)}%`,
+                            }}
+                          />
+                        </div>
+                      </div>
+                    </>
+                  )}
+
+                  <div className="profile-section-cta">
+                    <button type="button" className="home-pill home-pill-lg home-pill-navy" onClick={() => navigate("/shop")}>
+                      Buy vouchers
+                    </button>
+                  </div>
                 </div>
               </div>
-            </>
-          )}
+            </div>
+          </section>
 
-          <div className="profile-section-cta">
-            <button type="button" className="home-pill home-pill-lg home-pill-navy" onClick={() => navigate("/shop")}>
-              Buy vouchers
-            </button>
-          </div>
-        </section>
+          <section className="profile-acc-row">
+            <h2 className="profile-acc-heading">
+              <button
+                type="button"
+                className="profile-acc-trigger"
+                aria-expanded={activityOpen}
+                aria-controls="profile-activity"
+                onClick={() => setActivityOpen((open) => !open)}
+              >
+                <img src={sectionIcon} alt="" />
+                <span className="profile-acc-title">Activity</span>
+                <ChevronDown
+                  size={22}
+                  strokeWidth={2}
+                  className={`profile-acc-chevron ${activityOpen ? "is-open" : ""}`}
+                  aria-hidden="true"
+                />
+              </button>
+            </h2>
+            <div
+              className={`profile-acc-collapse ${activityOpen ? "is-open" : ""}`}
+              id="profile-activity"
+              inert={!activityOpen || undefined}
+              aria-hidden={!activityOpen}
+            >
+              <div className="profile-acc-collapse-inner">
+                <div className="profile-acc-panel">
+                  <div className="profile-acc-sub">
+                    <p>Surveys, vouchers, streaks, and more — all in one place.</p>
+                    <button
+                      type="button"
+                      className="home-pill home-pill-blue profile-view-all"
+                      onClick={() => navigate("/survey-history")}
+                    >
+                      View All
+                    </button>
+                  </div>
 
-        <section className="profile-section">
-          <div className="profile-section-head">
-            <div className="profile-section-title">
-              <img src={sectionIcon} alt="" />
-              <div>
-                <h2>Activity</h2>
-                <p>Surveys, vouchers, streaks, and more — all in one place.</p>
+                  {previewActivities.length === 0 ? (
+                    <div className="profile-empty">No activity yet. Take a survey or claim a voucher to see it here.</div>
+                  ) : (
+                    <div className="profile-surveys">
+                      {previewActivities.map((item) => (
+                        <div className="profile-survey" key={item.id}>
+                          <div className="profile-survey-icon" aria-hidden="true" />
+                          <div className="profile-survey-copy">
+                            <h3>{item.title}</h3>
+                            <p>{item.description || " "}</p>
+                          </div>
+                          <div className="profile-survey-meta">
+                            {item.type === "goal_set" ? (
+                              <span className="text-xs font-bold text-gray-800">14 days</span>
+                            ) : item.type === "goal_unlocked" && Number(item.meta?.goalPrice) > 0 ? (
+                              <span className="text-xs font-bold text-gray-800">{item.meta.goalPrice}</span>
+                            ) : (
+                              <>
+                                <SurveyStreakMark type={item.type} streakAfter={item.streakAfter} />
+                                <CreditDelta amount={item.creditsDelta} />
+                              </>
+                            )}
+                          </div>
+                          <button
+                            type="button"
+                            className="profile-btn profile-btn-outline profile-survey-view"
+                            onClick={() => navigate("/survey-history")}
+                          >
+                            View
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
-            <button type="button" className="home-pill home-pill-blue profile-view-all" onClick={() => navigate("/survey-history")}>
-              View All
-            </button>
-          </div>
+          </section>
 
-          {previewActivities.length === 0 ? (
-            <div className="profile-empty">No activity yet. Take a survey or claim a voucher to see it here.</div>
-          ) : (
-            <div className="profile-surveys">
-              {previewActivities.map((item) => (
-                <div className="profile-survey" key={item.id}>
-                  <div className="profile-survey-icon" aria-hidden="true" />
-                  <div className="profile-survey-copy">
-                    <h3>{item.title}</h3>
-                    <p>{item.description || " "}</p>
-                  </div>
-                  <div className="profile-survey-meta">
-                    {item.type === "goal_set" ? (
-                      <span className="text-xs font-bold text-gray-800">14 days</span>
-                    ) : item.type === "goal_unlocked" && Number(item.meta?.goalPrice) > 0 ? (
-                      <span className="text-xs font-bold text-gray-800">{item.meta.goalPrice}</span>
-                    ) : (
-                      <>
-                        <SurveyStreakMark type={item.type} streakAfter={item.streakAfter} />
-                        <CreditDelta amount={item.creditsDelta} />
-                      </>
-                    )}
-                  </div>
-                  <button
-                    type="button"
-                    className="profile-btn profile-btn-outline profile-survey-view"
-                    onClick={() => navigate("/survey-history")}
-                  >
-                    View
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
+          <section className="profile-acc-row">
+            <h2 className="profile-acc-heading">
+              <button
+                type="button"
+                className="profile-acc-trigger"
+                onClick={() => navigate("/faqs")}
+              >
+                <img src={sectionIcon} alt="" />
+                <span className="profile-acc-title">FAQ</span>
+                <ChevronRight size={22} strokeWidth={2} className="profile-acc-chevron" aria-hidden="true" />
+              </button>
+            </h2>
+          </section>
+        </div>
       </main>
       {showStreakGuard && (
         <StreakGuardModal

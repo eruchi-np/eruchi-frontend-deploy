@@ -4,6 +4,7 @@
  */
 import assert from 'node:assert/strict';
 import {
+  androidInstallReplacesSubscribe,
   evaluatePwaInstallPending,
   isPwaSurfaceActive,
   markPushSlidedownOpened,
@@ -125,6 +126,18 @@ check('evaluate: staff admin → not pending', () => {
   );
 });
 
+check('evaluate: profile still in PC1 → not pending', () => {
+  assert.equal(
+    evaluatePwaInstallPending({
+      hasDeferredInstall: true,
+      user: { role: 'user', isProfileComplete: false },
+      profileComplete: false,
+      pathname: '/complete-profile',
+    }),
+    false
+  );
+});
+
 check('evaluate: no user → not pending', () => {
   assert.equal(
     evaluatePwaInstallPending({
@@ -135,7 +148,7 @@ check('evaluate: no user → not pending', () => {
   );
 });
 
-check('evaluate: Android survey-complete yields to push → not pending', () => {
+check('evaluate: survey-complete yields to the notification card', () => {
   assert.equal(
     evaluatePwaInstallPending({
       hasDeferredInstall: true,
@@ -145,9 +158,6 @@ check('evaluate: Android survey-complete yields to push → not pending', () => 
     }),
     false
   );
-});
-
-check('evaluate: desktop survey-complete still allows PWA', () => {
   assert.equal(
     evaluatePwaInstallPending({
       hasDeferredInstall: true,
@@ -155,7 +165,7 @@ check('evaluate: desktop survey-complete still allows PWA', () => {
       pathname: '/survey-complete',
       isAndroid: false,
     }),
-    true
+    false
   );
 });
 
@@ -166,6 +176,62 @@ check('evaluate: subscribe already opened this load → not pending', () => {
       user: { role: 'user' },
       pathname: '/profile',
       pushSlidedownOpened: true,
+    }),
+    false
+  );
+});
+
+check('android: install offer on Surveys replaces subscribe', () => {
+  assert.equal(
+    androidInstallReplacesSubscribe({
+      isAndroid: true,
+      hasDeferredInstall: true,
+      pathname: '/standalone-surveys',
+    }),
+    true
+  );
+});
+
+check('android: no install offer keeps subscribe', () => {
+  assert.equal(
+    androidInstallReplacesSubscribe({
+      isAndroid: true,
+      hasDeferredInstall: false,
+      pathname: '/standalone-surveys',
+    }),
+    false
+  );
+});
+
+check('android: already installed keeps subscribe', () => {
+  assert.equal(
+    androidInstallReplacesSubscribe({
+      isAndroid: true,
+      standalone: true,
+      hasDeferredInstall: true,
+      pathname: '/standalone-surveys',
+    }),
+    false
+  );
+});
+
+check('desktop: install offer does not replace subscribe', () => {
+  assert.equal(
+    androidInstallReplacesSubscribe({
+      isAndroid: false,
+      hasDeferredInstall: true,
+      pathname: '/standalone-surveys',
+    }),
+    false
+  );
+});
+
+check('android survey-complete keeps the notification card', () => {
+  assert.equal(
+    androidInstallReplacesSubscribe({
+      isAndroid: true,
+      hasDeferredInstall: true,
+      pathname: '/survey-complete',
     }),
     false
   );

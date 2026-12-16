@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Menu, X } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
@@ -6,7 +6,10 @@ import { trackEvent } from "../../utils/visitorEvents";
 import { adminHomePath, isStaffAdmin } from "../../utils/adminRoles";
 import { businessAPI } from "../../services/api";
 import NavPushBell from "../notifications/NavPushBell";
+import BalanceChip from "../gold/BalanceChip";
+import BalancesSheet from "../gold/BalancesSheet";
 import "./homepage.css";
+import "../gold/gold.css";
 
 export default function HomeNav({ variant = "page", sidebarOffset = false }) {
   const navigate = useNavigate();
@@ -14,6 +17,8 @@ export default function HomeNav({ variant = "page", sidebarOffset = false }) {
   const { user, loading } = useAuth();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [balancesOpen, setBalancesOpen] = useState(false);
+  const balanceChipRef = useRef(null);
   const waitingOnSession =
     loading && typeof window !== "undefined" && Boolean(localStorage.getItem("access_token"));
   const isLoggedIn = Boolean(user) || waitingOnSession;
@@ -22,6 +27,21 @@ export default function HomeNav({ variant = "page", sidebarOffset = false }) {
   const isBusiness = variant === "business";
   const lightNav = isOverlay && !scrolled && !menuOpen;
   const linkColor = lightNav ? "#fff" : "#0c1520";
+  const showBalances = Boolean(user) && !isBusiness;
+  // Logged-in users get everything from the bottom nav; logged-out phones still need Login in the menu.
+  const showMenuButton = !showBalances || isAdmin;
+
+  const closeBalances = useCallback(() => {
+    setBalancesOpen(false);
+    balanceChipRef.current?.focus();
+  }, []);
+
+  const buyReward = () => {
+    setBalancesOpen(false);
+    trackEvent("cta_click", "/shop");
+    navigate("/shop");
+    window.scrollTo(0, 0);
+  };
 
   useEffect(() => {
     if (!isOverlay) {
@@ -43,6 +63,7 @@ export default function HomeNav({ variant = "page", sidebarOffset = false }) {
         "/refresh-additional-profile",
         "/sec-profile",
         "/profile",
+        "/gold-rewards",
       ]);
       const threshold = shortSkyPaths.has(pathname) ? 120 : window.innerHeight * 0.62;
       setScrolled(window.scrollY > threshold);
@@ -162,6 +183,9 @@ export default function HomeNav({ variant = "page", sidebarOffset = false }) {
                 <Link to="/shop" onClick={() => window.scrollTo(0, 0)} style={{ color: linkColor }}>
                   Rewards
                 </Link>
+                <Link to="/gold-rewards" onClick={() => window.scrollTo(0, 0)} style={{ color: linkColor }}>
+                  Gold Rewards
+                </Link>
                 <button
                   type="button"
                   onClick={goSurveys}
@@ -189,6 +213,16 @@ export default function HomeNav({ variant = "page", sidebarOffset = false }) {
                 Log out
               </button>
             )}
+            {showBalances ? (
+              <BalanceChip
+                ref={balanceChipRef}
+                credits={user.credits}
+                gold={user.gold}
+                light={lightNav}
+                open={balancesOpen}
+                onOpen={() => setBalancesOpen(true)}
+              />
+            ) : null}
             {isLoggedIn && !isBusiness ? <NavPushBell light={lightNav} /> : null}
             {isLoggedIn || isBusiness ? (
               <button
@@ -217,18 +251,30 @@ export default function HomeNav({ variant = "page", sidebarOffset = false }) {
                 </button>
               </>
             )}
-            <button
-              type="button"
-              className="home-menu-btn"
-              aria-label="Open menu"
-              onClick={() => setMenuOpen(true)}
-              style={{ color: linkColor }}
-            >
-              <Menu size={26} />
-            </button>
+            {showMenuButton ? (
+              <button
+                type="button"
+                className="home-menu-btn"
+                aria-label="Open menu"
+                onClick={() => setMenuOpen(true)}
+                style={{ color: linkColor }}
+              >
+                <Menu size={26} />
+              </button>
+            ) : null}
           </div>
         </div>
       </header>
+
+      {showBalances ? (
+        <BalancesSheet
+          open={balancesOpen}
+          credits={user.credits}
+          gold={user.gold}
+          onClose={closeBalances}
+          onBuy={buyReward}
+        />
+      ) : null}
 
       {menuOpen && (
         <div className="home-drawer">
@@ -267,6 +313,9 @@ export default function HomeNav({ variant = "page", sidebarOffset = false }) {
               </Link>
               <Link to="/shop" onClick={() => { setMenuOpen(false); window.scrollTo(0, 0); }}>
                 Rewards
+              </Link>
+              <Link to="/gold-rewards" onClick={() => { setMenuOpen(false); window.scrollTo(0, 0); }}>
+                Gold Rewards
               </Link>
               <button
                 type="button"

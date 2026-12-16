@@ -28,6 +28,7 @@ const SECTIONS = [
   ['activation', 'Activation'],
   ['surveys', 'Surveys'],
   ['rewards', 'Rewards'],
+  ['goals', 'Goals'],
   ['retention', 'Retention'],
   ['channel', 'Channel'],
   ['reactivation', 'Re-activation'],

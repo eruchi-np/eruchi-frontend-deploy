@@ -1085,54 +1085,31 @@ export default function BrandDashboard({ client, viewer = null }) {
               <p className="py-10 text-center text-sm text-amber-800">Data currently being gathered.</p>
             </ChartCard>
           </div>
-          {hasMetric(rows, 'cross_purchase_affinity') ? (
+          {hasMetric(rows, 'paired_products') ? (
             <div className="space-y-3">
-              <h3 className="text-lg font-semibold">Cross Purchase Affinity</h3>
+              <h3 className="text-lg font-semibold">Paired products</h3>
               <p className="text-sm text-gray-500">
-                {mode === 'selected'
-                  ? `Other selected brands ${focusBrand} buyers also bought — not limited to this category.`
-                  : `Other brands ${focusBrand} buyers also bought. The pair is not the same in reverse.`}
+                Products {focusBrand} buyers also consume or use in the same routine (S2-Q06). Multi-select, so shares can add past 100%.
               </p>
               <div className={chartGrid}>
                 <ChartCard
                   title={`Share of ${focusBrand} buyers`}
                   note={wave ? weekLabel(wave) : ''}
-                  exportKey="Also bought share"
-                  insight={chartInsight('Also bought share')}
+                  exportKey="Paired products"
+                  insight={chartInsight('Paired products')}
                   fit
                   wide={stackCharts}
                 >
                   <BrandBars
-                    data={ranked(rows, 'cross_purchase_affinity', focusBrand, wave).filter((row) => (
-                      allowedBrands.includes(row.name)
-                      && (mode !== 'selected' || chartBrands.includes(row.name))
-                    ))}
-                    metric="cross_purchase_affinity"
-                    onBrandClick={drillBrand}
-                  />
-                </ChartCard>
-                <ChartCard
-                  title="Lift"
-                  note="1 means no extra link between the brands."
-                  exportKey="Also bought lift"
-                  insight={chartInsight('Also bought lift')}
-                  fit
-                  wide={stackCharts}
-                >
-                  <BrandBars
-                    data={ranked(rows, 'cross_purchase_lift', focusBrand, wave).filter((row) => (
-                      allowedBrands.includes(row.name)
-                      && (mode !== 'selected' || chartBrands.includes(row.name))
-                    ))}
-                    metric="cross_purchase_lift"
-                    onBrandClick={drillBrand}
+                    data={ranked(rows, 'paired_products', focusBrand, wave)}
+                    metric="paired_products"
                   />
                 </ChartCard>
               </div>
             </div>
           ) : (
             <p className="rounded-2xl border border-dashed border-amber-200 bg-amber-50 px-4 py-6 text-center text-sm text-amber-900">
-              Cross Purchase Affinity — data currently being gathered for this category.
+              Paired products — data currently being gathered for this category.
             </p>
           )}
         </div>}

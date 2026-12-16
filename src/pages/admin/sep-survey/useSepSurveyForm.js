@@ -4,6 +4,7 @@ import { sepSurveyAPI, fifteenDaySurveyAPI, clusterAPI } from '../../../services
 import toast from 'react-hot-toast';
 import {
   SATISFACTION_SCALE,
+  DEFAULT_LIKERT_OPTIONS,
   DEFAULT_MATRIX_ROWS,
   DEFAULT_BREAKDOWN_ROWS,
   createEmptyFormData,
@@ -74,6 +75,9 @@ export default function useSepSurveyForm() {
   const isDirtyRef = useRef(isDirty);
   const autosavingRef = useRef(false);
   const allowLeaveRef = useRef(false);
+  // After loading a saved survey as a template, skip server autosave so we do not
+  // create a duplicate draft until the admin clicks Save or Create.
+  const suppressServerAutosaveRef = useRef(false);
 
   formDataRef.current = formData;
   activeSurveyIdRef.current = activeSurveyId;
@@ -115,36 +119,35 @@ export default function useSepSurveyForm() {
     return () => { cancelled = true; };
   }, [isSprint]);
 
-  useEffect(() => {
+  const refreshSavedDrafts = useCallback(async () => {
     if (isSprint || routeSurveyId) {
       setSavedDrafts([]);
-      return undefined;
+      return;
     }
-    let cancelled = false;
-    const loadSavedDrafts = async () => {
-      setSavedDraftsLoading(true);
-      try {
-        const res = await sepSurveyAPI.getAvailable({
-          manage: 1,
-          limit: 500,
-          skipErrorToast: true,
-        });
-        if (cancelled) return;
-        const rows = res.data?.data || [];
-        setSavedDrafts(
-          rows
-            .filter((s) => s.status === 'draft')
-            .sort((a, b) => new Date(b.updatedAt || b.createdAt) - new Date(a.updatedAt || a.createdAt))
-        );
-      } catch {
-        if (!cancelled) setSavedDrafts([]);
-      } finally {
-        if (!cancelled) setSavedDraftsLoading(false);
-      }
-    };
-    loadSavedDrafts();
-    return () => { cancelled = true; };
+    setSavedDraftsLoading(true);
+    try {
+      const res = await sepSurveyAPI.getAvailable({
+        manage: 1,
+        status: 'draft',
+        limit: 500,
+        skipErrorToast: true,
+      });
+      const rows = res.data?.data || [];
+      setSavedDrafts(
+        rows
+          .filter((s) => s.status === 'draft')
+          .sort((a, b) => new Date(b.updatedAt || b.createdAt) - new Date(a.updatedAt || a.createdAt))
+      );
+    } catch {
+      setSavedDrafts([]);
+    } finally {
+      setSavedDraftsLoading(false);
+    }
   }, [isSprint, routeSurveyId]);
+
+  useEffect(() => {
+    refreshSavedDrafts();
+  }, [refreshSavedDrafts]);
 
   useEffect(() => {
     if (!routeSurveyId) {
@@ -232,6 +235,7 @@ export default function useSepSurveyForm() {
       setFormData(next);
       savedSnapshotRef.current = snapshotForm(createEmptyFormData());
       setIsDirty(true);
+      suppressServerAutosaveRef.current = true;
       toast.success('Loaded saved survey into the form');
     } catch (err) {
       console.error('Failed to load saved survey', err);
@@ -240,6 +244,20 @@ export default function useSepSurveyForm() {
       setLoadingSavedId(null);
     }
   }, [isSprint, routeSurveyId, sprintDay]);
+
+  const deleteSavedSurvey = useCallback(async (surveyId) => {
+    if (!surveyId || isSprint || routeSurveyId) return false;
+    try {
+      await sepSurveyAPI.delete(surveyId, { skipErrorToast: true });
+      setSavedDrafts((prev) => prev.filter((row) => String(row._id) !== String(surveyId)));
+      toast.success('Saved survey deleted');
+      return true;
+    } catch (err) {
+      console.error('Failed to delete saved survey', err);
+      toast.error(err.response?.data?.message || 'Failed to delete saved survey');
+      return false;
+    }
+  }, [isSprint, routeSurveyId]);
 
   useEffect(() => {
     if (initialLoading) return;
@@ -473,9 +491,13 @@ export default function useSepSurveyForm() {
       }
 
       markClean(current);
+      suppressServerAutosaveRef.current = false;
       clearSurveyFormCache(cacheScope);
       if (savedId) {
         clearSurveyFormCache(surveyCacheScope({ isSprint, sprintDay, surveyId: savedId }));
+      }
+      if (asDraft) {
+        refreshSavedDrafts();
       }
       if (!stay) {
         allowLeaveRef.current = true;
@@ -502,13 +524,14 @@ export default function useSepSurveyForm() {
     } finally {
       if (!silent) setPendingAction(null);
     }
-  }, [isSprint, sprintDay, navigate, markClean, cacheScope, routeSurveyId]);
+  }, [isSprint, sprintDay, navigate, markClean, cacheScope, routeSurveyId, refreshSavedDrafts]);
 
   useEffect(() => {
     if (initialLoading) return undefined;
     const timer = setInterval(async () => {
       if (autosavingRef.current) return;
       if (pendingActionRef.current) return;
+      if (suppressServerAutosaveRef.current) return;
       if (!isDirtyRef.current) return;
       if (!formHasQuestionDraft(formDataRef.current)) return;
 
@@ -608,7 +631,7 @@ export default function useSepSurveyForm() {
         updated[index].maxSelections = value === 'multiple_checkbox' ? 2 : 1;
       } else if (value === 'likert') {
         if (previousType !== 'likert') {
-          updated[index].options = normalizeOptions(['1', '2', '3', '4', '5']);
+          updated[index].options = normalizeOptions([...DEFAULT_LIKERT_OPTIONS]);
           updated[index].rows = [];
           updated[index].maxSelections = 1;
         }
@@ -843,6 +866,7 @@ export default function useSepSurveyForm() {
     savedDraftsLoading,
     loadingSavedId,
     applySavedSurvey,
+    deleteSavedSurvey,
     canLoadSavedSurvey: !isSprint && !routeSurveyId,
     questionTypes,
     metricTagOptions,

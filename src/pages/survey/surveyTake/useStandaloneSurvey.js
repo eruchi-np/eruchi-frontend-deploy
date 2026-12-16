@@ -28,9 +28,10 @@ import {
   surveyHasLogic,
 } from "../../../utils/surveyLogic";
 import {
-  isNoneExclusiveOption,
+  EXCLUSIVE_CONFLICT_MESSAGE,
   isQuestionAnswered,
   isQuestionValid,
+  labelIsExclusive,
 } from "./validation";
 
 function pruneInvalidCarryAnswers(questions, responses, answersById, visibleIds) {
@@ -328,7 +329,8 @@ export default function useStandaloneSurvey({
     const index = questions.findIndex((item) => item.questionText === qText);
     const question = index >= 0 ? displayQuestions[index] : null;
     const max = Math.max(1, Number(question?.maxSelections) || 1);
-    const pickingNone = isNoneExclusiveOption(option);
+    const options = question?.options || [];
+    const pickingExclusive = labelIsExclusive(option, options);
 
     setResponses((prev) => {
       const arr = Array.isArray(prev[qText]) ? prev[qText] : [];
@@ -336,12 +338,18 @@ export default function useStandaloneSurvey({
 
       if (!checked) {
         nextVal = arr.filter((v) => v !== option);
-      } else if (pickingNone) {
-        nextVal = arr.includes(option) ? arr : [option];
       } else {
-        const withoutNone = arr.filter((v) => !isNoneExclusiveOption(v));
-        if (withoutNone.includes(option)) return prev;
-        if (withoutNone.length >= max) {
+        if (arr.includes(option)) return prev;
+        const hasExclusive = arr.some((v) => labelIsExclusive(v, options));
+        if (pickingExclusive && arr.length > 0) {
+          toast.error(EXCLUSIVE_CONFLICT_MESSAGE);
+          return prev;
+        }
+        if (!pickingExclusive && hasExclusive) {
+          toast.error(EXCLUSIVE_CONFLICT_MESSAGE);
+          return prev;
+        }
+        if (arr.length >= max) {
           toast.error(
             max === 1
               ? "You can pick one option"
@@ -349,7 +357,7 @@ export default function useStandaloneSurvey({
           );
           return prev;
         }
-        nextVal = [...withoutNone, option];
+        nextVal = [...arr, option];
       }
 
       const next = { ...prev, [qText]: nextVal };

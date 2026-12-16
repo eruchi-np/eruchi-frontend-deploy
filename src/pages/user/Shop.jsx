@@ -17,7 +17,6 @@ import { getShopShuffleSeed, shuffleOffersForSession } from "../../utils/shopShu
 import {
   chargeForOffer,
   GOAL_SET_TOAST,
-  isGoalOffer,
   markRewardsSeen,
   rewardsAttention,
   surveysForCredits,
@@ -58,7 +57,6 @@ export default function Shop() {
   const [slotAt, setSlotAt] = useState(null);
   const [nextDiscountPercent, setNextDiscountPercent] = useState(15);
   const [loadingGoal, setLoadingGoal] = useState(Boolean(user));
-  const [settingGoal, setSettingGoal] = useState(false);
   const [loadingOffers, setLoadingOffers] = useState(true);
   const [fetchError, setFetchError] = useState(null);
   const [retryTick, setRetryTick] = useState(0);
@@ -277,35 +275,6 @@ export default function Shop() {
     setSelectedOffer(offer);
   };
 
-  const handleSetGoal = async (offer) => {
-    if (!user || user.limitedSession) {
-      toast.error("Please log in to set a goal.");
-      rememberReturnPath(
-        `${window.location.pathname}${window.location.search}${window.location.hash}`
-      );
-      navigate("/login");
-      return;
-    }
-    if (!user?.isProfileComplete) {
-      toast.error("Complete your profile to set a goal.");
-      return;
-    }
-    setSettingGoal(true);
-    try {
-      const res = await voucherAPI.setGoal(offer._id, { skipErrorToast: true });
-      setGoal(res.data?.goal || null);
-      setEnded(null);
-      setSlotOpen(false);
-      setSlotAt(null);
-      setNextDiscountPercent(Number(res.data?.nextDiscountPercent) || 15);
-      toast.success(GOAL_SET_TOAST);
-    } catch (err) {
-      toast.error(err.response?.data?.message || "Could not set that goal.");
-    } finally {
-      setSettingGoal(false);
-    }
-  };
-
   const goSurveys = () => {
     trackEvent("cta_click", "/surveys");
     navigate(isLoggedIn ? "/standalone-surveys" : "/signup");
@@ -492,7 +461,7 @@ export default function Shop() {
                       userCredits={isLoggedIn ? userCredits : undefined}
                       avgSurveyCredits={avgSurveyCredits}
                       goal={goal}
-                      settingGoal={settingGoal}
+                      settingGoal={false}
                       onRedeem={(offer, index) => handleSelectOffer(offer, index, "shop_recommended")}
                       onViewStore={(businessId) => navigate(`/shop/merchant/${businessId}`)}
                     />
@@ -593,7 +562,7 @@ export default function Shop() {
                       userCredits={isLoggedIn ? userCredits : undefined}
                       avgSurveyCredits={avgSurveyCredits}
                       goal={goal}
-                      settingGoal={settingGoal}
+                      settingGoal={false}
                       onRedeem={handleSelectOffer}
                       onViewStore={(businessId) => navigate(`/shop/merchant/${businessId}`)}
                     />

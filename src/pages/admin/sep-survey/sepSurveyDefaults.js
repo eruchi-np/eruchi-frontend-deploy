@@ -10,6 +10,14 @@ export const SATISFACTION_SCALE = [
   'Not applicable',
 ];
 
+export const DEFAULT_LIKERT_OPTIONS = [
+  '1 – Strongly Disagree',
+  '2 – Disagree',
+  '3 – Neither Agree nor Disagree',
+  '4 – Agree',
+  '5 – Strongly Agree',
+];
+
 export const DEFAULT_MATRIX_ROWS = ['Sales process', 'Onboarding', 'Product support'];
 
 export const DEFAULT_BREAKDOWN_ROWS = ['Row 1', 'Row 2', 'Row 3'];

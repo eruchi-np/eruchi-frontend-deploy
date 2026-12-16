@@ -11,6 +11,7 @@ import { BackToTop } from './HealthChartKit.jsx';
 import { Activation } from './HealthActivation.jsx';
 import { Surveys } from './HealthSurveys.jsx';
 import { Rewards } from './HealthRewards.jsx';
+import { Goals } from './HealthGoals.jsx';
 import { Retention } from './HealthRetention.jsx';
 import { Channel } from './HealthChannel.jsx';
 import { Reactivation } from './HealthReactivation.jsx';
@@ -121,6 +122,7 @@ export default function AdminHealth() {
         {data && section === 'activation' ? <Activation data={data} /> : null}
         {data && section === 'surveys' ? <Surveys data={data} /> : null}
         {data && section === 'rewards' ? <Rewards data={data} /> : null}
+        {data && section === 'goals' ? <Goals data={data} /> : null}
         {data && section === 'retention' ? <Retention data={data} /> : null}
         {data && section === 'channel' ? <Channel data={data} /> : null}
         {data && section === 'reactivation' ? <Reactivation data={data} /> : null}
