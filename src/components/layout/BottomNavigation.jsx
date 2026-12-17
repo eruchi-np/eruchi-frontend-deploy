@@ -96,7 +96,7 @@ const BottomNavigation = () => {
     };
   }, [user, location.pathname]);
 
-  if (location.pathname.startsWith('/brand') || location.pathname === '/business/onboarding') {
+  if (location.pathname.startsWith('/brand') || location.pathname === '/business/onboarding' || location.pathname === '/for-business') {
     return null;
   }
 

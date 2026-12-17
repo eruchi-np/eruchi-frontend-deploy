@@ -26,6 +26,7 @@ export const PERMISSIONS = {
   voucher_recommendations: ['admin'],
   scans: ['admin', 'business_admin'],
   faqs: ['admin'],
+  leads: ['admin'],
   analytics: ['admin'],
   admins: ['admin'],
 };

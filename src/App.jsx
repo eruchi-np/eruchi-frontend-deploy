@@ -65,6 +65,8 @@ const CreateSepSurvey = lazy(() => import('./pages/admin/sep-survey/CreateSepSur
 const FifteenDaySurveyAdmin = lazy(() => import('./pages/admin/FifteenDaySurveyAdmin.jsx'));
 const AdminBusinessManagement = lazy(() => import('./pages/admin/admin-business/AdminBusinessManagement.jsx'));
 const AdminFaqManagement = lazy(() => import('./pages/admin/AdminFaqManagement.jsx'));
+const AdminLeads = lazy(() => import('./pages/admin/AdminLeads.jsx'));
+const ForBusiness = lazy(() => import('./pages/public/ForBusiness.jsx'));
 const AdminHealth = lazy(() => import('./pages/admin/admin-health/AdminHealth.jsx'));
 const AdminBrandTracker = lazy(() => import('./pages/admin/AdminBrandTracker.jsx'));
 const InsightsAdminLayout = lazy(() => import('./pages/admin/insights/InsightsAdminLayout.jsx'));
@@ -119,6 +121,7 @@ function AppChrome({ children }) {
   const isSurveyTake = pathname.startsWith('/standalone-survey/');
   const isSurveyComplete = pathname === '/survey-complete';
   const isBusiness = pathname.startsWith('/business');
+  const isLeadPage = pathname === '/for-business';
   const isBrand = pathname.startsWith('/brand');
   const isAdminBrands = pathname === '/admin/brands'
     || pathname.startsWith('/admin/brands/')
@@ -155,13 +158,13 @@ function AppChrome({ children }) {
 
   return (
     <>
-      {!isBusiness && !isBrand && <LimitedSessionBanner />}
-      {!isBusiness && !isBrand && !hideNav && <HomeNav variant={navVariant} sidebarOffset={isAdminBrands} />}
+      {!isBusiness && !isBrand && !isLeadPage && <LimitedSessionBanner />}
+      {!isBusiness && !isBrand && !isLeadPage && !hideNav && <HomeNav variant={navVariant} sidebarOffset={isAdminBrands} />}
       <BusinessAccessGuard />
       <div className={`min-w-0 max-w-full ${overlayNav || isSurveyTake ? 'overflow-x-clip' : 'overflow-x-hidden'}`}>
         {children}
         {pathname === '/faqs' ? <HomeFooter /> : null}
-        {pathname !== '/' && pathname !== '/faqs' && !isBusiness && !isBrand && (!hideNav || pathname.startsWith('/sec-profile')) ? (
+        {pathname !== '/' && pathname !== '/faqs' && !isBusiness && !isBrand && !isLeadPage && (!hideNav || pathname.startsWith('/sec-profile')) ? (
           <div className="h-[calc(5.25rem+env(safe-area-inset-bottom))] md:hidden" aria-hidden="true" />
         ) : null}
       </div>
@@ -245,7 +248,8 @@ function App() {
             <Route path="/reset-password/:token" element={<ResetPasswordToken />} />
             <Route path="/unsubscribe" element={<Unsubscribe />} />
             <Route path="/" element={<Homepage />} />
-           <Route path="/faqs" element={<FAQs />} />
+            <Route path="/faqs" element={<FAQs />} />
+            <Route path="/for-business" element={<ForBusiness />} />
            <Route path="/email-verification" element={<EmailVerificationPending />} />
             <Route path="/verify-email/:token" element={<VerifyEmail />} />
             <Route
@@ -483,6 +487,14 @@ function App() {
               element={
                 <AdminRoute permission="faqs">
                   <AdminFaqManagement />
+                </AdminRoute>
+              }
+            />
+            <Route
+              path="/admin/leads"
+              element={
+                <AdminRoute permission="leads">
+                  <AdminLeads />
                 </AdminRoute>
               }
             />

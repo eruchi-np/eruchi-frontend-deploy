@@ -28,6 +28,13 @@ const PUBLIC_PAGES = [
     index: true,
   },
   {
+    test: (path) => path === '/for-business',
+    title: 'Ruchi Insights',
+    titleExact: true,
+    description: 'Leave your details and the Ruchi Insights team will reach out.',
+    index: false,
+  },
+  {
     test: (path) => path === '/faqs',
     title: 'FAQs',
     description: 'Answers to common questions about eRuchi surveys, credits, and rewards.',

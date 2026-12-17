@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { adminAPI, sepSurveyAPI } from "../../services/api";
 import {
   Users, Plus, ArrowLeft, Award, Clock, Building2, FileText,
-  HelpCircle, CalendarDays, Ticket, Sparkles, ScanLine, Layers, Shield, BarChart3, Activity,
+  HelpCircle, CalendarDays, Ticket, Sparkles, ScanLine, Layers, Shield, BarChart3, Activity, Link2,
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { useAuth } from "../../context/AuthContext";
@@ -475,6 +475,11 @@ const AdminDashboard = () => {
               {can("faqs") && (
                 <button onClick={() => navigate("/admin/faqs")} className="flex items-center gap-2 bg-white border-2 px-3 sm:px-5 py-2 sm:py-2.5 rounded-xl text-sm font-medium transition-all hover:bg-gray-50" style={{ borderColor: NAVY, color: NAVY }}>
                   <HelpCircle className="h-4 w-4" /> FAQs
+                </button>
+              )}
+              {can("leads") && (
+                <button onClick={() => navigate("/admin/leads")} className="flex items-center gap-2 bg-white border-2 px-3 sm:px-5 py-2 sm:py-2.5 rounded-xl text-sm font-medium transition-all hover:bg-gray-50" style={{ borderColor: NAVY, color: NAVY }}>
+                  <Link2 className="h-4 w-4" /> Leads
                 </button>
               )}
             </div>
