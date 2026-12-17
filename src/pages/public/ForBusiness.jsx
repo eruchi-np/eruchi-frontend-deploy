@@ -104,7 +104,7 @@ const ForBusiness = () => {
       <section className="hero" aria-labelledby="page-h">
         <div className="hero-in">
           <span className="brand">
-            <RuchiLogo onDark alt="Ruchi Insights" />
+            <RuchiLogo onDark alt="Ruchi Insights" className="ri-lead-logo" />
           </span>
           <div className="hero-grid">
             <div className="hero-copy">
