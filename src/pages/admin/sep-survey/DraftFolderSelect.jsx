@@ -9,11 +9,18 @@ export default function DraftFolderSelect({
   id = 'draft-save-folder',
   label = 'Draft folder',
   help,
+  /** When set, use these folders instead of fetching. */
+  categories: categoriesProp,
+  categoriesLoading = false,
+  /** Bump to reload when self-fetching. */
+  reloadToken = 0,
 }) {
+  const controlled = Array.isArray(categoriesProp);
   const [categories, setCategories] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!controlled);
 
   const refresh = useCallback(async () => {
+    if (controlled) return;
     setLoading(true);
     try {
       const res = await sepSurveyAPI.listDraftCategories({ skipErrorToast: true });
@@ -23,11 +30,14 @@ export default function DraftFolderSelect({
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [controlled]);
 
   useEffect(() => {
     refresh();
-  }, [refresh]);
+  }, [refresh, reloadToken]);
+
+  const options = controlled ? categoriesProp : categories;
+  const busy = disabled || (controlled ? categoriesLoading : loading);
 
   return (
     <div>
@@ -39,11 +49,11 @@ export default function DraftFolderSelect({
         id={id}
         value={value || ''}
         onChange={(event) => onChange?.(event.target.value)}
-        disabled={disabled || loading}
+        disabled={busy}
         className="mt-1 w-full rounded-xl border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:bg-gray-50"
       >
         <option value="">Uncategorized</option>
-        {categories.map((cat) => (
+        {options.map((cat) => (
           <option key={String(cat._id)} value={String(cat._id)}>
             {cat.name}
           </option>

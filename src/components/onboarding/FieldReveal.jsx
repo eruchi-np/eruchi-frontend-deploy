@@ -1,5 +1,4 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import "./fieldReveal.css";
 
 const scrollRevealIntoView = (node) => {
   if (!node || !window.matchMedia("(max-width: 720px)").matches) return;
@@ -17,7 +16,7 @@ const scrollRevealIntoView = (node) => {
 const prefersReducedMotion = () =>
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-export default function FieldReveal({ open, children, scroll = true }) {
+export default function FieldReveal({ open, children, scroll = true, openClassName = "" }) {
   const nodeRef = useRef(null);
   const innerRef = useRef(null);
   const wasOpen = useRef(open);
@@ -120,9 +119,12 @@ export default function FieldReveal({ open, children, scroll = true }) {
   }, [open, scroll]);
 
   const className = [
-    "onboard-reveal",
-    open ? "is-open" : "",
-    open && settled ? "is-settled" : "",
+    "onboard-reveal h-0 motion-reduce:[transition:none]",
+    open
+      ? "is-open opacity-100 [transition:height_0.48s_cubic-bezier(0.22,1,0.36,1),opacity_0.32s_ease_0.05s,margin-top_0.48s_cubic-bezier(0.22,1,0.36,1)]"
+      : "opacity-0 [transition:height_0.42s_cubic-bezier(0.4,0,0.2,1),opacity_0.2s_ease,margin-top_0.42s_cubic-bezier(0.4,0,0.2,1)]",
+    open && settled ? "is-settled overflow-visible" : "overflow-hidden",
+    open ? openClassName : "",
   ]
     .filter(Boolean)
     .join(" ");
@@ -134,8 +136,8 @@ export default function FieldReveal({ open, children, scroll = true }) {
       aria-hidden={open ? undefined : true}
       {...(!open ? { inert: "" } : {})}
     >
-      <div className="onboard-reveal-inner" ref={innerRef}>
-        <div className="onboard-reveal-stack">{children}</div>
+      <div className={`onboard-reveal-inner min-h-0 ${open && settled ? "overflow-visible" : "overflow-hidden"}`} ref={innerRef}>
+        <div className={`onboard-reveal-stack grid gap-[18px] [transition:transform_0.48s_cubic-bezier(0.22,1,0.36,1)] motion-reduce:[transform:none] motion-reduce:[transition:none] ${open ? "[transform:none]" : "[transform:translateY(8px)]"}`}>{children}</div>
       </div>
     </div>
   );

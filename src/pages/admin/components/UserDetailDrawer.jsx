@@ -18,6 +18,7 @@ const LIFECYCLE_LABELS = {
 const REASON_LABELS = {
   campaign_completion: "Campaign",
   sep_survey_completion: "Survey",
+  merchant_feedback_completion: "Merchant feedback",
   voucher_redemption: "Voucher",
   admin_adjustment: "Admin adjustment",
   signup_bonus: "Signup bonus",
@@ -51,6 +52,9 @@ export default function UserDetailDrawer({ userId, onClose, NAVY, onCreditsChang
   const [amount, setAmount] = useState("");
   const [note, setNote] = useState("");
   const [saving, setSaving] = useState(false);
+  const [goldAmount, setGoldAmount] = useState("");
+  const [goldNote, setGoldNote] = useState("");
+  const [goldSaving, setGoldSaving] = useState(false);
   const [grantGuard, setGrantGuard] = useState(false);
   const [restoring, setRestoring] = useState(false);
   const [offers, setOffers] = useState([]);
@@ -157,6 +161,32 @@ export default function UserDetailDrawer({ userId, onClose, NAVY, onCreditsChang
     }
   };
 
+  const handleAdjustGold = async (e) => {
+    e.preventDefault();
+    const n = Number(goldAmount);
+    if (!Number.isFinite(n) || n === 0) {
+      toast.error("Enter a non-zero Gold amount (negative to deduct)");
+      return;
+    }
+    if (!goldNote.trim() || goldNote.trim().length < 3) {
+      toast.error("Add a short reason");
+      return;
+    }
+    setGoldSaving(true);
+    try {
+      await adminAPI.adjustUserGold(userId, { amount: n, note: goldNote.trim() }, { skipErrorToast: true });
+      toast.success(n > 0 ? "Gold granted" : "Gold deducted");
+      setGoldAmount("");
+      setGoldNote("");
+      await load();
+      onCreditsChanged?.();
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Failed to adjust Gold");
+    } finally {
+      setGoldSaving(false);
+    }
+  };
+
   const handleGift = async (e) => {
     e.preventDefault();
     if (!offerId) {
@@ -245,6 +275,10 @@ export default function UserDetailDrawer({ userId, onClose, NAVY, onCreditsChang
                 </p>
               </div>
               <div className="rounded-xl border border-gray-200 p-3">
+                <p className="text-xs text-gray-500 mb-1">Ruchi Gold</p>
+                <p className="text-xl font-bold text-gray-900">{detail.gold?.balance ?? user?.gold ?? 0}</p>
+              </div>
+              <div className="rounded-xl border border-gray-200 p-3 col-span-2">
                 <p className="text-xs text-gray-500 mb-1">Current streak</p>
                 <p className="text-xl font-bold text-gray-900 flex items-center gap-1.5">
                   <Flame className="h-4 w-4 text-orange-500" /> {currentStreak}
@@ -347,6 +381,34 @@ export default function UserDetailDrawer({ userId, onClose, NAVY, onCreditsChang
             )}
 
             {canAdjustCredits && (
+            <form onSubmit={handleAdjustGold} className="rounded-xl border border-amber-200 bg-amber-50/40 p-4 space-y-3">
+              <p className="text-sm font-semibold text-gray-900">Adjust Ruchi Gold</p>
+              <input
+                type="number"
+                value={goldAmount}
+                onChange={(e) => setGoldAmount(e.target.value)}
+                placeholder="e.g. 50 or -10"
+                className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-sm"
+              />
+              <input
+                type="text"
+                value={goldNote}
+                onChange={(e) => setGoldNote(e.target.value)}
+                placeholder="Reason (required)"
+                className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-sm"
+              />
+              <button
+                type="submit"
+                disabled={goldSaving}
+                className="w-full py-2.5 rounded-lg text-sm font-medium text-white disabled:opacity-50"
+                style={{ backgroundColor: NAVY }}
+              >
+                {goldSaving ? "Saving…" : "Apply Gold"}
+              </button>
+            </form>
+            )}
+
+            {canAdjustCredits && (
             <form onSubmit={handleGift} className="rounded-xl border border-gray-200 p-4 space-y-3">
               <p className="text-sm font-semibold text-gray-900">Gift voucher</p>
               <select
@@ -426,6 +488,28 @@ export default function UserDetailDrawer({ userId, onClose, NAVY, onCreditsChang
                       </div>
                       <p className={`text-sm font-semibold shrink-0 ${log.type === "earned" ? "text-emerald-600" : "text-red-600"}`}>
                         {log.type === "earned" ? "+" : "−"}{log.amount}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+
+            <div>
+              <h3 className="text-sm font-semibold text-gray-900 mb-3">Gold history</h3>
+              {(detail.gold?.logs || []).length === 0 ? (
+                <p className="text-sm text-gray-500">No Gold activity yet.</p>
+              ) : (
+                <ul className="divide-y divide-gray-100 border border-gray-200 rounded-xl overflow-hidden">
+                  {detail.gold.logs.map((log) => (
+                    <li key={log._id} className="px-3 py-2.5 flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="text-sm font-medium text-gray-900">{log.reason}</p>
+                        {log.note && <p className="text-xs text-gray-500 truncate">{log.note}</p>}
+                        <p className="text-xs text-gray-400">{formatWhen(log.createdAt)}</p>
+                      </div>
+                      <p className={`text-sm font-semibold shrink-0 ${log.type === "earned" || log.type === "refund" ? "text-emerald-600" : "text-red-600"}`}>
+                        {log.type === "earned" || log.type === "refund" ? "+" : "−"}{log.amount}
                       </p>
                     </li>
                   ))}

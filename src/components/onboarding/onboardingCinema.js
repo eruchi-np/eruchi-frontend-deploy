@@ -1,18 +1,22 @@
 import { gsap } from "gsap";
 
+// Pages still on the old onboard-* class names and pages already on Tailwind
+// (data-ob="title" | "copy" | "field" | "actions") both animate the same way.
 export function initOnboardingCinema(root) {
   if (!root?.querySelector(".onboard-card")) return () => {};
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return () => {};
 
   const ctx = gsap.context(() => {
-    const sky = root.querySelector(".onboard-sky .home-hero-sky");
+    const sky = root.querySelector(".onboard-sky .onboard-sky-img");
     const sheet = root.querySelector(".onboard-sheet");
     const card = root.querySelector(".onboard-card");
     const kicker = root.querySelector(".onboard-kicker");
-    const title = root.querySelector(".onboard-title");
-    const copy = root.querySelector(".onboard-copy");
-    const fields = root.querySelectorAll(".onboard-field, .onboard-step");
-    const actions = root.querySelectorAll(".onboard-actions .home-pill, .onboard-actions button");
+    const title = root.querySelector(".onboard-title, [data-ob='title']");
+    const copy = root.querySelector(".onboard-copy, [data-ob='copy']");
+    const fields = root.querySelectorAll(".onboard-field, .onboard-step, [data-ob='field']");
+    const actions = root.querySelectorAll(
+      ".onboard-actions .home-pill, .onboard-actions button, [data-ob='actions'] button"
+    );
 
     if (sky) gsap.fromTo(sky, { scale: 1 }, { scale: 1.08, duration: 14, ease: "none" });
     if (sheet) gsap.from(sheet, { y: 40, duration: 0.9, ease: "power3.out" });

@@ -1,3 +1,5 @@
+import { ONBOARD_CARD, ONBOARD_KICKER, ONBOARD_COPY, ONBOARD_ERROR, ONBOARD_ACTIONS, ONBOARD_FORM, ONBOARD_LABEL, ONBOARD_INPUT, ONBOARD_INPUT_ERR, TITLE, TAB_ON, TAB_OFF } from "../../components/onboarding/onboardingStyles";
+import { HOME_PILL_LG, HOME_PILL_BLUE, HOME_PILL_GHOST, HOME_PILL_NAVY } from "../../components/homepage/homeShellStyles";
 import React, { useState, useEffect, useLayoutEffect, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { useForm, Controller } from "react-hook-form";
@@ -228,29 +230,30 @@ const CompleteBasicInfo = () => {
 
   return (
     <OnboardingShell footer={false}>
-      <div className="onboard-card">
-        <div className="onboard-kicker">
+      <div className={ONBOARD_CARD}>
+        <div className={ONBOARD_KICKER}>
           <CreditRewardBadge amount={BASIC_DETAILS_CREDITS} />
         </div>
-        <h1 className="onboard-title">Just a few more details</h1>
-        <p className="onboard-copy">
+        <h1 className={`onboard-title ${TITLE}`}>Just a few more details</h1>
+        <p className={ONBOARD_COPY}>
           Add a few more details and we&apos;ll add {BASIC_DETAILS_CREDITS} Ruchi Credits to your
           account.
         </p>
 
         <form
-          className="onboard-form"
+          className={ONBOARD_FORM}
           onSubmit={handleSubmit(onSubmit, (formErrors) => {
             Object.keys(formErrors).forEach((field) => trackOnboardingError("step2", field));
           })}
         >
           <div className={`onboard-field ${errors.phone ? "is-error" : ""}`}>
-            <label htmlFor="phone">Phone number</label>
+            <label className={ONBOARD_LABEL} htmlFor="phone">Phone number</label>
             <Controller
               name="phone"
               control={control}
               render={({ field }) => (
                 <input
+                  className={errors.phone ? ONBOARD_INPUT_ERR : ONBOARD_INPUT}
                   id="phone"
                   type="tel"
                   inputMode="tel"
@@ -276,30 +279,30 @@ const CompleteBasicInfo = () => {
                 />
               )}
             />
-            {errors.phone && <p className="onboard-error">{errors.phone.message}</p>}
+            {errors.phone && <p className={ONBOARD_ERROR}>{errors.phone.message}</p>}
           </div>
 
           {goalFlow ? (
             <div className={`onboard-field ${errors.nationality ? "is-error" : ""}`}>
-              <label htmlFor="nationality">Nationality</label>
-              <select id="nationality" {...register("nationality")} defaultValue="">
+              <label className={ONBOARD_LABEL} htmlFor="nationality">Nationality</label>
+              <select className={errors.nationality ? ONBOARD_INPUT_ERR : ONBOARD_INPUT} id="nationality" {...register("nationality")} defaultValue="">
                 <option value="">Select nationality</option>
                 <option value="Nepali">Nepali</option>
                 <option value="Other">Other</option>
               </select>
-              {errors.nationality && <p className="onboard-error">{errors.nationality.message}</p>}
+              {errors.nationality && <p className={ONBOARD_ERROR}>{errors.nationality.message}</p>}
             </div>
           ) : (
             <div className={`onboard-field ${errors.dateOfBirth ? "is-error" : ""}`}>
-              <label htmlFor="dateOfBirth">Date of birth</label>
-              <input id="dateOfBirth" type="date" {...register("dateOfBirth")} />
-              {errors.dateOfBirth && <p className="onboard-error">{errors.dateOfBirth.message}</p>}
+              <label className={ONBOARD_LABEL} htmlFor="dateOfBirth">Date of birth</label>
+              <input className={errors.dateOfBirth ? ONBOARD_INPUT_ERR : ONBOARD_INPUT} id="dateOfBirth" type="date" {...register("dateOfBirth")} />
+              {errors.dateOfBirth && <p className={ONBOARD_ERROR}>{errors.dateOfBirth.message}</p>}
             </div>
           )}
 
           <div className={`onboard-field ${errors.gender ? "is-error" : ""}`}>
-            <label htmlFor="gender">Gender</label>
-            <select id="gender" {...register("gender")} defaultValue="">
+            <label className={ONBOARD_LABEL} htmlFor="gender">Gender</label>
+            <select className={errors.gender ? ONBOARD_INPUT_ERR : ONBOARD_INPUT} id="gender" {...register("gender")} defaultValue="">
               <option value="" disabled>
                 Select gender
               </option>
@@ -308,17 +311,17 @@ const CompleteBasicInfo = () => {
               <option value="Other">Other</option>
               <option value="Prefer not to say">Prefer not to say</option>
             </select>
-            {errors.gender && <p className="onboard-error">{errors.gender.message}</p>}
+            {errors.gender && <p className={ONBOARD_ERROR}>{errors.gender.message}</p>}
           </div>
 
           {canEnterReferral && (
-            <div className="onboard-referral">
+            <div className="onboard-referral [&_.onboard-reveal]:mt-0 [&_.onboard-reveal.is-open]:mt-[22px]">
               <div className="onboard-field">
-                <label>Do you have a referral code?</label>
-                <div className="onboard-tabs" role="group" aria-label="Do you have a referral code?">
+                <label className={ONBOARD_LABEL}>Do you have a referral code?</label>
+                <div className="onboard-tabs mb-[8px] flex gap-[8px]" role="group" aria-label="Do you have a referral code?">
                   <button
                     type="button"
-                    className={`onboard-tab ${hasReferral === "no" ? "is-on" : ""}`}
+                    className={hasReferral === "no" ? `onboard-tab is-on ${TAB_ON}` : `onboard-tab ${TAB_OFF}`}
                     onClick={() => {
                       setHasReferral("no");
                       clearStoredReferralCode();
@@ -328,7 +331,7 @@ const CompleteBasicInfo = () => {
                   </button>
                   <button
                     type="button"
-                    className={`onboard-tab ${hasReferral === "yes" ? "is-on" : ""}`}
+                    className={hasReferral === "yes" ? `onboard-tab is-on ${TAB_ON}` : `onboard-tab ${TAB_OFF}`}
                     onClick={() => setHasReferral("yes")}
                   >
                     Yes
@@ -337,9 +340,10 @@ const CompleteBasicInfo = () => {
               </div>
               <FieldReveal open={hasReferral === "yes"}>
                 <div className={`onboard-field ${submitError && digitsOnly(referralCode).length !== 6 ? "is-error" : ""}`}>
-                  <label htmlFor="referralCode">Referral code</label>
+                  <label className={ONBOARD_LABEL} htmlFor="referralCode">Referral code</label>
                   <input
-                    id="referralCode"
+                    className={submitError && digitsOnly(referralCode).length !== 6 ? ONBOARD_INPUT_ERR : ONBOARD_INPUT}
+                  id="referralCode"
                     type="text"
                     inputMode="numeric"
                     autoComplete="off"
@@ -353,18 +357,18 @@ const CompleteBasicInfo = () => {
                       storeReferralCode(next);
                     }}
                   />
-                  <p className="onboard-hint">You get 10 extra credits with this code.</p>
+                  <p className="onboard-hint mb-0 mt-[8px] text-[13px] leading-[1.45] text-[#8a8f96]">You get 10 extra credits with this code.</p>
                 </div>
               </FieldReveal>
             </div>
           )}
 
-          {submitError && <p className="onboard-error">{submitError}</p>}
+          {submitError && <p className={ONBOARD_ERROR}>{submitError}</p>}
 
-          <div className="onboard-actions">
+          <div className={ONBOARD_ACTIONS}>
             <button
               type="submit"
-              className="home-pill home-pill-lg home-pill-navy"
+              className={`${HOME_PILL_LG} ${HOME_PILL_NAVY}`}
               disabled={submitting}
             >
               {submitting ? (

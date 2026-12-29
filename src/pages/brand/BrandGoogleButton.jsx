@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import axios from 'axios';
 import { API_BASE_URL } from '../../services/api';
+import { AUTH_BTN, AUTH_GOOGLE, AUTH_GOOGLE_WRAP } from './ruchiStyles';
 
 const SCRIPT_ID = 'ri-google-gsi-en';
 
@@ -100,19 +101,19 @@ export default function BrandGoogleButton({ onCredential, disabled = false, labe
   }, []);
 
   return (
-    <div className="ri-auth-google-wrap">
+    <div className={AUTH_GOOGLE_WRAP}>
       {error ? (
         <p className="text-sm text-[var(--ink-3)]">{error}</p>
       ) : (
         <div
           ref={hostRef}
-          className={`ri-auth-google ${disabled ? 'pointer-events-none opacity-50' : ''}`}
+          className={`${AUTH_GOOGLE} ${disabled ? 'pointer-events-none opacity-50' : ''}`}
           aria-label={label}
           aria-busy={!ready}
         />
       )}
       {!ready && !error ? (
-        <button type="button" className="ri-auth-btn w-full" disabled>
+        <button type="button" className={`${AUTH_BTN} w-full`} disabled>
           Loading Google…
         </button>
       ) : null}

@@ -5,6 +5,7 @@ import toast from 'react-hot-toast';
 import { Loader2 } from 'lucide-react';
 import { getPostLoginPath, persistAuthSession } from '../../utils/auth';
 import { API_BASE_URL } from '../../utils/apiBase';
+import { finishMerchantFeedbackClaim } from '../../utils/merchantFeedbackClaim';
 
 const VerifyEmail = () => {
   const { token } = useParams();
@@ -24,7 +25,10 @@ const VerifyEmail = () => {
           persistAuthSession(userData);
           setStatus('success');
           toast.success('Email verified successfully!');
-          navigate(getPostLoginPath(userData), { replace: true });
+          const claimed = await finishMerchantFeedbackClaim(navigate, userData);
+          if (!claimed) {
+            navigate(getPostLoginPath(userData), { replace: true });
+          }
           return;
         }
         setStatus('success');

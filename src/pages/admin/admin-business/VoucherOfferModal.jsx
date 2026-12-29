@@ -168,13 +168,9 @@ export default function VoucherOfferModal({
                   </button>
                 </div>
                 <p className="text-[10px] text-gray-500 mb-2">
-                  Required. Shown on the claim card under Location so buyers see before and after NPR (e.g. Blue Thunder · NPR 800 → NPR 400).
+                  Optional. Shown on the claim card under Location so buyers see before and after NPR (e.g. Blue Thunder · NPR 800 → NPR 400).
                 </p>
-                {(voucherForm.priceList || []).length === 0 ? (
-                  <p className="text-xs text-amber-700 rounded-lg border border-dashed border-amber-200 bg-amber-50/60 px-3 py-2.5">
-                    Add at least one item with original and after-discount prices before saving.
-                  </p>
-                ) : (
+                {(voucherForm.priceList || []).length > 0 && (
                   <div className="flex flex-col gap-2.5">
                     {(voucherForm.priceList || []).map((row, index) => (
                       <div
@@ -364,10 +360,54 @@ export default function VoucherOfferModal({
                 </div>
               )}
 
+              {!isSplit && (
+                <div className="space-y-3 rounded-xl border border-slate-200 p-3">
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-600 uppercase mb-1">Currency *</label>
+                    <select {...vField('currency')} className={`${inputCls} bg-white`}>
+                      <option value="ruchi_credits">Ruchi Credits</option>
+                      <option value="ruchi_gold">Ruchi Gold</option>
+                    </select>
+                  </div>
+                  {voucherForm.currency === 'ruchi_gold' && (
+                    <>
+                      <div>
+                        <label className="block text-xs font-semibold text-gray-600 uppercase mb-1">Gold kind *</label>
+                        <select {...vField('goldKind')} className={`${inputCls} bg-white`}>
+                          <option value="cashout">Cashout (Khalti)</option>
+                          <option value="topup">Mobile top-up (Khalti)</option>
+                          <option value="credits">Credits swap</option>
+                          <option value="voucher">Merchant voucher</option>
+                        </select>
+                      </div>
+                      {(voucherForm.goldKind === 'cashout' || voucherForm.goldKind === 'topup') && (
+                        <div>
+                          <label className="block text-xs font-semibold text-gray-600 uppercase mb-1">
+                            Payout amount (Rs.) *
+                          </label>
+                          <input
+                            type="number"
+                            placeholder="Integer rupees sent to Khalti"
+                            min="1"
+                            step="1"
+                            required
+                            {...vField('payoutRupees')}
+                            className={inputCls}
+                          />
+                          <p className="text-[10px] text-gray-500 mt-1">
+                            Sent as paisa (×100). Not a fixed Gold→Rs rate — set per offer.
+                          </p>
+                        </div>
+                      )}
+                    </>
+                  )}
+                </div>
+              )}
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-gray-600 uppercase mb-1">
-                    {isSplit ? 'Credit/Gold Cost *' : 'Credits Cost *'}
+                    {isSplit || voucherForm.currency === 'ruchi_gold' ? 'Credit/Gold Cost *' : 'Credits Cost *'}
                   </label>
                   <input
                     type="number"

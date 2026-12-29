@@ -48,7 +48,15 @@ const EmailVerificationPending = lazy(() => import('./pages/auth/EmailVerificati
 const VerifyEmail = lazy(() => import('./pages/auth/VerifyEmail'));
 const StandaloneSurvey = lazy(() => import('./pages/survey/StandaloneSurvey.jsx'));
 const StandaloneSurveys = lazy(() => import('./pages/survey/StandaloneSurveys.jsx'));
+const MerchantFeedbackSurvey = lazy(() => import('./pages/survey/MerchantFeedbackSurvey.jsx'));
+const MerchantFeedbackThanks = lazy(() => import('./pages/survey/MerchantFeedbackThanks.jsx'));
+const MerchantFeedbackTooSoon = lazy(() => import('./pages/survey/MerchantFeedbackTooSoon.jsx'));
+const MerchantFeedbackClaim = lazy(() => import('./pages/survey/MerchantFeedbackClaim.jsx'));
 const SurveyComplete = lazy(() => import('./pages/survey/SurveyComplete.jsx'));
+const DirectSurveyEntry = lazy(() => import('./pages/survey/DirectSurveyEntry.jsx'));
+const SurveyAlreadyCompleted = lazy(() => import('./pages/survey/SurveyAlreadyCompleted.jsx'));
+const TestSurvey = lazy(() => import('./pages/survey/TestSurvey.jsx'));
+const TestSurveyThanks = lazy(() => import('./pages/survey/TestSurveyThanks.jsx'));
 const SurveyHistory = lazy(() => import('./pages/user/SurveyHistory.jsx'));
 const Shop = lazy(() => import('./pages/user/Shop.jsx'));
 const GoldRewards = lazy(() => import('./pages/user/GoldRewards.jsx'));
@@ -62,10 +70,12 @@ const SecProfile = lazy(() => import('./pages/user/SecProfile'));
 const EditProfiles = lazy(() => import('./pages/user/EditProfiles'));
 const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'));
 const CreateSepSurvey = lazy(() => import('./pages/admin/sep-survey/CreateSepSurvey.jsx'));
+const MerchantFeedbackResponses = lazy(() => import('./pages/admin/MerchantFeedbackResponses.jsx'));
 const FifteenDaySurveyAdmin = lazy(() => import('./pages/admin/FifteenDaySurveyAdmin.jsx'));
 const AdminBusinessManagement = lazy(() => import('./pages/admin/admin-business/AdminBusinessManagement.jsx'));
 const AdminFaqManagement = lazy(() => import('./pages/admin/AdminFaqManagement.jsx'));
 const AdminLeads = lazy(() => import('./pages/admin/AdminLeads.jsx'));
+const AdminGoldPayouts = lazy(() => import('./pages/admin/AdminGoldPayouts.jsx'));
 const ForBusiness = lazy(() => import('./pages/public/ForBusiness.jsx'));
 const AdminHealth = lazy(() => import('./pages/admin/admin-health/AdminHealth.jsx'));
 const AdminBrandTracker = lazy(() => import('./pages/admin/AdminBrandTracker.jsx'));
@@ -118,8 +128,11 @@ function AppChrome({ children }) {
   const isShop = pathname === '/shop';
   const isGoldRewards = pathname === '/gold-rewards';
   const isSurveys = pathname === '/standalone-surveys';
-  const isSurveyTake = pathname.startsWith('/standalone-survey/');
+  const isSurveyTake =
+    pathname.startsWith('/standalone-survey/')
+    || pathname.startsWith('/test-survey/');
   const isSurveyComplete = pathname === '/survey-complete';
+  const isTestSurveyThanks = pathname === '/test-survey/thanks';
   const isBusiness = pathname.startsWith('/business');
   const isLeadPage = pathname === '/for-business';
   const isBrand = pathname.startsWith('/brand');
@@ -145,7 +158,8 @@ function AppChrome({ children }) {
   const hideNav =
     isProfileCompletion ||
     isProfileOnboardingLocked(user) ||
-    isSurveyTake;
+    isSurveyTake ||
+    isTestSurveyThanks;
   const overlayNav =
     isHome ||
     isProfile ||
@@ -244,6 +258,20 @@ function App() {
             <Route path="/login/success" element={<LoginSuccess />} />
             <Route path="/mobile-oauth" element={<MobileOAuthBridge />} />
             <Route path="/s/:code" element={<SurveyTap />} />
+            <Route path="/ds/:code" element={<DirectSurveyEntry />} />
+            <Route path="/test-survey/thanks" element={<TestSurveyThanks />} />
+            <Route path="/test-survey/:code" element={<TestSurvey />} />
+            <Route path="/mf/thanks" element={<MerchantFeedbackThanks />} />
+            <Route path="/mf/too-soon" element={<MerchantFeedbackTooSoon />} />
+            <Route
+              path="/mf/claim"
+              element={
+                <ProtectedRoute>
+                  <MerchantFeedbackClaim />
+                </ProtectedRoute>
+              }
+            />
+            <Route path="/mf/:token" element={<MerchantFeedbackSurvey />} />
             <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/reset-password/:token" element={<ResetPasswordToken />} />
             <Route path="/unsubscribe" element={<Unsubscribe />} />
@@ -411,6 +439,15 @@ function App() {
             />
 
             <Route
+              path="/standalone-survey/:surveyId/completed"
+              element={
+                <ProtectedRoute requireProfileComplete={true}>
+                  <SurveyAlreadyCompleted />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
               path="/standalone-survey/:surveyId"
               element={
                 <ProtectedRoute requireProfileComplete={true}>
@@ -466,6 +503,15 @@ function App() {
             />
 
             <Route
+              path="/admin/merchant-feedback/:surveyId/responses"
+              element={
+                <AdminRoute permission="surveys">
+                  <MerchantFeedbackResponses />
+                </AdminRoute>
+              }
+            />
+
+            <Route
               path="/admin/edit-sep-survey/:surveyId"
               element={
                 <AdminRoute permission="surveys">
@@ -495,6 +541,15 @@ function App() {
               element={
                 <AdminRoute permission="leads">
                   <AdminLeads />
+                </AdminRoute>
+              }
+            />
+
+            <Route
+              path="/admin/gold-payouts"
+              element={
+                <AdminRoute permission="credits_view">
+                  <AdminGoldPayouts />
                 </AdminRoute>
               }
             />

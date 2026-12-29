@@ -3,6 +3,18 @@ import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { Eye, EyeOff } from 'lucide-react';
 import { brandAPI } from '../../services/api';
 import BrandAuthLayout from './BrandAuthLayout';
+import {
+  AUTH_ACTIONS,
+  AUTH_BTN_PRIMARY,
+  AUTH_ERROR,
+  AUTH_FIELD,
+  AUTH_FORM,
+  AUTH_INPUT,
+  AUTH_INPUT_PW,
+  AUTH_LABEL,
+  PW_TOGGLE,
+  PW_WRAP,
+} from './ruchiStyles';
 
 export default function BrandActivate() {
   const navigate = useNavigate();
@@ -105,15 +117,16 @@ export default function BrandActivate() {
         </>
       )}
     >
-      <form className="onboard-form" onSubmit={onSubmit}>
-        <div className="onboard-field">
-          <label htmlFor="act-name">Full name</label>
-          <input id="act-name" value={name} onChange={(e) => setName(e.target.value)} required autoComplete="name" />
+      <form className={AUTH_FORM} onSubmit={onSubmit}>
+        <div className={AUTH_FIELD}>
+          <label htmlFor="act-name" className={AUTH_LABEL}>Full name</label>
+          <input id="act-name" className={AUTH_INPUT} value={name} onChange={(e) => setName(e.target.value)} required autoComplete="name" />
         </div>
-        <div className="onboard-field">
-          <label htmlFor="act-email">Work email</label>
+        <div className={AUTH_FIELD}>
+          <label htmlFor="act-email" className={AUTH_LABEL}>Work email</label>
           <input
             id="act-email"
+            className={AUTH_INPUT}
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
@@ -122,16 +135,17 @@ export default function BrandActivate() {
             readOnly={Boolean(invite?.email)}
           />
         </div>
-        <div className="onboard-field">
-          <label htmlFor="act-title">Title</label>
-          <input id="act-title" value={title} onChange={(e) => setTitle(e.target.value)} autoComplete="organization-title" />
+        <div className={AUTH_FIELD}>
+          <label htmlFor="act-title" className={AUTH_LABEL}>Title</label>
+          <input id="act-title" className={AUTH_INPUT} value={title} onChange={(e) => setTitle(e.target.value)} autoComplete="organization-title" />
         </div>
         {!invite?.brand ? (
           <>
-            <div className="onboard-field">
-              <label htmlFor="act-category">Category</label>
+            <div className={AUTH_FIELD}>
+              <label htmlFor="act-category" className={AUTH_LABEL}>Category</label>
               <select
                 id="act-category"
+                className={AUTH_INPUT}
                 value={category}
                 onChange={(e) => {
                   const next = e.target.value;
@@ -144,10 +158,11 @@ export default function BrandActivate() {
                 <option value="PC">Personal Care</option>
               </select>
             </div>
-            <div className="onboard-field">
-              <label htmlFor="act-brand">Primary brand</label>
+            <div className={AUTH_FIELD}>
+              <label htmlFor="act-brand" className={AUTH_LABEL}>Primary brand</label>
               <select
                 id="act-brand"
+                className={AUTH_INPUT}
                 value={brand}
                 onChange={(e) => setBrand(e.target.value)}
                 required
@@ -164,11 +179,12 @@ export default function BrandActivate() {
             Primary brand: <strong>{invite.brand}</strong>
           </p>
         )}
-        <div className="onboard-field">
-          <label htmlFor="act-password">Password</label>
-          <div className="onboard-password-wrap">
+        <div className={AUTH_FIELD}>
+          <label htmlFor="act-password" className={AUTH_LABEL}>Password</label>
+          <div className={PW_WRAP}>
             <input
               id="act-password"
+              className={AUTH_INPUT_PW}
               type={showPassword ? 'text' : 'password'}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -178,7 +194,7 @@ export default function BrandActivate() {
             />
             <button
               type="button"
-              className="onboard-password-toggle"
+              className={PW_TOGGLE}
               onClick={() => setShowPassword((v) => !v)}
               aria-label={showPassword ? 'Hide password' : 'Show password'}
             >
@@ -186,9 +202,9 @@ export default function BrandActivate() {
             </button>
           </div>
         </div>
-        {error ? <p className="onboard-error">{error}</p> : null}
-        <div className="onboard-actions">
-          <button type="submit" className="ri-auth-btn ri-auth-btn-primary" disabled={busy}>
+        {error ? <p className={AUTH_ERROR}>{error}</p> : null}
+        <div className={AUTH_ACTIONS}>
+          <button type="submit" className={`${AUTH_BTN_PRIMARY} w-full`} disabled={busy}>
             {busy ? 'Activating…' : 'Activate account'}
           </button>
           <button type="button" className="rounded-full px-5 py-3 text-sm text-[var(--ink-2)]" onClick={() => navigate('/brand/login')}>

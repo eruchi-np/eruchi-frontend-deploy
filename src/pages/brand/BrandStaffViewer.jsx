@@ -4,6 +4,7 @@ import { Loader2 } from 'lucide-react';
 import { brandAPI } from '../../services/api';
 import BrandDashboard from './BrandDashboard';
 import { readAdminPrefs, writeAdminPrefs } from './brandViewState';
+import { AUTH_BTN } from './ruchiStyles';
 
 const MODES = [
   { id: 'one', label: 'One' },
@@ -100,7 +101,7 @@ export default function BrandStaffViewer({ client }) {
     return (
       <div className="ruchi-insights flex min-h-screen flex-col items-center justify-center gap-3 p-6 text-center">
         <p className="text-sm text-[var(--bad)]">{error}</p>
-        <button type="button" className="ri-auth-btn" onClick={() => navigate('/brand/login')}>Back to sign in</button>
+        <button type="button" className={AUTH_BTN} onClick={() => navigate('/brand/login')}>Back to sign in</button>
       </div>
     );
   }
@@ -120,7 +121,7 @@ export default function BrandStaffViewer({ client }) {
         <p className="max-w-md text-sm text-[var(--ink-2)]">
           Import or publish metrics for {current?.label || 'this category'} first, then reopen the staff viewer.
         </p>
-        <button type="button" className="ri-auth-btn" onClick={() => navigate('/brand/login')}>Back to sign in</button>
+        <button type="button" className={AUTH_BTN} onClick={() => navigate('/brand/login')}>Back to sign in</button>
       </div>
     );
   }

@@ -1,6 +1,19 @@
 import React, { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import "./surveyFlow.css";
+import {
+  CONFIRM_ROOT,
+  DLG_ACTIONS,
+  DLG_BTN_BUSY,
+  DLG_BTN_GHOST,
+  DLG_BTN_PRI,
+  DLG_COPY,
+  DLG_SUM,
+  DLG_TITLE,
+  DLG_WRAP,
+  SCRIM,
+  SPIN,
+  dlgClass,
+} from "../../pages/survey/surveyTake/surveyStyles";
 
 export default function SurveySubmitConfirm({
   open,
@@ -34,36 +47,36 @@ export default function SurveySubmitConfirm({
   if (!open) return null;
 
   return createPortal(
-    <div className="sf-confirm-root">
+    <div className={CONFIRM_ROOT}>
       <div
-        className="scrim sf-confirm-scrim"
+        className={SCRIM}
         onClick={() => !submitting && onCancel?.()}
         aria-hidden="true"
       />
-      <div className="dlg-wrap">
+      <div className={DLG_WRAP}>
         <div
-          className={`dlg sf-confirm-dlg${isNarrow ? " sh is-sheet" : ""}`}
+          className={dlgClass(isNarrow)}
           role="dialog"
           aria-modal="true"
           aria-labelledby="survey-submit-title"
           aria-busy={submitting || undefined}
           onClick={(event) => event.stopPropagation()}
         >
-          <h2 id="survey-submit-title">Are you sure you’re done?</h2>
-          <p>
+          <h2 className={DLG_TITLE} id="survey-submit-title">Are you sure you’re done?</h2>
+          <p className={DLG_COPY}>
             Once you submit, you can’t go back and change your answers. Take a
             second look if you need to.
           </p>
-          <div className="dlg-sum">
+          <div className={DLG_SUM}>
             <span>
               {answeredCount} of {totalCount} answered
             </span>
-            <b className="tn">+{credits} Ruchi Credits</b>
+            <b className="font-bold tabular-nums">+{credits} Ruchi Credits</b>
           </div>
-          <div className="dlg-a">
+          <div className={DLG_ACTIONS}>
             <button
               type="button"
-              className="btn ghost"
+              className={DLG_BTN_GHOST}
               onClick={onCancel}
               disabled={submitting}
             >
@@ -71,11 +84,11 @@ export default function SurveySubmitConfirm({
             </button>
             <button
               type="button"
-              className={`btn ${submitting ? "busy" : "pri"}`}
+              className={submitting ? DLG_BTN_BUSY : DLG_BTN_PRI}
               onClick={onConfirm}
               disabled={submitting}
             >
-              {submitting ? <span className="spin" aria-hidden="true" /> : null}
+              {submitting ? <span className={SPIN} aria-hidden="true" /> : null}
               {submitting ? "Submitting…" : "Yes, submit"}
             </button>
           </div>

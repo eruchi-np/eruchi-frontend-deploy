@@ -1,6 +1,28 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useInsightsApi, useInsightsShell } from './insightsApiContext.jsx';
+import {
+  ADM_ACTIONS,
+  ADM_BTN,
+  ADM_BTN_PRIMARY,
+  ADM_CARD,
+  ADM_CHECKLIST,
+  ADM_CHECK_ITEM,
+  ADM_CHECK_ITEM_DONE,
+  ADM_CHECK_LINK,
+  ADM_GRID,
+  ADM_KV,
+  ADM_KV_DD,
+  ADM_KV_DT,
+  ADM_KV_ROW,
+  ADM_OVERVIEW_PANELS,
+  ADM_STAT_EM,
+  ADM_STAT_LINK,
+  ADM_STAT_SPAN,
+  ADM_STAT_STRONG,
+  ADM_TOOLBAR,
+  ADM_TOOLBAR_H2,
+} from './insightsAdminStyles';
 
 const STATS = [
   { key: 'companies', label: 'Companies', path: '/companies', hint: 'Manage companies' },
@@ -71,19 +93,19 @@ export default function InsightsOverview() {
 
   return (
     <div>
-      <div className="ri-admin-toolbar">
-        <h2>Overview</h2>
-        <div className="ri-admin-actions">
-          <Link to={`${basePath}/companies`} className="ri-admin-btn ri-admin-btn-primary">Add company</Link>
-          <Link to={metricsPath} className="ri-admin-btn">Metrics viewer</Link>
-          <Link to={`${basePath}/usage`} className="ri-admin-btn">Usage</Link>
+      <div className={ADM_TOOLBAR}>
+        <h2 className={ADM_TOOLBAR_H2}>Overview</h2>
+        <div className={ADM_ACTIONS}>
+          <Link to={`${basePath}/companies`} className={ADM_BTN_PRIMARY}>Add company</Link>
+          <Link to={metricsPath} className={ADM_BTN}>Metrics viewer</Link>
+          <Link to={`${basePath}/usage`} className={ADM_BTN}>Usage</Link>
         </div>
       </div>
 
       {error ? <p className="text-sm text-rose-600">{error}</p> : null}
 
       {empty ? (
-        <div className="ri-admin-card mb-4 text-sm text-gray-700">
+        <div className={`${ADM_CARD} mb-4 text-sm text-gray-700`}>
           <p className="font-semibold text-gray-900">Nothing here yet — CMS starts empty</p>
           <p className="mt-2">
             Ruchi Insights admin is the ops layer (companies, invites, weeks, reads).
@@ -95,78 +117,78 @@ export default function InsightsOverview() {
             <li>Allowlist a portal email, then they set a password.</li>
             <li>Publish weeks and write reads when you are ready.</li>
           </ol>
-          <div className="ri-admin-actions mt-4">
-            <Link to={`${basePath}/companies`} className="ri-admin-btn ri-admin-btn-primary">Add company</Link>
-            <Link to={`${basePath}/brands`} className="ri-admin-btn">Add brands</Link>
-            <Link to={metricsPath} className="ri-admin-btn">Open metrics viewer</Link>
+          <div className={`${ADM_ACTIONS} mt-4`}>
+            <Link to={`${basePath}/companies`} className={ADM_BTN_PRIMARY}>Add company</Link>
+            <Link to={`${basePath}/brands`} className={ADM_BTN}>Add brands</Link>
+            <Link to={metricsPath} className={ADM_BTN}>Open metrics viewer</Link>
           </div>
         </div>
       ) : null}
 
-      <div className="ri-admin-grid">
+      <div className={ADM_GRID}>
         {STATS.map((stat) => (
           <Link
             key={stat.key}
             to={`${basePath}${stat.path}`}
-            className="ri-admin-stat ri-admin-stat-link"
+            className={ADM_STAT_LINK}
           >
-            <span>{stat.label}</span>
-            <strong>{overview?.[stat.key] ?? '—'}</strong>
-            <em>{stat.hint}</em>
+            <span className={ADM_STAT_SPAN}>{stat.label}</span>
+            <strong className={ADM_STAT_STRONG}>{overview?.[stat.key] ?? '—'}</strong>
+            <em className={ADM_STAT_EM}>{stat.hint}</em>
           </Link>
         ))}
       </div>
 
-      <div className="ri-admin-overview-panels">
-        <div className="ri-admin-card">
+      <div className={ADM_OVERVIEW_PANELS}>
+        <div className={ADM_CARD}>
           <h3 className="mb-3 text-sm font-semibold text-gray-900">Brand catalog</h3>
-          <dl className="ri-admin-kv">
-            <div>
-              <dt>Total brands</dt>
-              <dd>{overview?.brands ?? '—'}</dd>
+          <dl className={ADM_KV}>
+            <div className={ADM_KV_ROW}>
+              <dt className={ADM_KV_DT}>Total brands</dt>
+              <dd className={ADM_KV_DD}>{overview?.brands ?? '—'}</dd>
             </div>
-            <div>
-              <dt>Active</dt>
-              <dd>{overview?.activeBrands ?? '—'}</dd>
+            <div className={ADM_KV_ROW}>
+              <dt className={ADM_KV_DT}>Active</dt>
+              <dd className={ADM_KV_DD}>{overview?.activeBrands ?? '—'}</dd>
             </div>
-            <div>
-              <dt>Inactive</dt>
-              <dd>{overview?.inactiveBrands ?? '—'}</dd>
+            <div className={ADM_KV_ROW}>
+              <dt className={ADM_KV_DT}>Inactive</dt>
+              <dd className={ADM_KV_DD}>{overview?.inactiveBrands ?? '—'}</dd>
             </div>
           </dl>
-          <Link to={`${basePath}/brands`} className="ri-admin-btn mt-3 inline-flex">Manage brands</Link>
+          <Link to={`${basePath}/brands`} className={`${ADM_BTN} mt-3 inline-flex`}>Manage brands</Link>
         </div>
 
-        <div className="ri-admin-card">
+        <div className={ADM_CARD}>
           <h3 className="mb-3 text-sm font-semibold text-gray-900">Next steps</h3>
-          <ul className="ri-admin-checklist">
+          <ul className={ADM_CHECKLIST}>
             {checklist.map((item) => (
-              <li key={item.label} className={item.done ? 'is-done' : undefined}>
+              <li key={item.label} className={item.done ? ADM_CHECK_ITEM_DONE : ADM_CHECK_ITEM}>
                 <span aria-hidden="true">{item.done ? '✓' : '○'}</span>
                 {item.done ? (
                   <span>{item.label}</span>
                 ) : (
-                  <Link to={item.to}>{item.label}</Link>
+                  <Link to={item.to} className={ADM_CHECK_LINK}>{item.label}</Link>
                 )}
               </li>
             ))}
           </ul>
         </div>
 
-        <div className="ri-admin-card">
+        <div className={ADM_CARD}>
           <h3 className="mb-3 text-sm font-semibold text-gray-900">Usage (7d)</h3>
           {usage?.configured ? (
             <>
               <p className="text-2xl font-semibold text-gray-900">{usage.total ?? 0}</p>
               <p className="mt-1 text-sm text-gray-500">Ruchi Insights events in PostHog</p>
-              <Link to={`${basePath}/usage`} className="ri-admin-btn mt-3 inline-flex">Open usage</Link>
+              <Link to={`${basePath}/usage`} className={`${ADM_BTN} mt-3 inline-flex`}>Open usage</Link>
             </>
           ) : (
             <>
               <p className="text-sm text-gray-600">
                 PostHog personal API key is not configured on the server yet.
               </p>
-              <Link to={`${basePath}/usage`} className="ri-admin-btn mt-3 inline-flex">Usage setup</Link>
+              <Link to={`${basePath}/usage`} className={`${ADM_BTN} mt-3 inline-flex`}>Usage setup</Link>
             </>
           )}
         </div>

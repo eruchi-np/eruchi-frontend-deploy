@@ -1,10 +1,33 @@
 import { useEffect, useRef } from "react";
+import {
+  CHS,
+  MX_BLOCK,
+  MX_BRAND_COL,
+  MX_HEAD_SCROLL,
+  MX_HEAD_STICKY,
+  MX_ROW,
+  MX_SR_HEAD,
+  MX_SR_TH,
+  MX_TABLE,
+  MX_TH_HEAD,
+  MX_TH_HEAD_FIRST,
+  MXC,
+  MXM,
+  MXM_FIELDSET,
+  MXM_LEGEND,
+  MXW,
+  SR,
+  chClass,
+  mxCell,
+  mxRowHead,
+  rbClass,
+} from "./surveyStyles";
 import { toMatrixItem } from "./validation";
 
 function MatrixCols({ columns }) {
   return (
     <colgroup>
-      <col className="mx-brand" />
+      <col className={MX_BRAND_COL} />
       {columns.map((col) => (
         <col key={col.id} />
       ))}
@@ -81,17 +104,17 @@ export default function MatrixFlow({ rows, columns, value, onChange, namePrefix 
 
   return (
     <>
-    <div className="mxm">
+    <div className={MXM}>
       {rowItems.map((row) => (
-        <fieldset key={row.id}>
-          <legend>{row.label}</legend>
-          <div className="chs" role="radiogroup" aria-label={row.label}>
+        <fieldset key={row.id} className={MXM_FIELDSET}>
+          <legend className={MXM_LEGEND}>{row.label}</legend>
+          <div className={CHS} role="radiogroup" aria-label={row.label}>
             {colItems.map((col) => {
               const on = value[row.id] === col.id;
               return (
-                <label key={col.id} className={`ch${on ? " on" : ""}`}>
+                <label key={col.id} className={chClass(on)}>
                   <input
-                    className="sr"
+                    className={SR}
                     type="radio"
                     name={`${namePrefix}-pills-${row.id}`}
                     checked={on}
@@ -105,23 +128,23 @@ export default function MatrixFlow({ rows, columns, value, onChange, namePrefix 
         </fieldset>
       ))}
     </div>
-    <div className="mx-block" style={{ "--mx-cols": colItems.length }}>
-      <div className="mx-head-sticky">
+    <div className={MX_BLOCK} style={{ "--mx-cols": colItems.length }}>
+      <div className={MX_HEAD_STICKY}>
         <div
-          className="mx-head-scroll"
+          className={MX_HEAD_SCROLL}
           ref={headRef}
           onScroll={(event) => syncScroll(event.currentTarget)}
           aria-hidden="true"
         >
-          <table className="mx">
+          <table className={MX_TABLE}>
             <MatrixCols columns={colItems} />
             <thead>
               <tr>
-                <th scope="col">
-                  <span className="sr">Row</span>
+                <th scope="col" className={`${MX_TH_HEAD} ${MX_TH_HEAD_FIRST}`}>
+                  <span className={SR}>Row</span>
                 </th>
                 {colItems.map((col) => (
-                  <th key={col.id} scope="col">
+                  <th key={col.id} scope="col" className={MX_TH_HEAD}>
                     {col.label}
                   </th>
                 ))}
@@ -131,37 +154,37 @@ export default function MatrixFlow({ rows, columns, value, onChange, namePrefix 
         </div>
       </div>
 
-      <div className="mxw" ref={bodyRef} onScroll={(event) => syncScroll(event.currentTarget)}>
-        <table className="mx">
+      <div className={MXW} ref={bodyRef} onScroll={(event) => syncScroll(event.currentTarget)}>
+        <table className={MX_TABLE}>
           <MatrixCols columns={colItems} />
-          <thead className="mx-sr-head">
+          <thead className={MX_SR_HEAD}>
             <tr>
-              <th scope="col">Row</th>
+              <th scope="col" className={MX_SR_TH}>Row</th>
               {colItems.map((col) => (
-                <th key={col.id} scope="col">
+                <th key={col.id} scope="col" className={MX_SR_TH}>
                   {col.label}
                 </th>
               ))}
             </tr>
           </thead>
           <tbody>
-            {rowItems.map((row) => (
-              <tr key={row.id}>
-                <th scope="row">{row.label}</th>
+            {rowItems.map((row, rowIndex) => (
+              <tr key={row.id} className={MX_ROW}>
+                <th scope="row" className={mxRowHead(rowIndex === 0)}>{row.label}</th>
                 {colItems.map((col) => {
                   const on = value[row.id] === col.id;
                   return (
-                    <td key={col.id}>
-                      <label className={`mxc${on ? " on" : ""}`}>
+                    <td key={col.id} className={mxCell(rowIndex === 0)}>
+                      <label className={MXC}>
                         <input
-                          className="sr"
+                          className={SR}
                           type="radio"
                           name={`${namePrefix}-${row.id}`}
                           checked={on}
                           onChange={() => select(row.id, col.id)}
                           aria-label={`${row.label}: ${col.label}`}
                         />
-                        <span className="rb" />
+                        <span className={rbClass(on)} />
                       </label>
                     </td>
                   );

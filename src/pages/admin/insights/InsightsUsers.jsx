@@ -1,6 +1,25 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useInsightsApi } from './insightsApiContext.jsx';
+import {
+  ADM_ACTIONS,
+  ADM_BTN,
+  ADM_BTN_DANGER,
+  ADM_BTN_PRIMARY,
+  ADM_CARD,
+  ADM_FIELD,
+  ADM_FORM,
+  ADM_LABEL,
+  ADM_MODAL,
+  ADM_MODAL_CARD,
+  ADM_PILL_OFF,
+  ADM_PILL_ON,
+  ADM_TABLE,
+  ADM_TD,
+  ADM_TH,
+  ADM_TOOLBAR,
+  ADM_TOOLBAR_H2,
+} from './insightsAdminStyles';
 
 export default function InsightsUsers() {
   const adminAPI = useInsightsApi();
@@ -177,54 +196,54 @@ export default function InsightsUsers() {
 
   return (
     <div>
-      <div className="ri-admin-toolbar">
-        <h2>Users / invites</h2>
-        <div className="ri-admin-actions">
-          <button type="button" className="ri-admin-btn ri-admin-btn-primary" onClick={openAllowlist}>
+      <div className={ADM_TOOLBAR}>
+        <h2 className={ADM_TOOLBAR_H2}>Users / invites</h2>
+        <div className={ADM_ACTIONS}>
+          <button type="button" className={ADM_BTN_PRIMARY} onClick={openAllowlist}>
             Add allowed email
           </button>
         </div>
       </div>
 
-      <div className="ri-admin-card overflow-x-auto mb-4">
+      <div className={`${ADM_CARD} overflow-x-auto mb-4`}>
         <h3 className="mb-3 text-sm font-semibold text-gray-900">Portal users</h3>
-        <table className="ri-admin-table">
+        <table className={ADM_TABLE}>
           <thead>
             <tr>
-              <th>User</th>
-              <th>Brand</th>
-              <th>Company</th>
-              <th>Status</th>
-              <th />
+              <th className={ADM_TH}>User</th>
+              <th className={ADM_TH}>Brand</th>
+              <th className={ADM_TH}>Company</th>
+              <th className={ADM_TH}>Status</th>
+              <th className={ADM_TH} />
             </tr>
           </thead>
           <tbody>
             {users.map((user) => (
               <tr key={user.id}>
-                <td>
+                <td className={ADM_TD}>
                   <div className="font-semibold text-gray-900">{user.name || '—'}</div>
                   <div className="text-xs text-gray-500">{user.email}</div>
                   {user.title ? <div className="text-xs text-gray-400">{user.title}</div> : null}
                 </td>
-                <td>
+                <td className={ADM_TD}>
                   <div>{user.brand || 'Unassigned'}</div>
                   <div className="text-xs text-gray-500">{user.categoryLabel || '—'}</div>
                 </td>
-                <td>{user.companyName || '—'}</td>
-                <td>
-                  <span className={`ri-admin-pill ${user.active ? 'ri-admin-pill-on' : 'ri-admin-pill-off'}`}>
+                <td className={ADM_TD}>{user.companyName || '—'}</td>
+                <td className={ADM_TD}>
+                  <span className={user.active ? ADM_PILL_ON : ADM_PILL_OFF}>
                     {!user.active ? 'Deactivated' : (user.passwordSet ? 'Active' : 'Pending password')}
                   </span>
                 </td>
-                <td>
-                  <div className="ri-admin-actions justify-end">
-                    <button type="button" className="ri-admin-btn" onClick={() => openEditBrand(user)}>
+                <td className={ADM_TD}>
+                  <div className={`${ADM_ACTIONS} justify-end`}>
+                    <button type="button" className={ADM_BTN} onClick={() => openEditBrand(user)}>
                       Set brand
                     </button>
-                    <button type="button" className="ri-admin-btn" disabled={busy} onClick={() => createReset(user)}>
+                    <button type="button" className={ADM_BTN} disabled={busy} onClick={() => createReset(user)}>
                       Reset link
                     </button>
-                    <button type="button" className="ri-admin-btn" onClick={() => toggleUser(user)}>
+                    <button type="button" className={ADM_BTN} onClick={() => toggleUser(user)}>
                       {user.active ? 'Deactivate' : 'Activate'}
                     </button>
                   </div>
@@ -233,46 +252,46 @@ export default function InsightsUsers() {
             ))}
             {!users.length ? (
               <tr>
-                <td colSpan={5} className="py-8 text-center text-sm text-gray-500">No portal users yet.</td>
+                <td colSpan={5} className={`${ADM_TD} text-sm text-gray-500`}>No portal users yet.</td>
               </tr>
             ) : null}
           </tbody>
         </table>
       </div>
 
-      <div className="ri-admin-card overflow-x-auto">
+      <div className={`${ADM_CARD} overflow-x-auto`}>
         <h3 className="mb-3 text-sm font-semibold text-gray-900">Reset invites</h3>
-        <table className="ri-admin-table">
+        <table className={ADM_TABLE}>
           <thead>
             <tr>
-              <th>Type</th>
-              <th>Company / email</th>
-              <th>Brand</th>
-              <th>Status</th>
-              <th>Expires</th>
-              <th />
+              <th className={ADM_TH}>Type</th>
+              <th className={ADM_TH}>Company / email</th>
+              <th className={ADM_TH}>Brand</th>
+              <th className={ADM_TH}>Status</th>
+              <th className={ADM_TH}>Expires</th>
+              <th className={ADM_TH} />
             </tr>
           </thead>
           <tbody>
             {invites.filter((invite) => invite.type === 'reset').map((invite) => (
               <tr key={invite.id}>
-                <td className="capitalize">{invite.type}</td>
-                <td>
+                <td className={`${ADM_TD} capitalize`}>{invite.type}</td>
+                <td className={ADM_TD}>
                   <div>{invite.companyName || '—'}</div>
                   <div className="text-xs text-gray-500">{invite.email || '—'}</div>
                 </td>
-                <td>{invite.brand || '—'}</td>
-                <td>
-                  <span className={`ri-admin-pill ${invite.status === 'active' ? 'ri-admin-pill-on' : 'ri-admin-pill-off'}`}>
+                <td className={ADM_TD}>{invite.brand || '—'}</td>
+                <td className={ADM_TD}>
+                  <span className={invite.status === 'active' ? ADM_PILL_ON : ADM_PILL_OFF}>
                     {invite.status}
                   </span>
                 </td>
-                <td className="text-xs text-gray-500">
+                <td className={`${ADM_TD} text-xs text-gray-500`}>
                   {invite.expiresAt ? new Date(invite.expiresAt).toLocaleString() : '—'}
                 </td>
-                <td>
+                <td className={ADM_TD}>
                   {invite.status === 'active' ? (
-                    <button type="button" className="ri-admin-btn ri-admin-btn-danger" onClick={() => revoke(invite)}>
+                    <button type="button" className={ADM_BTN_DANGER} onClick={() => revoke(invite)}>
                       Revoke
                     </button>
                   ) : null}
@@ -281,7 +300,7 @@ export default function InsightsUsers() {
             ))}
             {!invites.filter((invite) => invite.type === 'reset').length ? (
               <tr>
-                <td colSpan={6} className="py-8 text-center text-sm text-gray-500">No reset invites yet.</td>
+                <td colSpan={6} className={`${ADM_TD} text-sm text-gray-500`}>No reset invites yet.</td>
               </tr>
             ) : null}
           </tbody>
@@ -289,19 +308,19 @@ export default function InsightsUsers() {
       </div>
 
       {linkModal?.kind === 'create' ? (
-        <div className="ri-admin-modal">
-          <div className="ri-admin-modal-card">
-            <div className="ri-admin-toolbar">
-              <h2>Add allowed email</h2>
-              <button type="button" className="ri-admin-btn" onClick={() => setLinkModal(null)}>Close</button>
+        <div className={ADM_MODAL}>
+          <div className={ADM_MODAL_CARD}>
+            <div className={ADM_TOOLBAR}>
+              <h2 className={ADM_TOOLBAR_H2}>Add allowed email</h2>
+              <button type="button" className={ADM_BTN} onClick={() => setLinkModal(null)}>Close</button>
             </div>
             <p className="mb-3 text-sm text-gray-600">
               They open Create account, enter this email, and set a password.
             </p>
-            <form className="ri-admin-form" onSubmit={createAllowedUser}>
-              <label>
+            <form className={ADM_FORM} onSubmit={createAllowedUser}>
+              <label className={ADM_LABEL}>
                 Email
-                <input
+                <input className={ADM_FIELD}
                   type="email"
                   value={form.email}
                   onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
@@ -309,9 +328,9 @@ export default function InsightsUsers() {
                   required
                 />
               </label>
-              <label>
+              <label className={ADM_LABEL}>
                 Company (optional)
-                <select
+                <select className={ADM_FIELD}
                   value={form.companyId}
                   onChange={(e) => setForm((f) => ({ ...f, companyId: e.target.value, brand: '' }))}
                 >
@@ -321,33 +340,33 @@ export default function InsightsUsers() {
                   ))}
                 </select>
               </label>
-              <label>
+              <label className={ADM_LABEL}>
                 Category
-                <select value={form.category} onChange={(e) => setForm((f) => ({ ...f, category: e.target.value, brand: '' }))}>
+                <select className={ADM_FIELD} value={form.category} onChange={(e) => setForm((f) => ({ ...f, category: e.target.value, brand: '' }))}>
                   <option value="FB">Functional Beverages</option>
                   <option value="PC">Personal Care</option>
                 </select>
               </label>
-              <label>
+              <label className={ADM_LABEL}>
                 Primary brand (optional)
-                <select value={form.brand} onChange={(e) => setForm((f) => ({ ...f, brand: e.target.value }))}>
+                <select className={ADM_FIELD} value={form.brand} onChange={(e) => setForm((f) => ({ ...f, brand: e.target.value }))}>
                   <option value="">Assign later</option>
                   {companyBrands.map((brand) => (
                     <option key={`${brand.category}-${brand.name}`} value={brand.name}>{brand.name}</option>
                   ))}
                 </select>
               </label>
-              <label className="flex items-center gap-2 !grid-cols-none">
-                <input
+              <label className={`${ADM_LABEL} items-center grid-cols-none`}>
+                <input className={ADM_FIELD}
                   type="checkbox"
                   checked={Boolean(form.sendEmail)}
                   onChange={(e) => setForm((f) => ({ ...f, sendEmail: e.target.checked }))}
                 />
                 <span>Email them the Create account link</span>
               </label>
-              <div className="ri-admin-actions justify-end">
-                <button type="button" className="ri-admin-btn" onClick={() => setLinkModal(null)}>Cancel</button>
-                <button type="submit" className="ri-admin-btn ri-admin-btn-primary" disabled={busy}>
+              <div className={`${ADM_ACTIONS} justify-end`}>
+                <button type="button" className={ADM_BTN} onClick={() => setLinkModal(null)}>Cancel</button>
+                <button type="submit" className={ADM_BTN_PRIMARY} disabled={busy}>
                   {busy ? 'Saving…' : 'Allowlist email'}
                 </button>
               </div>
@@ -357,16 +376,16 @@ export default function InsightsUsers() {
       ) : null}
 
       {linkModal?.kind === 'result' ? (
-        <div className="ri-admin-modal">
-          <div className="ri-admin-modal-card">
-            <div className="ri-admin-toolbar">
-              <h2>{linkModal.label}</h2>
-              <button type="button" className="ri-admin-btn" onClick={() => setLinkModal(null)}>Close</button>
+        <div className={ADM_MODAL}>
+          <div className={ADM_MODAL_CARD}>
+            <div className={ADM_TOOLBAR}>
+              <h2 className={ADM_TOOLBAR_H2}>{linkModal.label}</h2>
+              <button type="button" className={ADM_BTN} onClick={() => setLinkModal(null)}>Close</button>
             </div>
             <p className="mb-2 text-sm text-gray-600">Copy and share this one-time link now. It is not shown again.</p>
             <textarea className="w-full rounded-lg border border-gray-200 p-3 text-xs" readOnly rows={4} value={linkModal.url} />
-            <div className="ri-admin-actions mt-3 justify-end">
-              <button type="button" className="ri-admin-btn ri-admin-btn-primary" onClick={() => copy(linkModal.url)}>
+            <div className={`${ADM_ACTIONS} mt-3 justify-end`}>
+              <button type="button" className={ADM_BTN_PRIMARY} onClick={() => copy(linkModal.url)}>
                 Copy link
               </button>
             </div>
@@ -375,17 +394,17 @@ export default function InsightsUsers() {
       ) : null}
 
       {editUser ? (
-        <div className="ri-admin-modal">
-          <div className="ri-admin-modal-card">
-            <div className="ri-admin-toolbar">
-              <h2>Set brand</h2>
-              <button type="button" className="ri-admin-btn" onClick={() => setEditUser(null)}>Close</button>
+        <div className={ADM_MODAL}>
+          <div className={ADM_MODAL_CARD}>
+            <div className={ADM_TOOLBAR}>
+              <h2 className={ADM_TOOLBAR_H2}>Set brand</h2>
+              <button type="button" className={ADM_BTN} onClick={() => setEditUser(null)}>Close</button>
             </div>
             <p className="mb-3 text-sm text-gray-600">{editUser.email}</p>
-            <form className="ri-admin-form" onSubmit={saveUserBrand}>
-              <label>
+            <form className={ADM_FORM} onSubmit={saveUserBrand}>
+              <label className={ADM_LABEL}>
                 Category
-                <select
+                <select className={ADM_FIELD}
                   value={editForm.category}
                   onChange={(e) => setEditForm((f) => ({ ...f, category: e.target.value, brand: '' }))}
                 >
@@ -393,9 +412,9 @@ export default function InsightsUsers() {
                   <option value="PC">Personal Care</option>
                 </select>
               </label>
-              <label>
+              <label className={ADM_LABEL}>
                 Brand
-                <select
+                <select className={ADM_FIELD}
                   value={editForm.brand}
                   onChange={(e) => setEditForm((f) => ({ ...f, brand: e.target.value }))}
                 >
@@ -405,9 +424,9 @@ export default function InsightsUsers() {
                   ))}
                 </select>
               </label>
-              <div className="ri-admin-actions justify-end">
-                <button type="button" className="ri-admin-btn" onClick={() => setEditUser(null)}>Cancel</button>
-                <button type="submit" className="ri-admin-btn ri-admin-btn-primary" disabled={busy}>
+              <div className={`${ADM_ACTIONS} justify-end`}>
+                <button type="button" className={ADM_BTN} onClick={() => setEditUser(null)}>Cancel</button>
+                <button type="submit" className={ADM_BTN_PRIMARY} disabled={busy}>
                   {busy ? 'Saving…' : 'Save'}
                 </button>
               </div>

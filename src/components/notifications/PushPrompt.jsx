@@ -15,7 +15,16 @@ import {
 } from '../../utils/pushClient';
 import { healthSessionId, trackHealthEvent } from '../../utils/healthEvents';
 import { reportPushOptIn } from '../../utils/pushOptIn';
-import './pushPrompt.css';
+import {
+  PROMPT_ACTIONS,
+  PROMPT_CARD,
+  PROMPT_CLOSE,
+  PROMPT_COPY,
+  PROMPT_ICON,
+  PROMPT_PRIMARY,
+  PROMPT_SECONDARY,
+  PROMPT_TITLE,
+} from './notificationStyles';
 
 const SURVEY_COMPLETE_PATH = '/survey-complete';
 
@@ -122,28 +131,28 @@ export default function PushPrompt() {
   };
 
   return (
-    <div className="push-prompt" role="dialog" aria-labelledby="push-prompt-title">
+    <div className={PROMPT_CARD} role="dialog" aria-labelledby="push-prompt-title">
       <button
         type="button"
-        className="push-prompt-close"
+        className={PROMPT_CLOSE}
         onClick={() => close('close')}
         aria-label="Dismiss"
       >
         <X size={16} />
       </button>
 
-      <div className="push-prompt-icon" aria-hidden="true">
+      <div className={PROMPT_ICON} aria-hidden="true">
         <Bell size={22} />
       </div>
-      <h2 id="push-prompt-title">Stay in the loop</h2>
-      <p>
+      <h2 id="push-prompt-title" className={PROMPT_TITLE}>Stay in the loop</h2>
+      <p className={PROMPT_COPY}>
         Don&apos;t miss out on your streak! Enable notifications to be reminded
         when new surveys are available.
       </p>
-      <div className="push-prompt-actions">
+      <div className={PROMPT_ACTIONS}>
         <button
           type="button"
-          className="push-prompt-secondary"
+          className={PROMPT_SECONDARY}
           onClick={() => close('not_now')}
           disabled={busy}
         >
@@ -151,7 +160,7 @@ export default function PushPrompt() {
         </button>
         <button
           type="button"
-          className="push-prompt-primary"
+          className={PROMPT_PRIMARY}
           onClick={onEnable}
           disabled={busy}
         >

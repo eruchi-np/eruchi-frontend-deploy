@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { ONBOARD_CARD, ONBOARD_KICKER, ONBOARD_COPY, ONBOARD_STEP_COPY, ONBOARD_STEP_H2, ONBOARD_ERROR, ONBOARD_ACTIONS, ONBOARD_FORM, ONBOARD_LABEL, ONBOARD_INPUT, ONBOARD_INPUT_ERR, ONBOARD_STEP_META, ONBOARD_PROGRESS, ONBOARD_PILLS, ONBOARD_PILL_OFF, ONBOARD_PILL_ON, ONBOARD_CHECK_OFF, ONBOARD_CHECK_ON, ONBOARD_FOLLOWUP, TITLE, TAB_ON, TAB_OFF } from "../../onboarding/onboardingStyles";
 import { Search, MapPin, AlertCircle } from 'lucide-react';
 import { groupedMunicipalities, getMaxWards, municipalityData } from '../../../utils/municipalityData';
 import ConfirmSame from '../ConfirmSame';
@@ -88,8 +89,8 @@ const AddressInfo = ({ formData, updateFormData, errors = {}, title = 'Address',
 
   return (
     <div className="onboard-step">
-      <h2>{title}</h2>
-      <p className="onboard-copy">{copy}</p>
+      <h2 className={ONBOARD_STEP_H2}>{title}</h2>
+      <p className={ONBOARD_STEP_COPY}>{copy}</p>
       
       <div className="space-y-8">
         {/* Municipality Selection */}
@@ -190,7 +191,7 @@ const AddressInfo = ({ formData, updateFormData, errors = {}, title = 'Address',
           </div>
 
           {errors.municipality && !formData.municipality && (
-            <p className="onboard-error">{errors.municipality}</p>
+            <p className={ONBOARD_ERROR}>{errors.municipality}</p>
           )}
           <ConfirmSame saved={saved?.municipality} value={formData.municipality} confirmed={confirmed.municipality} onConfirm={() => onConfirm?.('municipality')} />
 
@@ -267,11 +268,11 @@ const AddressInfo = ({ formData, updateFormData, errors = {}, title = 'Address',
 
       {showProgress ? (
         <>
-          <div className="onboard-step-meta">
+          <div className={ONBOARD_STEP_META}>
             <span>Step 2 of 3</span>
             <strong>Address</strong>
           </div>
-          <div className="onboard-progress is-blue">
+          <div className={ONBOARD_PROGRESS}>
             <span style={{ width: "66%" }} />
           </div>
         </>

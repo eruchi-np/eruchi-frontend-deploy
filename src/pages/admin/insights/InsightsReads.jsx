@@ -1,6 +1,26 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useInsightsApi } from './insightsApiContext.jsx';
+import {
+  ADM_ACTIONS,
+  ADM_BTN,
+  ADM_BTN_DANGER,
+  ADM_BTN_PRIMARY,
+  ADM_CARD,
+  ADM_FIELD,
+  ADM_FORM,
+  ADM_LABEL,
+  ADM_MODAL,
+  ADM_MODAL_CARD,
+  ADM_PILL_OFF,
+  ADM_PILL_ON,
+  ADM_TABLE,
+  ADM_TD,
+  ADM_TEXTAREA,
+  ADM_TH,
+  ADM_TOOLBAR,
+  ADM_TOOLBAR_H2,
+} from './insightsAdminStyles';
 
 const emptyForm = {
   scope: 'weekly',
@@ -202,31 +222,31 @@ export default function InsightsReads() {
 
   return (
     <div>
-      <div className="ri-admin-toolbar">
-        <h2>Reads CMS</h2>
-        <div className="ri-admin-actions">
-          <button type="button" className="ri-admin-btn" disabled={busy || !weekKey} onClick={copyFromLast}>
+      <div className={ADM_TOOLBAR}>
+        <h2 className={ADM_TOOLBAR_H2}>Reads CMS</h2>
+        <div className={ADM_ACTIONS}>
+          <button type="button" className={ADM_BTN} disabled={busy || !weekKey} onClick={copyFromLast}>
             Copy from last week
           </button>
-          <button type="button" className="ri-admin-btn ri-admin-btn-primary" onClick={openCreate}>
+          <button type="button" className={ADM_BTN_PRIMARY} onClick={openCreate}>
             Add read
           </button>
         </div>
       </div>
 
-      <div className="ri-admin-card mb-4 ri-admin-form" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(11rem, 1fr))' }}>
-        <label>
+      <div className={`${ADM_CARD} ${ADM_FORM} mb-4 grid-cols-[repeat(auto-fit,minmax(11rem,1fr))]`}>
+        <label className={ADM_LABEL}>
           Week
-          <select value={weekKey} onChange={(event) => setWeekKey(event.target.value)}>
+          <select className={ADM_FIELD} value={weekKey} onChange={(event) => setWeekKey(event.target.value)}>
             {!waves.length ? <option value="">No waves</option> : null}
             {waves.map((item) => (
               <option key={item} value={item}>{weekLabel(item)} · {item}</option>
             )).reverse()}
           </select>
         </label>
-        <label>
+        <label className={ADM_LABEL}>
           Category filter
-          <select value={category} onChange={(event) => setCategory(event.target.value)}>
+          <select className={ADM_FIELD} value={category} onChange={(event) => setCategory(event.target.value)}>
             {(meta?.categories || [
               { id: 'ALL', label: 'All categories' },
               { id: 'FB', label: 'Functional Beverages' },
@@ -236,8 +256,8 @@ export default function InsightsReads() {
             ))}
           </select>
         </label>
-        <label className="flex items-end gap-2 pb-2">
-          <input
+        <label className={`${ADM_LABEL} items-end pb-2`}>
+          <input className={ADM_FIELD}
             type="checkbox"
             checked={previewPublishedOnly}
             onChange={(event) => setPreviewPublishedOnly(event.target.checked)}
@@ -247,46 +267,46 @@ export default function InsightsReads() {
       </div>
 
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1.4fr)_minmax(18rem,0.9fr)]">
-        <div className="ri-admin-card overflow-x-auto">
-          <table className="ri-admin-table">
+        <div className={`${ADM_CARD} overflow-x-auto`}>
+          <table className={ADM_TABLE}>
             <thead>
               <tr>
-                <th>Scope</th>
-                <th>Target</th>
-                <th>Copy</th>
-                <th>Status</th>
-                <th />
+                <th className={ADM_TH}>Scope</th>
+                <th className={ADM_TH}>Target</th>
+                <th className={ADM_TH}>Copy</th>
+                <th className={ADM_TH}>Status</th>
+                <th className={ADM_TH} />
               </tr>
             </thead>
             <tbody>
               {weekReads.map((row) => (
                 <tr key={row.id}>
-                  <td>
+                  <td className={ADM_TD}>
                     <div className="font-semibold text-gray-900">{scopeLabel(row.scope)}</div>
                     <div className="text-xs text-gray-500">{row.categoryLabel}</div>
                   </td>
-                  <td className="text-sm">
+                  <td className={`${ADM_TD} text-sm`}>
                     {row.scope === 'page' ? row.pageId : null}
                     {row.scope === 'chart' ? row.chartId : null}
                     {row.scope === 'weekly' ? 'Weekly brief' : null}
                     {row.brand ? <div className="text-xs text-gray-500">{row.brand}</div> : null}
                   </td>
-                  <td>
+                  <td className={ADM_TD}>
                     {row.title ? <div className="font-medium text-gray-900">{row.title}</div> : null}
                     <div className="text-sm text-gray-600 line-clamp-2">{row.body}</div>
                   </td>
-                  <td>
-                    <span className={`ri-admin-pill ${row.published ? 'ri-admin-pill-on' : 'ri-admin-pill-off'}`}>
+                  <td className={ADM_TD}>
+                    <span className={row.published ? ADM_PILL_ON : ADM_PILL_OFF}>
                       {row.published ? 'Published' : 'Draft'}
                     </span>
                   </td>
-                  <td>
-                    <div className="ri-admin-actions justify-end">
-                      <button type="button" className="ri-admin-btn" onClick={() => openEdit(row)}>Edit</button>
-                      <button type="button" className="ri-admin-btn" onClick={() => togglePublished(row)}>
+                  <td className={ADM_TD}>
+                    <div className={`${ADM_ACTIONS} justify-end`}>
+                      <button type="button" className={ADM_BTN} onClick={() => openEdit(row)}>Edit</button>
+                      <button type="button" className={ADM_BTN} onClick={() => togglePublished(row)}>
                         {row.published ? 'Unpublish' : 'Publish'}
                       </button>
-                      <button type="button" className="ri-admin-btn ri-admin-btn-danger" onClick={() => remove(row)}>
+                      <button type="button" className={ADM_BTN_DANGER} onClick={() => remove(row)}>
                         Delete
                       </button>
                     </div>
@@ -295,7 +315,7 @@ export default function InsightsReads() {
               ))}
               {!weekReads.length ? (
                 <tr>
-                  <td colSpan={5} className="py-8 text-center text-sm text-gray-500">
+                  <td colSpan={5} className={`${ADM_TD} text-sm text-gray-500`}>
                     No reads for this week yet. Add one or copy from last week.
                   </td>
                 </tr>
@@ -304,14 +324,14 @@ export default function InsightsReads() {
           </table>
         </div>
 
-        <aside className="ri-admin-card">
+        <aside className={ADM_CARD}>
           <h3 className="mb-1 text-sm font-semibold text-gray-900">Preview as client</h3>
           <p className="mb-3 text-xs text-gray-500">
             How the brand rail / chart notes look for {weekLabel(weekKey)}.
             {previewPublishedOnly ? ' Published only.' : ' Drafts included.'}
           </p>
 
-          <p className="ri-rail-label mb-1 text-[0.7rem] font-semibold uppercase tracking-wide text-gray-500">Weekly brief</p>
+          <p className="mb-1 text-[0.7rem] font-semibold uppercase tracking-wide text-gray-500">Weekly brief</p>
           {previewReads.weekly.length ? previewReads.weekly.map((row) => (
             <div key={row.id} className="mb-3 rounded-lg border border-gray-200 bg-slate-50 p-3">
               {row.title ? <p className="text-sm font-semibold text-gray-900">{row.title}</p> : null}
@@ -322,7 +342,7 @@ export default function InsightsReads() {
             <p className="mb-3 text-sm text-gray-500">No weekly brief.</p>
           )}
 
-          <p className="ri-rail-label mb-1 text-[0.7rem] font-semibold uppercase tracking-wide text-gray-500">Page notes</p>
+          <p className="mb-1 text-[0.7rem] font-semibold uppercase tracking-wide text-gray-500">Page notes</p>
           {previewReads.pages.length ? previewReads.pages.map((row) => (
             <div key={row.id} className="mb-3 rounded-lg border border-gray-200 p-3">
               <p className="text-xs uppercase text-gray-500">{row.pageId}</p>
@@ -333,7 +353,7 @@ export default function InsightsReads() {
             <p className="mb-3 text-sm text-gray-500">No page notes.</p>
           )}
 
-          <p className="ri-rail-label mb-1 text-[0.7rem] font-semibold uppercase tracking-wide text-gray-500">Chart notes</p>
+          <p className="mb-1 text-[0.7rem] font-semibold uppercase tracking-wide text-gray-500">Chart notes</p>
           {previewReads.charts.length ? previewReads.charts.map((row) => (
             <div key={row.id} className="mb-3 rounded-lg border border-gray-200 p-3">
               <p className="text-xs text-gray-500">{row.chartId}</p>
@@ -348,13 +368,13 @@ export default function InsightsReads() {
       </div>
 
       {editing ? (
-        <div className="ri-admin-modal" role="dialog" aria-modal="true">
-          <div className="ri-admin-modal-card">
+        <div className={ADM_MODAL} role="dialog" aria-modal="true">
+          <div className={ADM_MODAL_CARD}>
             <h3 className="mb-3 text-base font-semibold">{editing.id ? 'Edit read' : 'Add read'}</h3>
-            <form className="ri-admin-form" onSubmit={save}>
-              <label>
+            <form className={ADM_FORM} onSubmit={save}>
+              <label className={ADM_LABEL}>
                 Scope
-                <select
+                <select className={ADM_FIELD}
                   value={form.scope}
                   onChange={(event) => setForm((current) => ({ ...current, scope: event.target.value }))}
                 >
@@ -363,9 +383,9 @@ export default function InsightsReads() {
                   <option value="chart">Chart note</option>
                 </select>
               </label>
-              <label>
+              <label className={ADM_LABEL}>
                 Week
-                <select
+                <select className={ADM_FIELD}
                   required
                   value={form.weekKey}
                   onChange={(event) => setForm((current) => ({ ...current, weekKey: event.target.value }))}
@@ -376,9 +396,9 @@ export default function InsightsReads() {
                   )).reverse()}
                 </select>
               </label>
-              <label>
+              <label className={ADM_LABEL}>
                 Category
-                <select
+                <select className={ADM_FIELD}
                   value={form.category}
                   onChange={(event) => setForm((current) => ({ ...current, category: event.target.value, brand: '' }))}
                 >
@@ -387,9 +407,9 @@ export default function InsightsReads() {
                   ))}
                 </select>
               </label>
-              <label>
+              <label className={ADM_LABEL}>
                 Brand (optional)
-                <select
+                <select className={ADM_FIELD}
                   value={form.brand}
                   onChange={(event) => setForm((current) => ({ ...current, brand: event.target.value }))}
                 >
@@ -400,9 +420,9 @@ export default function InsightsReads() {
                 </select>
               </label>
               {form.scope === 'page' || form.scope === 'chart' ? (
-                <label>
+                <label className={ADM_LABEL}>
                   Page
-                  <select
+                  <select className={ADM_FIELD}
                     value={form.pageId}
                     onChange={(event) => {
                       const pageId = event.target.value;
@@ -423,9 +443,9 @@ export default function InsightsReads() {
                 </label>
               ) : null}
               {form.scope === 'chart' ? (
-                <label>
+                <label className={ADM_LABEL}>
                   Chart
-                  <select
+                  <select className={ADM_FIELD}
                     required
                     value={form.chartId}
                     onChange={(event) => setForm((current) => ({ ...current, chartId: event.target.value }))}
@@ -436,42 +456,42 @@ export default function InsightsReads() {
                   </select>
                 </label>
               ) : null}
-              <label>
+              <label className={ADM_LABEL}>
                 Title (optional)
-                <input
+                <input className={ADM_FIELD}
                   value={form.title}
                   maxLength={160}
                   onChange={(event) => setForm((current) => ({ ...current, title: event.target.value }))}
                 />
               </label>
-              <label>
+              <label className={ADM_LABEL}>
                 Body
-                <textarea
+                <textarea className={ADM_TEXTAREA}
                   required
                   value={form.body}
                   maxLength={4000}
                   onChange={(event) => setForm((current) => ({ ...current, body: event.target.value }))}
                 />
               </label>
-              <label>
+              <label className={ADM_LABEL}>
                 Sort order
-                <input
+                <input className={ADM_FIELD}
                   type="number"
                   value={form.sortOrder}
                   onChange={(event) => setForm((current) => ({ ...current, sortOrder: event.target.value }))}
                 />
               </label>
-              <label className="flex items-center gap-2 !grid-cols-none">
-                <input
+              <label className={`${ADM_LABEL} items-center grid-cols-none`}>
+                <input className={ADM_FIELD}
                   type="checkbox"
                   checked={form.published}
                   onChange={(event) => setForm((current) => ({ ...current, published: event.target.checked }))}
                 />
                 <span>Published</span>
               </label>
-              <div className="ri-admin-actions justify-end">
-                <button type="button" className="ri-admin-btn" onClick={() => setEditing(null)}>Cancel</button>
-                <button type="submit" className="ri-admin-btn ri-admin-btn-primary" disabled={busy}>
+              <div className={`${ADM_ACTIONS} justify-end`}>
+                <button type="button" className={ADM_BTN} onClick={() => setEditing(null)}>Cancel</button>
+                <button type="submit" className={ADM_BTN_PRIMARY} disabled={busy}>
                   {busy ? 'Saving…' : 'Save'}
                 </button>
               </div>

@@ -101,7 +101,8 @@ export default defineConfig(({ mode }) => {
       "script-src 'self' 'unsafe-inline' https://accounts.google.com https://www.googletagmanager.com https://connect.facebook.net https://www.clarity.ms https://scripts.clarity.ms https://cdn.onesignal.com https://onesignal.com",
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
       "font-src 'self' https://fonts.gstatic.com data:",
-      "img-src 'self' data: blob: https:",
+      // apiOrigin lets the merchant feedback QR load from a local http API in dev
+      `img-src 'self' data: blob: https: ${apiOrigin || ''}`.trim(),
       `connect-src 'self' ${apiOrigin || ''} http://localhost:5000 http://localhost:5001 https://api.eruchi.com.np https://eruchi.com.np https://www.eruchi.com.np https://accounts.google.com https://www.googleapis.com https://www.googletagmanager.com https://www.google-analytics.com https://connect.facebook.net https://www.facebook.com https://www.clarity.ms https://c.clarity.ms https://*.clarity.ms https://cdn.onesignal.com https://onesignal.com https://api.onesignal.com https://*.onesignal.com`.replace(/\s+/g, ' ').trim(),
       "worker-src 'self' blob:",
       "frame-src https://accounts.google.com https://www.googletagmanager.com",

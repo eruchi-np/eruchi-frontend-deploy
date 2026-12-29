@@ -7,7 +7,71 @@ import { SurveyRichText } from "../../components/survey/SurveyTextField";
 import { plainSurveyText } from "../../utils/surveyMarkup";
 import skyBg from "../../assets/home/sky.jpg";
 import eruchiLogo from "../../assets/eruchi-logo-horizontal.png";
-import "../../components/survey/surveyFlow.css";
+import {
+  BANNER,
+  BANNER_ICON,
+  BAND,
+  BAND_IN,
+  BAND_SKY,
+  BAND_VEIL,
+  BAR_FILL,
+  BTN_ICON,
+  BTN_NAVY,
+  BTN_PRI,
+  CHIP,
+  CHIP_TERT,
+  CHIPS,
+  ERR,
+  ERR_ICON,
+  HDR,
+  HDR_BTN,
+  HERO,
+  HERO_COPY,
+  HERO_DOTS,
+  HERO_H,
+  HERO_TITLE,
+  JUMP_NAV,
+  LIKERT,
+  MSTRIP,
+  MSTRIP_BAR,
+  MSTRIP_COUNT,
+  MSTRIP_FILL,
+  MSTRIP_PILL,
+  MSTRIP_X,
+  MSTRIP_X_ICON,
+  OPTS,
+  OPTS_LIKERT_MOBILE,
+  Q_BODY,
+  Q_HINT,
+  Q_NUM,
+  Q_TAG,
+  Q_TITLE,
+  RAIL,
+  RAIL_BAR,
+  RAIL_COUNT,
+  RAIL_LINK,
+  RAIL_NOTE,
+  RAIL_TITLE,
+  SF_PAGE,
+  SF_PAGE_FULL,
+  SHEET,
+  SPIN,
+  SR,
+  STATUS,
+  STATUS_COPY,
+  STATUS_TITLE,
+  SUB,
+  SUB_TEXT,
+  SV_WRAP,
+  cbClass,
+  cbIconClass,
+  jumpClass,
+  likertClass,
+  optClass,
+  questionClass,
+  rbClass,
+  txClass,
+} from "./surveyTake/surveyStyles";
 import { ArrowIcon, CheckIcon, WarnIcon } from "./surveyTake/icons";
 import SliderField from "./surveyTake/SliderField";
 import MatrixFlow from "./surveyTake/MatrixFlow";
@@ -18,8 +82,18 @@ import { breakdownMessage } from "@shared/numberBreakdown.js";
 import { questionId } from "../../utils/surveyLogic";
 import { resolveSurveyMarkup, resolveSurveyText } from "../../utils/surveyVariables";
 import FieldReveal from "../../components/onboarding/FieldReveal";
+import {
+  firstSurveyEarnHeading,
+  firstSurveyMinutesSubheading,
+} from "../../utils/firstSurveyHeading";
 
-export default function StandaloneSurvey({ previewMode = false, previewSurvey = null, onExitPreview = null }) {
+export default function StandaloneSurvey({
+  previewMode = false,
+  previewSurvey = null,
+  onExitPreview = null,
+  merchantToken = null,
+  testCode = null,
+} = {}) {
   const {
     user,
     navigate,
@@ -33,6 +107,9 @@ export default function StandaloneSurvey({ previewMode = false, previewSurvey = 
     missed,
     showBanner,
     activeIndex,
+    isTestSurvey,
+    participantLabel,
+    setParticipantLabel,
     questions,
     visibleIdSet,
     logicEnabled,
@@ -51,7 +128,7 @@ export default function StandaloneSurvey({ previewMode = false, previewSurvey = 
     requestSubmit,
     handleSubmit,
     exitSurvey,
-  } = useStandaloneSurvey({ previewMode, previewSurvey, onExitPreview });
+  } = useStandaloneSurvey({ previewMode, previewSurvey, onExitPreview, merchantToken, testCode });
   const variableContext = {
     profile: user,
     questions: survey?.questions || questions,
@@ -90,28 +167,28 @@ export default function StandaloneSurvey({ previewMode = false, previewSurvey = 
 
   if (loading) {
     return (
-      <div className="sf-page min-h-screen flex items-center justify-center bg-white">
-        <span className="spin" aria-label="Loading survey" />
+      <div className={`${SF_PAGE} flex min-h-screen items-center justify-center`}>
+        <span className={SPIN} aria-label="Loading survey" />
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="sf-page min-h-screen bg-white">
-        <div className="sf-status sf-enter">
-          <h3>{user?.profileSurveyBlocked ? PROFILE_REFRESH_TITLE : "Couldn’t load survey"}</h3>
-          <p>{error}</p>
+      <div className={`${SF_PAGE} min-h-screen`}>
+        <div className={STATUS}>
+          <h3 className={STATUS_TITLE}>{user?.profileSurveyBlocked ? PROFILE_REFRESH_TITLE : "Couldn’t load survey"}</h3>
+          <p className={STATUS_COPY}>{error}</p>
           {user?.profileSurveyBlocked ? (
             <button
               type="button"
-              className="btn navy"
+              className={`${BTN_NAVY} mt-[12px]`}
               onClick={() => navigate("/refresh-profile")}
             >
               Update profile
             </button>
           ) : (
-            <button type="button" className="btn navy" onClick={() => navigate(-1)}>
+            <button type="button" className={`${BTN_NAVY} mt-[12px]`} onClick={() => navigate(-1)}>
               Go back
             </button>
           )}
@@ -132,45 +209,88 @@ export default function StandaloneSurvey({ previewMode = false, previewSurvey = 
   const creditChip = logicEnabled && !previewMode
     ? `Up to +${survey.credits || 0}`
     : `+${creditLabel}`;
+  const testGold = Number(survey.goldReward) || 0;
+  const testRewardChip = `${logicEnabled ? "Would earn up to" : "Would earn"} +${survey.credits || 0} credits${
+    testGold > 0 ? ` + ${testGold} Gold` : ""
+  } (not awarded)`;
+  // Only a visit through a Meta direct link (/ds/:code) gets the first-survey heading.
+  const showFirstSurveyHero =
+    !previewMode
+    && !isTestSurvey
+    && survey.viaDirectLink === true
+    && !user?.first_survey_completed
+    && !user?.firstSurveyCompletedAt;
+  const firstHeading = showFirstSurveyHero
+    ? firstSurveyEarnHeading({
+        goldReward: survey.goldReward,
+        credits: survey.credits,
+      })
+    : null;
+  const firstSubheading = showFirstSurveyHero
+    ? firstSurveyMinutesSubheading(survey.estimatedMinutes)
+    : null;
+  const bannerShown = showBanner && missed.size > 0;
 
   return (
-    <div className="sf-page pg">
-      <div className="mstrip">
+    <div className={SF_PAGE_FULL}>
+      <div className={MSTRIP}>
         <button
           type="button"
-          className="x"
+          className={MSTRIP_X}
           aria-label={previewMode ? "Close preview" : "Exit survey"}
           onClick={exitSurvey}
         >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
+          <svg className={MSTRIP_X_ICON} viewBox="0 0 24 24" aria-hidden="true">
             <path d="M6 6l12 12M18 6L6 18" />
           </svg>
         </button>
-        <div className="cnt">
+        <div className={MSTRIP_COUNT}>
           {answeredCount} of {visibleCount} <span>answered</span>
         </div>
-        <span className="pill">{creditChip}</span>
+        <span className={MSTRIP_PILL}>{isTestSurvey ? "Test" : creditChip}</span>
         <div
-          className="mbar"
+          className={MSTRIP_BAR}
           role="progressbar"
           aria-valuemin={0}
           aria-valuemax={visibleCount}
           aria-valuenow={answeredCount}
           aria-label="Questions answered"
         >
-          <i style={{ width: `${progressPct}%` }} />
+          <i className={MSTRIP_FILL} style={{ width: `${progressPct}%` }} />
         </div>
       </div>
 
-      <header className="band">
-        <img className="sky" src={skyBg} alt="" />
-        <div className="veil" />
-        <div className="band-in">
-          <div className="hdr">
-            <img src={eruchiLogo} alt="eRuchi" />
+      {isTestSurvey ? (
+        <div className="px-4 pt-3">
+          <div className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-950">
+            <p className="font-semibold">Test survey</p>
+            <p className="mt-0.5 text-amber-900/90">
+              Answers and timings are saved for review only. No credits or Ruchi Gold are awarded.
+            </p>
+            <label className="mt-2 block text-xs font-medium text-amber-950">
+              Your name (optional)
+              <input
+                type="text"
+                value={participantLabel}
+                onChange={(e) => setParticipantLabel(e.target.value)}
+                maxLength={120}
+                placeholder="e.g. Shravak"
+                className="mt-1 w-full rounded-lg border border-amber-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-amber-400"
+              />
+            </label>
+          </div>
+        </div>
+      ) : null}
+
+      <header className={BAND}>
+        <img className={BAND_SKY} src={skyBg} alt="" />
+        <div className={BAND_VEIL} />
+        <div className={BAND_IN}>
+          <div className={HDR}>
+            <img className="block h-[34px] w-auto object-contain" src={eruchiLogo} alt="eRuchi" />
             <button
               type="button"
-              className="hbtn"
+              className={HDR_BTN}
               onClick={exitSurvey}
             >
               <svg
@@ -188,41 +308,56 @@ export default function StandaloneSurvey({ previewMode = false, previewSurvey = 
               {previewMode ? "Back to editor" : "Exit survey"}
             </button>
           </div>
-          <div className="hero sf-enter">
-            <div className="hero-h">
-              <span className="dots" aria-hidden="true" />
-              <h1>{survey.title}</h1>
+          <div className={HERO}>
+            <div className={HERO_H}>
+              <span className={HERO_DOTS} aria-hidden="true" />
+              <h1 className={HERO_TITLE}>{firstHeading || survey.title}</h1>
             </div>
-            {survey.description ? <p>{survey.description}</p> : null}
-            <div className="chips">
+            {firstSubheading ? (
+              <p className={HERO_COPY}>{firstSubheading}</p>
+            ) : survey.description ? (
+              <p className={HERO_COPY}>{survey.description}</p>
+            ) : null}
+            <div className={CHIPS}>
               {survey.isDailySprint ? (
-                <span className="chip">
+                <span className={CHIP}>
                   Daily Sprint
                   {survey.daySlot != null ? ` · Day ${survey.daySlot}` : ""}
                 </span>
               ) : null}
-              {survey.kind === "daily" ? <span className="chip">Daily</span> : null}
-              {minutesChip ? <span className="chip">{minutesChip}</span> : null}
-              <span className="chip">
+              {survey.kind === "daily" ? <span className={CHIP}>Daily</span> : null}
+              {!showFirstSurveyHero && minutesChip ? (
+                <span className={CHIP}>{minutesChip}</span>
+              ) : null}
+              <span className={CHIP}>
                 {visibleCount} question{visibleCount === 1 ? "" : "s"}
               </span>
-              <span className="chip tert">
-                {logicEnabled
-                  ? `Up to +${survey.credits || 0} Ruchi Credits`
-                  : `+${survey.credits || 0} Ruchi Credits on submit`}
-              </span>
-              {previewMode ? <span className="chip">Preview — nothing is saved</span> : null}
+              {!showFirstSurveyHero ? (
+                <span className={CHIP_TERT}>
+                  {isTestSurvey
+                    ? testRewardChip
+                    : logicEnabled
+                      ? `Up to +${survey.credits || 0} Ruchi Credits`
+                      : `+${survey.credits || 0} Ruchi Credits on submit`}
+                </span>
+              ) : null}
+              {previewMode ? <span className={CHIP}>Preview — nothing is saved</span> : null}
             </div>
           </div>
         </div>
       </header>
 
-      <main className="sheet">
-        <div className="sv-wrap">
-          <div className="qs">
-            {showBanner && missed.size > 0 ? (
-              <div className="banner" role="alert">
-                <WarnIcon />
+      <main className={SHEET}>
+        <div className={SV_WRAP}>
+          <div>
+            {previewMode ? null : (
+              <p className="m-0 mb-[24px] rounded-[14px] bg-[#f4f6f8] px-[14px] py-[10px] text-[14px] leading-[1.5] text-[#5b6168] min-[901px]:hidden">
+                Your answers stay on this device until they’re submitted.
+              </p>
+            )}
+            {bannerShown ? (
+              <div className={BANNER} role="alert">
+                <WarnIcon className={BANNER_ICON} />
                 <div>
                   <b>
                     {missed.size} question{missed.size === 1 ? "" : "s"} still need
@@ -258,9 +393,10 @@ export default function StandaloneSurvey({ previewMode = false, previewSurvey = 
               return (
                 <FieldReveal key={q._id || qId} open={isVisible} scroll={false}>
                 <section
-                  className={`q${isBad ? " bad" : ""}${
-                    q.questionType === "matrix_radio" ? " q-matrix" : ""
-                  }`}
+                  className={questionClass({
+                    first: isVisible && visibleNumber === 1 && !bannerShown,
+                    matrix: q.questionType === "matrix_radio",
+                  })}
                   id={qId}
                   aria-labelledby={titleId}
                   onPointerDown={() =>
@@ -270,17 +406,17 @@ export default function StandaloneSurvey({ previewMode = false, previewSurvey = 
                     handleQuestionFocus(plainSurveyText(q.questionText), i)
                   }
                 >
-                  <span className="q-n" aria-hidden="true">
+                  <span className={Q_NUM(isBad)} aria-hidden="true">
                     {visibleNumber}
                   </span>
                   <div>
-                    <h2 className="q-t" id={titleId}>
+                    <h2 className={Q_TITLE} id={titleId}>
                       <SurveyRichText text={fillMarkup(q.questionText, q.variables)} />
-                      {optional ? <span className="tag">Optional</span> : null}
+                      {optional ? <span className={Q_TAG}>Optional</span> : null}
                     </h2>
 
                     {q.questionType === "multiple_checkbox" ? (
-                      <p className="q-h">
+                      <p className={Q_HINT}>
                         Choose up to {Math.max(1, Number(q.maxSelections) || 1)}
                         {Array.isArray(val) && val.length > 0 ? (
                           <>
@@ -291,23 +427,23 @@ export default function StandaloneSurvey({ previewMode = false, previewSurvey = 
                       </p>
                     ) : null}
 
-                    <div className="q-b">
+                    <div className={Q_BODY}>
                       {(q.questionType === "single_checkbox" ||
                         q.questionType === "attention_check") && (
-                        <div className="opts" role="radiogroup" aria-labelledby={titleId}>
+                        <div className={OPTS(false)} role="radiogroup" aria-labelledby={titleId}>
                           {(q.options || []).map((opt, optIdx) => {
                             const label = choiceLabel(opt);
                             const on = val === label;
                             return (
-                              <label key={opt?.id || `${label}-${optIdx}`} className={`o${on ? " on" : ""}`}>
+                              <label key={opt?.id || `${label}-${optIdx}`} className={optClass(on)}>
                                 <input
-                                  className="sr"
+                                  className={SR}
                                   type="radio"
                                   name={qId}
                                   checked={on}
                                   onChange={() => handleChange(q.questionText, label)}
                                 />
-                                <span className="rb" />
+                                <span className={rbClass(on)} />
                                 <span>{fillText(label, q.variables)}</span>
                               </label>
                             );
@@ -318,7 +454,7 @@ export default function StandaloneSurvey({ previewMode = false, previewSurvey = 
                       {q.questionType === "likert" && (
                         <>
                           <div
-                            className="lk"
+                            className={LIKERT}
                             role="radiogroup"
                             aria-labelledby={titleId}
                             style={{
@@ -333,9 +469,9 @@ export default function StandaloneSurvey({ previewMode = false, previewSurvey = 
                               const on = val === stored;
                               const label = choiceLabel(opt);
                               return (
-                                <label key={opt?.id || stored} className={on ? "on" : undefined}>
+                                <label key={opt?.id || stored} className={likertClass(on)}>
                                   <input
-                                    className="sr"
+                                    className={SR}
                                     type="radio"
                                     name={qId}
                                     checked={on}
@@ -349,7 +485,7 @@ export default function StandaloneSurvey({ previewMode = false, previewSurvey = 
                             })}
                           </div>
                           <div
-                            className="opts lk-mobile"
+                            className={OPTS_LIKERT_MOBILE}
                             role="radiogroup"
                             aria-labelledby={titleId}
                           >
@@ -360,10 +496,10 @@ export default function StandaloneSurvey({ previewMode = false, previewSurvey = 
                               return (
                                 <label
                                   key={`m-${opt?.id || stored}`}
-                                  className={`o${on ? " on" : ""}`}
+                                  className={optClass(on)}
                                 >
                                   <input
-                                    className="sr"
+                                    className={SR}
                                     type="radio"
                                     name={`${qId}-m`}
                                     checked={on}
@@ -371,7 +507,7 @@ export default function StandaloneSurvey({ previewMode = false, previewSurvey = 
                                       handleChange(q.questionText, stored)
                                     }
                                   />
-                                  <span className="rb" />
+                                  <span className={rbClass(on)} />
                                   <span>{fillText(label, q.variables)}</span>
                                 </label>
                               );
@@ -382,7 +518,7 @@ export default function StandaloneSurvey({ previewMode = false, previewSurvey = 
 
                       {q.questionType === "multiple_checkbox" && (
                         <div
-                          className={`opts${(q.options || []).length > 4 ? " two" : ""}`}
+                          className={OPTS((q.options || []).length > 4)}
                           role="group"
                           aria-labelledby={titleId}
                         >
@@ -390,9 +526,9 @@ export default function StandaloneSurvey({ previewMode = false, previewSurvey = 
                             const label = choiceLabel(opt);
                             const on = Array.isArray(val) && val.includes(label);
                             return (
-                              <label key={opt?.id || `${label}-${optIdx}`} className={`o${on ? " on" : ""}`}>
+                              <label key={opt?.id || `${label}-${optIdx}`} className={optClass(on)}>
                                 <input
-                                  className="sr"
+                                  className={SR}
                                   type="checkbox"
                                   checked={on}
                                   onChange={(e) =>
@@ -403,8 +539,8 @@ export default function StandaloneSurvey({ previewMode = false, previewSurvey = 
                                     )
                                   }
                                 />
-                                <span className="cb">
-                                  <CheckIcon />
+                                <span className={cbClass(on)}>
+                                  <CheckIcon className={cbIconClass(on)} />
                                 </span>
                                 <span>{fillText(label, q.variables)}</span>
                               </label>
@@ -424,7 +560,7 @@ export default function StandaloneSurvey({ previewMode = false, previewSurvey = 
 
                       {q.questionType === "text_short" && (
                         <input
-                          className={`tx${isBad ? " bad" : ""}`}
+                          className={txClass(isBad)}
                           type="text"
                           value={val || ""}
                           onChange={(e) =>
@@ -437,7 +573,7 @@ export default function StandaloneSurvey({ previewMode = false, previewSurvey = 
 
                       {q.questionType === "text_long" && (
                         <textarea
-                          className={`tx${isBad ? " bad" : ""}`}
+                          className={txClass(isBad, { area: true })}
                           value={val || ""}
                           onChange={(e) =>
                             handleChange(q.questionText, e.target.value)
@@ -475,8 +611,8 @@ export default function StandaloneSurvey({ previewMode = false, previewSurvey = 
                       )}
 
                       {isBad && !breakdownMessage(q, val, { showShortfall: true }) ? (
-                        <div className="err" role="alert">
-                          <WarnIcon />
+                        <div className={ERR} role="alert">
+                          <WarnIcon className={ERR_ICON} />
                           <span>Please answer this question.</span>
                         </div>
                       ) : null}
@@ -487,8 +623,8 @@ export default function StandaloneSurvey({ previewMode = false, previewSurvey = 
               );
             })}
 
-            <div className="sub">
-              <p className="sub-t">
+            <div className={SUB}>
+              <p className={SUB_TEXT}>
                 {requiredLeft > 0 ? (
                   <>
                     <b>
@@ -508,35 +644,35 @@ export default function StandaloneSurvey({ previewMode = false, previewSurvey = 
               </p>
               <button
                 type="button"
-                className="btn pri"
+                className={BTN_PRI}
                 onClick={requestSubmit}
                 disabled={submitting}
               >
                 Submit survey
-                <ArrowIcon />
+                <ArrowIcon className={BTN_ICON} />
               </button>
             </div>
           </div>
 
-          <aside className="rail" aria-label="Survey progress">
-            <h2>Your progress</h2>
-            <div className="rail-n">
+          <aside className={RAIL} aria-label="Survey progress">
+            <h2 className={RAIL_TITLE}>Your progress</h2>
+            <div className={RAIL_COUNT}>
               <b>
                 {answeredCount} of {visibleCount}
               </b>{" "}
               answered
             </div>
             <div
-              className="bar"
+              className={RAIL_BAR}
               role="progressbar"
               aria-valuemin={0}
               aria-valuemax={visibleCount}
               aria-valuenow={answeredCount}
               aria-label="Questions answered"
             >
-              <i style={{ width: `${progressPct}%` }} />
+              <i className={BAR_FILL} style={{ width: `${progressPct}%` }} />
             </div>
-            <nav className="jump" aria-label="Jump to question">
+            <nav className={JUMP_NAV} aria-label="Jump to question">
               {questions.map((q, i) => {
                 if (!visibleIdSet.has(questionId(q, i))) return null;
                 const visibleNumber = questions
@@ -546,19 +682,16 @@ export default function StandaloneSurvey({ previewMode = false, previewSurvey = 
                 const bad = missed.has(q.questionText);
                 const cur = activeIndex === i;
                 const jumpId = String(q._id || i);
-                const className = [
-                  done ? "done" : "",
-                  cur ? "cur" : "",
-                  bad ? "bad" : "",
-                  jumpFresh.has(jumpId) ? "jump-in" : "",
-                ]
-                  .filter(Boolean)
-                  .join(" ");
                 return (
                   <a
                     key={q._id || i}
                     href={`#sf-q${i + 1}`}
-                    className={className || undefined}
+                    className={jumpClass({
+                      done: Boolean(done),
+                      cur,
+                      bad,
+                      fresh: jumpFresh.has(jumpId),
+                    })}
                     aria-label={`Question ${visibleNumber}${done ? ", answered" : ""}${
                       q.isRequired === false ? ", optional" : ""
                     }`}
@@ -575,7 +708,7 @@ export default function StandaloneSurvey({ previewMode = false, previewSurvey = 
             </nav>
             {nextUnanswered >= 0 ? (
               <a
-                className="rail-link"
+                className={RAIL_LINK}
                 href={`#sf-q${(() => {
                   let n = 0;
                   for (let i = 0; i < questions.length; i += 1) {
@@ -601,13 +734,13 @@ export default function StandaloneSurvey({ previewMode = false, previewSurvey = 
                 Jump to next unanswered
               </a>
             ) : null}
-            <p className="rail-note">
+            <p className={RAIL_NOTE}>
               {previewMode
                 ? "Preview mode — answers are not saved."
-                : "Your answers aren’t saved if you leave before submitting."}
+                : "Your answers stay on this device until they’re submitted."}
             </p>
             {previewMode && logicEnabled ? (
-              <p className="rail-note">
+              <p className={RAIL_NOTE}>
                 Reward if submitted now: <b>{previewReward} Ruchi Credits</b>
               </p>
             ) : null}

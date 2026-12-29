@@ -11,7 +11,11 @@ export function buildPreviewSurvey(formData) {
     description: formData?.description || '',
     credits: Number(formData?.credits) || 0,
     estimatedMinutes: Number(formData?.estimatedMinutes) || null,
-    kind: formData?.kind || 'normal',
+    kind: formData?.kind === 'daily'
+      ? 'daily'
+      : formData?.kind === 'merchant_feedback'
+        ? 'merchant_feedback'
+        : 'normal',
     hasLogic: formHasLogic(formData) || questions.some((q) => q.show_if || q.end_after_if),
     questions,
   };

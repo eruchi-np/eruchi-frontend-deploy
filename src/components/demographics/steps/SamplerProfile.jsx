@@ -1,4 +1,5 @@
 import React from 'react';
+import { ONBOARD_CARD, ONBOARD_KICKER, ONBOARD_COPY, ONBOARD_STEP_COPY, ONBOARD_STEP_H2, ONBOARD_ERROR, ONBOARD_ACTIONS, ONBOARD_FORM, ONBOARD_LABEL, ONBOARD_INPUT, ONBOARD_INPUT_ERR, ONBOARD_STEP_META, ONBOARD_PROGRESS, ONBOARD_PILLS, ONBOARD_PILL_OFF, ONBOARD_PILL_ON, ONBOARD_CHECK_OFF, ONBOARD_CHECK_ON, ONBOARD_FOLLOWUP, TITLE, TAB_ON, TAB_OFF } from "../../onboarding/onboardingStyles";
 import SearchableSelect from '../ui/SearchableSelect';
 import EnhancedSelect from '../ui/EnhancedSelect';
 import ConfirmSame from '../ConfirmSame';
@@ -36,7 +37,7 @@ const languageOptions = [
 
   return (
     <div className="onboard-step">
-      <h2>About You</h2>
+      <h2 className={ONBOARD_STEP_H2}>About You</h2>
       
       <div className="space-y-6">
         {/* First Language */}
@@ -48,7 +49,7 @@ const languageOptions = [
             placeholder="Select your first language"
             label="First Language"
           />
-          {errors.firstLanguage && <p className="onboard-error">{errors.firstLanguage}</p>}
+          {errors.firstLanguage && <p className={ONBOARD_ERROR}>{errors.firstLanguage}</p>}
           <ConfirmSame saved={saved?.firstLanguage} value={formData.firstLanguage} confirmed={confirmed.firstLanguage} onConfirm={() => onConfirm?.('firstLanguage')} />
         </div>
 
@@ -61,7 +62,7 @@ const languageOptions = [
             placeholder="Select education level"
             label="Highest Level of Completed Education"
           />
-          {errors.education && <p className="onboard-error">{errors.education}</p>}
+          {errors.education && <p className={ONBOARD_ERROR}>{errors.education}</p>}
           <ConfirmSame saved={saved?.education} value={formData.education} confirmed={confirmed.education} onConfirm={() => onConfirm?.('education')} />
         </div>
 
@@ -74,7 +75,7 @@ const languageOptions = [
             placeholder="Select marital status"
             label="Marital Status"
           />
-          {errors.maritalStatus && <p className="onboard-error">{errors.maritalStatus}</p>}
+          {errors.maritalStatus && <p className={ONBOARD_ERROR}>{errors.maritalStatus}</p>}
           <ConfirmSame saved={saved?.maritalStatus} value={formData.maritalStatus} confirmed={confirmed.maritalStatus} onConfirm={() => onConfirm?.('maritalStatus')} />
         </div>
 
@@ -90,16 +91,16 @@ const languageOptions = [
             placeholder="Search or select your occupation..."
             searchPlaceholder="Search occupations..."
           />
-          {errors.occupation && <p className="onboard-error">{errors.occupation}</p>}
+          {errors.occupation && <p className={ONBOARD_ERROR}>{errors.occupation}</p>}
           <ConfirmSame saved={saved?.occupation} value={formData.occupation} confirmed={confirmed.occupation} onConfirm={() => onConfirm?.('occupation')} />
         </div>
       </div>
 
-      <div className="onboard-step-meta">
+      <div className={ONBOARD_STEP_META}>
         <span>Step 1 of 3</span>
         <strong>About You</strong>
       </div>
-      <div className="onboard-progress is-blue">
+      <div className={ONBOARD_PROGRESS}>
         <span style={{ width: "33%" }} />
       </div>
     </div>

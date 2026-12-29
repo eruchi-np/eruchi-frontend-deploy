@@ -5,6 +5,10 @@ import axios from 'axios';
 import { getPostLoginPath, persistAuthSession, rememberReturnPath } from '../../utils/auth';
 import { clearGoogleOAuthAttempt } from '../../utils/googleOAuth';
 import { API_BASE_URL } from '../../utils/apiBase';
+import {
+  stashMerchantFeedbackClaim,
+  finishMerchantFeedbackClaim,
+} from '../../utils/merchantFeedbackClaim';
 
 const LoginSuccess = () => {
   const navigate = useNavigate();
@@ -27,7 +31,19 @@ const LoginSuccess = () => {
         persistAuthSession(userData);
         clearGoogleOAuthAttempt();
         await new Promise((resolve) => setTimeout(resolve, 200));
-        navigate(getPostLoginPath(userData, next), { replace: true });
+        if (typeof next === 'string' && next.includes('/mf/claim')) {
+          try {
+            const claimUrl = new URL(next, window.location.origin);
+            const claimToken = claimUrl.searchParams.get('c');
+            if (claimToken) stashMerchantFeedbackClaim(claimToken);
+          } catch {
+            // ignore
+          }
+        }
+        const claimed = await finishMerchantFeedbackClaim(navigate, userData);
+        if (!claimed) {
+          navigate(getPostLoginPath(userData, next), { replace: true });
+        }
       } catch (err) {
         localStorage.removeItem('access_token');
         localStorage.removeItem('auth_method');

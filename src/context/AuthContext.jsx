@@ -5,6 +5,7 @@ import { authAPI } from '../services/api';
 import { clearHealthSession, trackSessionStart } from '../utils/healthEvents';
 import { stashAgeGateReminderToken } from '../utils/ageGate';
 import { API_BASE_URL } from '../utils/apiBase';
+import { clearOwnerSurveyDrafts, pruneSurveyDrafts } from '../pages/survey/surveyTake/surveyDraft';
 
 const AuthContext = createContext();
 
@@ -63,6 +64,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   useEffect(() => {
+    pruneSurveyDrafts();
     refreshUser();
 
     const interval = setInterval(refreshUser, 3 * 60 * 1000);
@@ -81,6 +83,7 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   const logout = async () => {
+    clearOwnerSurveyDrafts(user?.id || user?._id || localStorage.getItem('user_id'));
     clearSessionHint();
     clearHealthSession();
     localStorage.removeItem('is_business');

@@ -43,14 +43,26 @@ export const surveyToFormData = (survey) => {
     description: survey.description || '',
     status: survey.status || 'published',
     credits: survey.credits ?? 50,
-    kind: survey.kind === 'daily' ? 'daily' : 'normal',
+    goldReward: Number.isFinite(Number(survey.goldReward)) ? Number(survey.goldReward) : 0,
+    kind: survey.kind === 'daily'
+      ? 'daily'
+      : survey.kind === 'merchant_feedback'
+        ? 'merchant_feedback'
+        : 'normal',
     isPoll: Boolean(survey.isPoll),
+    merchantBusinessId: survey.merchantBusiness
+      ? String(survey.merchantBusiness._id || survey.merchantBusiness)
+      : '',
     publishedAt: toDateTimeLocal(startDate) || toDateTimeLocal(new Date()),
     extraPublishedAts: [],
     availableDays,
     estimatedMinutes: survey.estimatedMinutes ?? '',
     visibility: survey.visibility || 'public',
     validityDays: survey.validityDays ?? 7,
+    targetMode: survey.targetMode === 'filters' ? 'filters' : 'clusters',
+    targetFilters: survey.targetFilters && typeof survey.targetFilters === 'object'
+      ? { ...survey.targetFilters }
+      : {},
     alsoPublishToOthers: Boolean(survey.alsoPublishToOthers),
     clusterSendAt: toDateTimeLocal(survey.clusterSendAt) || toDateTimeLocal(new Date()),
     clusterIds: Array.isArray(survey.clusterIds)
@@ -59,6 +71,11 @@ export const surveyToFormData = (survey) => {
     draftCategoryId: survey.draftCategory
       ? String(survey.draftCategory._id || survey.draftCategory)
       : '',
+    utmSource: survey.utmSource || '',
+    utmMedium: survey.utmMedium || '',
+    utmCampaign: survey.utmCampaign || '',
+    utmContent: survey.utmContent || '',
+    utmTerm: survey.utmTerm || '',
     questions: mapLoadedQuestions(survey.questions),
   };
 };

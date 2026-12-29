@@ -18,7 +18,8 @@ import {
   visibleOptions,
 } from '../../utils/secClient';
 import { clearSecDraft, loadSecDraft, saveSecDraft } from '../../utils/secDraft';
-import '../onboarding/onboarding.css';
+import { ONBOARD_CARD, ONBOARD_KICKER, ONBOARD_COPY, ONBOARD_ERROR, ONBOARD_ACTIONS, ONBOARD_FORM, ONBOARD_LABEL, ONBOARD_INPUT, ONBOARD_INPUT_ERR, ONBOARD_PROGRESS, ONBOARD_PILLS, ONBOARD_PILL_OFF, ONBOARD_PILL_ON, TITLE, TAB_ON, TAB_OFF } from "../onboarding/onboardingStyles";
+import { HOME_PILL, HOME_PILL_SM, HOME_PILL_LG, HOME_PILL_BLUE, HOME_PILL_GHOST, HOME_PILL_NAVY } from "../homepage/homeShellStyles";
 
 function newIdempotencyKey() {
   if (typeof crypto !== 'undefined' && crypto.randomUUID) return crypto.randomUUID();
@@ -29,7 +30,7 @@ function OptionPill({ label, help, selected, onClick }) {
   return (
     <button
       type="button"
-      className={`onboard-pill ${selected ? 'is-on' : ''}`}
+      className={selected ? ONBOARD_PILL_ON : ONBOARD_PILL_OFF}
       onClick={onClick}
       style={{ flexDirection: 'column', alignItems: 'flex-start', height: 'auto', minHeight: 52 }}
     >
@@ -339,27 +340,27 @@ const SecSurvey = ({ mode = 'first', onComplete }) => {
   };
 
   if (loading || !spec) {
-    return <p className="onboard-copy">Loading…</p>;
+    return <p className={ONBOARD_COPY}>Loading…</p>;
   }
 
   if (softCheck) {
     return (
       <div>
-        <div className="onboard-progress is-blue" aria-hidden="true">
+        <div className={ONBOARD_PROGRESS} aria-hidden="true">
           <span style={{ width: '100%' }} />
         </div>
-        <p className="onboard-copy" style={{ marginTop: '1rem' }}>
+        <p className={ONBOARD_COPY} style={{ marginTop: '1rem' }}>
           You said the person the household depends on most has a professional job that needs a
           degree, licence or long training. But nobody at home has a degree. Is that right?
         </p>
-        {error ? <p className="onboard-error">{error}</p> : null}
-        <div className="onboard-actions">
-          <button type="button" className="home-pill home-pill-blue" disabled={submitting} onClick={submit}>
+        {error ? <p className={ONBOARD_ERROR}>{error}</p> : null}
+        <div className={ONBOARD_ACTIONS}>
+                    <button type="button" className={`${HOME_PILL} ${HOME_PILL_BLUE}`} disabled={submitting} onClick={submit}>
             Yes, that is right
           </button>
           <button
             type="button"
-            className="home-pill home-pill-outline"
+            className={HOME_PILL}
             onClick={() => {
               setSoftCheck(false);
               const back = { ...answers };
@@ -380,9 +381,9 @@ const SecSurvey = ({ mode = 'first', onComplete }) => {
   if (!qid) {
     return (
       <div>
-        <p className="onboard-copy">Ready to save your answers.</p>
-        {error ? <p className="onboard-error">{error}</p> : null}
-        <button type="button" className="home-pill home-pill-lg home-pill-blue" disabled={submitting} onClick={submit}>
+        <p className={ONBOARD_COPY}>Ready to save your answers.</p>
+        {error ? <p className={ONBOARD_ERROR}>{error}</p> : null}
+                <button type="button" className={`${HOME_PILL_LG} ${HOME_PILL_BLUE}`} disabled={submitting} onClick={submit}>
           {submitting ? 'Saving…' : 'Submit'}
         </button>
       </div>
@@ -395,7 +396,7 @@ const SecSurvey = ({ mode = 'first', onComplete }) => {
   return (
     <div>
       <div
-        className="onboard-progress is-blue is-smooth"
+        className={`${ONBOARD_PROGRESS} is-smooth [&_span]:[transition:width_0.48s_cubic-bezier(0.22,1,0.36,1)] motion-reduce:[&_span]:[transition:none]`}
         role="progressbar"
         aria-valuenow={Math.round(progress * 100)}
         aria-valuemin={0}
@@ -429,7 +430,7 @@ const SecSurvey = ({ mode = 'first', onComplete }) => {
                 </p>
               </div>
             ) : (
-              <div className="onboard-pills" style={{ gridTemplateColumns: '1fr' }}>
+              <div className={ONBOARD_PILLS} style={{ gridTemplateColumns: '1fr' }}>
                 {options.map((opt) => {
                   const selected = q.type === 'multi'
                     ? Array.isArray(answers[id]) && answers[id].includes(opt.code)
@@ -470,15 +471,15 @@ const SecSurvey = ({ mode = 'first', onComplete }) => {
         />
       ) : null}
 
-      {error ? <p className="onboard-error" role="alert">{error}</p> : null}
+      {error ? <p className={ONBOARD_ERROR} role="alert">{error}</p> : null}
 
-      <div className="onboard-actions mt-10 pt-6 border-t border-[#eef1f4]">
-        <button type="button" className="home-pill home-pill-outline" onClick={goBack}>
+      <div className={`${ONBOARD_ACTIONS} mt-10 pt-6 border-t border-[#eef1f4]`}>
+        <button type="button" className={HOME_PILL} onClick={goBack}>
           Back
         </button>
         <button
           type="button"
-          className="home-pill home-pill-lg home-pill-blue"
+          className={`${HOME_PILL_LG} ${HOME_PILL_BLUE}`}
           disabled={!screenReady() || submitting}
           onClick={continueNext}
         >

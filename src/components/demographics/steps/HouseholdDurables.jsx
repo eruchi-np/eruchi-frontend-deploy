@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { ONBOARD_CARD, ONBOARD_KICKER, ONBOARD_COPY, ONBOARD_STEP_COPY, ONBOARD_STEP_H2, ONBOARD_ERROR, ONBOARD_ACTIONS, ONBOARD_FORM, ONBOARD_LABEL, ONBOARD_INPUT, ONBOARD_INPUT_ERR, ONBOARD_STEP_META, ONBOARD_PROGRESS, ONBOARD_PILLS, ONBOARD_PILL_OFF, ONBOARD_PILL_ON, ONBOARD_CHECK_OFF, ONBOARD_CHECK_ON, ONBOARD_FOLLOWUP, TITLE, TAB_ON, TAB_OFF } from "../../onboarding/onboardingStyles";
 import { HelpCircle, Check } from 'lucide-react';
 import EnhancedSelect from '../ui/EnhancedSelect';
 import ConfirmSame from '../ConfirmSame';
@@ -70,7 +71,7 @@ const educationOptions = [
 
   return (
     <div className="onboard-step">
-      <h2 className="onboard-step-lead">Household and Durables</h2>
+      <h2 className="onboard-step-lead mb-[12px] mt-0 text-[22px] font-bold tracking-[-0.03em] text-[#0c1520]">Household and Durables</h2>
 
       <div className="space-y-8">
         {/* Durable Goods Selection */}
@@ -80,7 +81,7 @@ const educationOptions = [
             (including you and your immediate family)? Select all that apply:
           </label>
           
-          <div className="onboard-pills">
+          <div className={ONBOARD_PILLS}>
             {durableGoodsOptions.map((good) => {
               const isSelected = formData.durableGoods?.includes(good) || false;
               
@@ -88,10 +89,10 @@ const educationOptions = [
                 <button
                   type="button"
                   key={good}
-                  className={`onboard-pill ${isSelected ? 'is-on' : ''}`}
+                  className={isSelected ? ONBOARD_PILL_ON : ONBOARD_PILL_OFF}
                   onClick={() => handleDurableGoodToggle(good)}
                 >
-                  <span className="onboard-check">
+                  <span className={isSelected ? ONBOARD_CHECK_ON : ONBOARD_CHECK_OFF}>
                     {isSelected && <Check className="w-3 h-3" />}
                   </span>
                   {good}
@@ -106,7 +107,7 @@ const educationOptions = [
               {formData.durableGoods.length} item{formData.durableGoods.length !== 1 ? 's' : ''} selected
             </p>
           )}
-          {errors.durableGoods && <p className="onboard-error">{errors.durableGoods}</p>}
+          {errors.durableGoods && <p className={ONBOARD_ERROR}>{errors.durableGoods}</p>}
           <ConfirmSame saved={saved?.durableGoods} value={formData.durableGoods} confirmed={confirmed.durableGoods} onConfirm={() => onConfirm?.('durableGoods')} />
         </div>
 
@@ -146,14 +147,14 @@ const educationOptions = [
             label=""
           />
           {errors.mainHouseholdEarner && (
-            <p className="onboard-error">{errors.mainHouseholdEarner}</p>
+            <p className={ONBOARD_ERROR}>{errors.mainHouseholdEarner}</p>
           )}
           <ConfirmSame saved={saved?.mainHouseholdEarner} value={formData.mainHouseholdEarner} confirmed={confirmed.mainHouseholdEarner} onConfirm={() => onConfirm?.('mainHouseholdEarner')} />
         </div>
 
         {/* Conditional Education Field */}
         {showEarnerEducation && (
-          <div className="onboard-followup">
+          <div className={ONBOARD_FOLLOWUP}>
             <EnhancedSelect
               options={educationOptions}
               value={formData.earnerEducation}
@@ -172,17 +173,17 @@ const educationOptions = [
                 </div>
               </div>
             )}
-            {errors.earnerEducation && <p className="onboard-error">{errors.earnerEducation}</p>}
+            {errors.earnerEducation && <p className={ONBOARD_ERROR}>{errors.earnerEducation}</p>}
             <ConfirmSame saved={saved?.earnerEducation} value={formData.earnerEducation} confirmed={confirmed.earnerEducation} onConfirm={() => onConfirm?.('earnerEducation')} />
           </div>
         )}
       </div>
 
-      <div className="onboard-step-meta">
+      <div className={ONBOARD_STEP_META}>
         <span>Step 3 of 3</span>
         <strong>Household & Durables</strong>
       </div>
-      <div className="onboard-progress is-blue">
+      <div className={ONBOARD_PROGRESS}>
         <span style={{ width: "100%" }} />
       </div>
     </div>

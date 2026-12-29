@@ -46,7 +46,30 @@ const useSurveyTimer = () => {
     };
   }, []);
 
-  return { startQuestion, getTimingData };
+  // Read without pausing the active question.
+  const snapshotTiming = useCallback(() => {
+    const now = Date.now();
+    return {
+      totalDurationMs: now - surveyStart.current,
+      questions: Object.entries(questionTimers.current).map(([questionText, { start, total }]) => ({
+        questionText,
+        durationMs: total + (start ? now - start : 0),
+      })),
+    };
+  }, []);
+
+  const restoreTiming = useCallback((saved) => {
+    if (!saved) return;
+    const total = Number(saved.totalDurationMs);
+    if (Number.isFinite(total) && total > 0) surveyStart.current = Date.now() - total;
+    (Array.isArray(saved.questions) ? saved.questions : []).forEach((item) => {
+      const duration = Number(item?.durationMs);
+      if (typeof item?.questionText !== "string" || !Number.isFinite(duration) || duration <= 0) return;
+      questionTimers.current[item.questionText] = { start: null, total: duration };
+    });
+  }, []);
+
+  return { startQuestion, getTimingData, snapshotTiming, restoreTiming };
 };
 
 export default useSurveyTimer;

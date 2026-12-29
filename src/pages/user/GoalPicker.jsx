@@ -4,7 +4,8 @@ import { Check, Loader2 } from "lucide-react";
 import OnboardingShell from "../../components/onboarding/OnboardingShell";
 import { userAPI, voucherAPI } from "../../services/api";
 import { useAuth } from "../../context/AuthContext";
-import "../../components/onboarding/onboarding.css";
+import { ONBOARD_CARD, ONBOARD_KICKER, ONBOARD_COPY, ONBOARD_ERROR, ONBOARD_ACTIONS, ONBOARD_FORM, ONBOARD_LABEL, ONBOARD_INPUT, ONBOARD_INPUT_ERR, TITLE, TAB_ON, TAB_OFF } from "../../components/onboarding/onboardingStyles";
+import { HOME_PILL_LG, HOME_PILL_BLUE, HOME_PILL_GHOST, HOME_PILL_NAVY } from "../../components/homepage/homeShellStyles";
 
 function VoucherLogo({ src, name }) {
   const [failed, setFailed] = useState(false);
@@ -108,9 +109,9 @@ const GoalPicker = () => {
 
   return (
     <OnboardingShell footer={false}>
-      <div className="onboard-card">
-        <h1 className="onboard-title">Pick the voucher you want next</h1>
-        <p className="onboard-copy">{discountPercent}% off if you earn the Ruchi Credits within 14 days.</p>
+      <div className={ONBOARD_CARD}>
+        <h1 className={`onboard-title ${TITLE}`}>Pick the voucher you want next</h1>
+        <p className={ONBOARD_COPY}>{discountPercent}% off if you earn the Ruchi Credits within 14 days.</p>
         {loading ? (
           <div className="flex min-h-[20vh] items-center justify-center">
             <Loader2 className="h-8 w-8 animate-spin text-[#0c1520]" />
@@ -176,7 +177,7 @@ const GoalPicker = () => {
               })}
             </div>
             {!rows.length && !error ? (
-              <p className="onboard-copy mt-2">
+              <p className={`${ONBOARD_COPY} mt-2`}>
                 None of those categories have a voucher between 150 and 499 Ruchi Credits right now.
                 Pick different categories, or skip for now.
               </p>
@@ -189,18 +190,18 @@ const GoalPicker = () => {
                 Spending Ruchi Credits elsewhere never takes away from your progress.
               </li>
             </ul>
-            {error && <p className="onboard-error">{error}</p>}
-            <div className="onboard-actions">
+            {error && <p className={ONBOARD_ERROR}>{error}</p>}
+            <div className={ONBOARD_ACTIONS}>
               <button
                 type="submit"
-                className="home-pill home-pill-lg home-pill-blue"
+                className={`${HOME_PILL_LG} ${HOME_PILL_BLUE}`}
                 disabled={!selected || saving}
               >
                 {saving ? "Saving..." : "Make this my goal"}
               </button>
               <button
                 type="button"
-                className="home-pill home-pill-lg home-pill-ghost"
+                className={`${HOME_PILL_LG} ${HOME_PILL_GHOST}`}
                 disabled={saving}
                 onClick={() => navigate("/standalone-surveys", { replace: true })}
               >
@@ -209,7 +210,7 @@ const GoalPicker = () => {
               {!rows.length ? (
                 <button
                   type="button"
-                  className="home-pill home-pill-lg home-pill-ghost"
+                  className={`${HOME_PILL_LG} ${HOME_PILL_GHOST}`}
                   disabled={saving}
                   onClick={() => navigate("/onboarding/categories", { replace: true })}
                 >

@@ -1,6 +1,5 @@
 import React, { useState, Children, useRef, useLayoutEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import './Stepper.css';
 
 export default function Stepper({
   children,
@@ -63,9 +62,9 @@ export default function Stepper({
   };
 
   return (
-    <div className="outer-container" {...rest}>
-      <div className={`step-circle-container ${stepCircleContainerClassName}`}>
-        <div className={`step-indicator-row ${stepContainerClassName}`}>
+    <div className="outer-container flex w-full flex-col" {...rest}>
+      <div className={`step-circle-container w-full ${stepCircleContainerClassName}`}>
+        <div className={`step-indicator-row flex w-full items-start justify-between !pb-[2rem] !px-0 !pt-[1rem] ${stepContainerClassName}`}>
           {stepsArray.map((_, index) => {
             const stepNumber = index + 1;
             const isNotLastStep = index < totalSteps - 1;
@@ -101,20 +100,20 @@ export default function Stepper({
           isCompleted={isCompleted}
           currentStep={currentStep}
           direction={direction}
-          className={`step-content-default ${contentClassName}`}
+          className={`step-content-default relative w-full ${contentClassName}`}
         >
           {stepsArray[currentStep - 1]}
         </StepContentWrapper>
 
         {!isCompleted && (
-          <div className={`footer-container ${footerClassName}`}>
-            {footerNote ? <div className="footer-note">{footerNote}</div> : null}
-            <div className={`footer-nav ${currentStep !== 1 ? 'spread' : 'end'}`}>
+          <div className={`footer-container mt-[1rem] pt-[2rem] ${footerClassName}`}>
+            {footerNote ? <div className="footer-note mb-[12px] w-full [&_.onboard-error]:m-0">{footerNote}</div> : null}
+            <div className={`footer-nav flex w-full flex-wrap gap-[0.75rem] ${currentStep !== 1 ? 'spread justify-between' : 'end justify-end'}`}>
               {currentStep !== 1 && (
                 <button
                   type="button"
                   onClick={handleBack}
-                  className={`back-button ${currentStep === 1 ? 'inactive' : ''}`}
+                  className={`back-button cursor-pointer rounded-[0.375rem] border border-solid border-[#d1d5db] bg-white px-[1rem] py-[0.5rem] font-medium text-[#4b5563] transition-all duration-200 hover:bg-[#f9fafb] hover:text-[#1f2937] ${currentStep === 1 ? 'inactive pointer-events-none opacity-50' : ''}`}
                   {...backButtonProps}
                 >
                   {backButtonText}
@@ -123,7 +122,7 @@ export default function Stepper({
               <button
                 type="button"
                 onClick={isLastStep ? handleComplete : handleNext}
-                className="next-button"
+                className="next-button flex cursor-pointer items-center justify-center rounded-[0.375rem] border-0 bg-[#3b82f6] px-[1.25rem] py-[0.5rem] font-medium text-white transition-all duration-200 hover:bg-[#2563eb]"
                 {...nextButtonProps}
               >
                 {isLastStep ? completeButtonText : nextButtonText}
@@ -196,7 +195,7 @@ const stepVariants = {
 };
 
 export function Step({ children }) {
-  return <div className="step-default">{children}</div>;
+  return <div className="step-default w-full">{children}</div>;
 }
 
 function StepIndicator({ step, currentStep, onClickStep, disableStepIndicators }) {
@@ -207,7 +206,7 @@ function StepIndicator({ step, currentStep, onClickStep, disableStepIndicators }
   };
 
   return (
-    <motion.div onClick={handleClick} className="step-indicator" style={disableStepIndicators ? { pointerEvents: 'none' } : {}} animate={status} initial={false}>
+    <motion.div onClick={handleClick} className="step-indicator relative cursor-pointer [outline:none]" style={disableStepIndicators ? { pointerEvents: 'none' } : {}} animate={status} initial={false}>
       <motion.div
         variants={{
           inactive: { scale: 1, backgroundColor: '#e5e7eb', color: '#9ca3af' },
@@ -215,12 +214,12 @@ function StepIndicator({ step, currentStep, onClickStep, disableStepIndicators }
           complete: { scale: 1, backgroundColor: '#2ed6fd', color: '#ffffff' }
         }}
         transition={{ duration: 0.3 }}
-        className="step-indicator-inner"
+        className="step-indicator-inner flex h-[2.25rem] w-[2.25rem] items-center justify-center rounded-[9999px] font-semibold"
       >
         {status === 'complete' ? (
-          <CheckIcon className="check-icon" />
+          <CheckIcon className="check-icon h-[1.1rem] w-[1.1rem] text-white" />
         ) : (
-          <span className="step-number">{step}</span>
+          <span className="step-number text-[0.875rem]">{step}</span>
         )}
       </motion.div>
     </motion.div>
@@ -234,9 +233,9 @@ function StepConnector({ isComplete }) {
   };
 
   return (
-    <div className="step-connector bg-gray-200">
+    <div className="step-connector relative mx-[0.75rem] mb-0 mt-[1rem] h-[4px] flex-1 overflow-hidden rounded-[9999px] bg-gray-200">
       <motion.div
-        className="step-connector-inner"
+        className="step-connector-inner absolute left-0 top-0 h-full"
         variants={lineVariants}
         initial={false}
         animate={isComplete ? 'complete' : 'incomplete'}

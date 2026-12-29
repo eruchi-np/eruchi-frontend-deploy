@@ -54,23 +54,34 @@ const BalanceChip = forwardRef(function BalanceChip({ credits = 0, gold = 0, lig
     open ? "Details are open" : "Open details",
   ].join("");
 
+  const seg =
+    "inline-flex h-[34px] items-center gap-[5px] rounded-[17px] px-[8px] text-[14px] font-bold leading-none tabular-nums tracking-[-0.01em] transition-[background-color,color] duration-[400ms] [transition-timing-function:ease]";
+  const icon = "h-[16px] w-[16px] flex-none";
+
   return (
     <button
       ref={ref}
       type="button"
-      className={`gold-bal ${light ? "gold-bal-light" : "gold-bal-solid"}`}
+      className={`m-0 box-border inline-flex h-[44px] flex-none cursor-pointer items-center rounded-[22px] border-[1.5px] border-solid px-[2px] [font-family:Inter,'Helvetica_Neue',Helvetica,sans-serif] transition-[background-color,border-color,color] duration-300 [transition-timing-function:ease] focus-visible:[outline:2px_solid_#2563eb] focus-visible:outline-offset-2 ${
+        light
+          ? "border-[rgba(255,255,255,0.92)] bg-[rgba(12,21,32,0.3)] text-white backdrop-blur-[10px]"
+          : "border-[#d5deea] bg-[#f3f6fa] text-[#0c1520]"
+      }`}
       aria-label={label}
       aria-haspopup="dialog"
       aria-expanded={open}
       onClick={onOpen}
     >
-      <span className={`gold-bal-seg ${earned ? "is-earning" : ""}`}>
-        <CurrencyIcon kind="credits" size={16} />
+      <span className={`${seg} ${earned ? "bg-[rgba(46,253,212,0.95)] text-[#0c1520]" : ""}`}>
+        <CurrencyIcon kind="credits" size={16} className={icon} />
         <span>{formatAmount(shownCredits)}</span>
       </span>
-      <span className="gold-bal-dv" aria-hidden="true" />
-      <span className={`gold-bal-seg ${goldValue ? "" : "is-empty"}`}>
-        <CurrencyIcon kind="gold" size={16} />
+      <span
+        className={`h-[18px] w-px flex-none ${light ? "bg-[rgba(255,255,255,0.32)]" : "bg-[#d9e1ec]"}`}
+        aria-hidden="true"
+      />
+      <span className={seg}>
+        <CurrencyIcon kind="gold" size={16} className={`${icon}${goldValue ? "" : " opacity-40"}`} />
         <span>{formatAmount(goldValue)}</span>
       </span>
     </button>

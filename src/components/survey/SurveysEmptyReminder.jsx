@@ -1,3 +1,4 @@
+import { HOME_PILL_SM, HOME_PILL_NAVY } from "../homepage/homeShellStyles";
 import React, { useCallback, useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { sepSurveyAPI } from "../../services/api";
@@ -160,7 +161,7 @@ export default function SurveysEmptyReminder({ copyClassName = "" }) {
         <div className="mt-5">
           <button
             type="button"
-            className="home-pill home-pill-sm home-pill-navy inline-flex items-center justify-center gap-2 disabled:opacity-65"
+            className={`${HOME_PILL_SM} ${HOME_PILL_NAVY} gap-2 disabled:opacity-65`}
             disabled={busy}
             onClick={handleRemind}
           >

@@ -4,6 +4,20 @@ import { Eye, EyeOff } from 'lucide-react';
 import { brandAPI } from '../../services/api';
 import BrandAuthLayout from './BrandAuthLayout';
 import BrandGoogleButton from './BrandGoogleButton';
+import {
+  AUTH_ACTIONS,
+  AUTH_BTN_PRIMARY,
+  AUTH_FIELD,
+  AUTH_FORM,
+  AUTH_ERROR,
+  AUTH_INPUT,
+  AUTH_INPUT_PW,
+  AUTH_LABEL,
+  AUTH_LINK_FORGOT,
+  AUTH_OR,
+  PW_TOGGLE,
+  PW_WRAP,
+} from './ruchiStyles';
 import { identifyBrandClient, trackRuchi, RuchiEvents } from './ruchiAnalytics';
 
 export default function BrandLogin() {
@@ -66,11 +80,12 @@ export default function BrandLogin() {
         </>
       )}
     >
-      <form className="onboard-form" onSubmit={onSubmit}>
-        <div className="onboard-field">
-          <label htmlFor="brand-email">Email</label>
+      <form className={AUTH_FORM} onSubmit={onSubmit}>
+        <div className={AUTH_FIELD}>
+          <label htmlFor="brand-email" className={AUTH_LABEL}>Email</label>
           <input
             id="brand-email"
+            className={AUTH_INPUT}
             type="email"
             autoComplete="username"
             value={email}
@@ -79,11 +94,12 @@ export default function BrandLogin() {
             required
           />
         </div>
-        <div className="onboard-field">
-          <label htmlFor="brand-password">Password</label>
-          <div className="onboard-password-wrap">
+        <div className={AUTH_FIELD}>
+          <label htmlFor="brand-password" className={AUTH_LABEL}>Password</label>
+          <div className={PW_WRAP}>
             <input
               id="brand-password"
+              className={AUTH_INPUT_PW}
               type={showPassword ? 'text' : 'password'}
               autoComplete="current-password"
               value={password}
@@ -92,26 +108,26 @@ export default function BrandLogin() {
             />
             <button
               type="button"
-              className="onboard-password-toggle"
+              className={PW_TOGGLE}
               onClick={() => setShowPassword((value) => !value)}
               aria-label={showPassword ? 'Hide password' : 'Show password'}
             >
               {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
             </button>
           </div>
-          <Link to="/brand/forgot-password" className="ri-auth-link ri-auth-forgot">
+          <Link to="/brand/forgot-password" className={AUTH_LINK_FORGOT}>
             Forgot password?
           </Link>
         </div>
-        {error ? <p className="onboard-error" role="alert">{error}</p> : null}
-        <div className="onboard-actions">
-          <button type="submit" className="ri-auth-btn ri-auth-btn-primary" disabled={busy}>
+        {error ? <p className={AUTH_ERROR} role="alert">{error}</p> : null}
+        <div className={AUTH_ACTIONS}>
+          <button type="submit" className={`${AUTH_BTN_PRIMARY} w-full`} disabled={busy}>
             {busy ? 'Signing in…' : 'Sign in'}
           </button>
         </div>
       </form>
 
-      <div className="ri-auth-or" role="separator">
+      <div className={AUTH_OR} role="separator">
         <span>or</span>
       </div>
 

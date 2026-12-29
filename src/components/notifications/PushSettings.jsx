@@ -16,7 +16,8 @@ import {
 } from '../../utils/pushClient';
 import { healthSessionId, trackHealthEvent } from '../../utils/healthEvents';
 import { reportPushOptIn } from '../../utils/pushOptIn';
-import './pushPrompt.css';
+import { PILL_BLUE, PILL_LG, PILL_NAVY } from '../onboarding/onboardingStyles';
+import { SETTINGS_GLYPH } from './notificationStyles';
 
 /**
  * Profile push toggle — Android, accounts that can open Surveys.
@@ -132,25 +133,25 @@ export default function PushSettings() {
   return (
     <section
       id="push-notifications"
-      className="profile-section push-settings"
+      className="profile-section pb-[48px] pt-[8px]"
       aria-labelledby="push-notifications-title"
     >
-      <div className="profile-section-head">
-        <div className="profile-section-title">
-          <div className="push-settings-glyph" aria-hidden="true">
+      <div className="profile-section-head mb-[22px] flex items-start justify-between gap-[16px]">
+        <div className="profile-section-title flex items-start gap-[12px]">
+          <div className={SETTINGS_GLYPH} aria-hidden="true">
             {optedIn ? <Bell size={18} /> : <BellOff size={18} />}
           </div>
           <div>
-            <h2 id="push-notifications-title">Push notifications</h2>
-            <p>{help}</p>
+            <h2 id="push-notifications-title" className="m-0 text-[clamp(22px,2.4vw,28px)] font-bold tracking-[-0.03em] text-[#0c1520]">Push notifications</h2>
+            <p className="mb-0 mt-[4px] text-[13px] text-[#8a8f96]">{help}</p>
           </div>
         </div>
       </div>
 
-      <div className="profile-section-cta">
+      <div className="profile-section-cta mt-[22px] flex justify-center">
         <button
           type="button"
-          className={`home-pill home-pill-lg ${optedIn ? 'home-pill-blue' : 'home-pill-navy'}`}
+          className={`${PILL_LG} ${optedIn ? PILL_BLUE : PILL_NAVY}`}
           onClick={onToggle}
           disabled={busy || unavailable || blocked}
         >

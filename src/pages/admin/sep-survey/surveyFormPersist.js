@@ -15,6 +15,8 @@ import {
   withStableQuestionIds,
 } from '../../../utils/surveyVariables';
 
+import { countActiveTargetFilters } from './targetFilterUtils';
+
 export const snapshotForm = (formData) => JSON.stringify(formData);
 
 const optionTexts = (options) =>
@@ -27,10 +29,7 @@ export const validateSurveyForm = (
   formData,
   { asDraft, isSprint, sprintDay, needsPublicWindow, silent = false }
 ) => {
-  const fail = (message) => {
-    if (silent) return { ok: false };
-    return { ok: false, message };
-  };
+  const fail = (message) => ({ ok: false, message });
 
   const trimmedTitle = formData.title.trim();
   const trimmedDesc = formData.description.trim();
@@ -82,7 +81,26 @@ export const validateSurveyForm = (
 
   if (
     !isSprint
+    && formData.kind === 'merchant_feedback'
+    && !asDraft
+    && !String(formData.merchantBusinessId || '').trim()
+  ) {
+    return fail('Select a merchant for this feedback form');
+  }
+
+  const filterMode = formData.visibility === 'targeted'
+    && formData.kind !== 'merchant_feedback'
+    && formData.targetMode === 'filters';
+
+  if (!isSprint && filterMode && status === 'published' && countActiveTargetFilters(formData.targetFilters) === 0) {
+    return fail('Add at least one filter before publishing a filter-targeted survey');
+  }
+
+  if (
+    !isSprint
+    && !filterMode
     && formData.visibility === 'targeted'
+    && formData.kind !== 'merchant_feedback'
     && (!formData.validityDays || Number(formData.validityDays) < 1)
   ) {
     return fail('Validity days must be at least 1');
@@ -90,6 +108,7 @@ export const validateSurveyForm = (
 
   if (
     !isSprint
+    && !filterMode
     && formData.visibility === 'targeted'
     && status === 'published'
     && formData.clusterIds.length > 0

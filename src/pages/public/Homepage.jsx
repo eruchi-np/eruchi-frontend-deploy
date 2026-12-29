@@ -21,8 +21,20 @@ import opinionsLogo from "../../assets/home/features/opinions.png";
 import creditsLogo from "../../assets/home/features/credits.png";
 import rewardsLogo from "../../assets/home/features/rewards.png";
 import trustedLogo from "../../assets/home/features/trusted.png";
-import "../../components/homepage/homepage.css";
-import "../../components/shop/shop.css";
+
+const PILL =
+  "home-pill inline-flex cursor-pointer appearance-none items-center justify-center rounded-[999px] border-0 text-[12px] font-bold uppercase leading-none tracking-[0.12em] no-underline transition-[transform,box-shadow,background-color,color] duration-[250ms] [text-decoration:none!important] [transition-timing-function:ease] hover:-translate-y-px active:translate-y-0 active:scale-[0.98] disabled:translate-y-0 disabled:scale-100 disabled:cursor-default disabled:bg-[#e6e8eb] disabled:text-[#8b939c] disabled:shadow-none";
+const PILL_SM = `${PILL} home-pill-sm h-[42px] px-[22px]`;
+const PILL_LG = `${PILL} home-pill-lg h-[50px] px-[28px]`;
+const PILL_WHITE = "home-pill-white bg-white text-[#0c1520] [box-shadow:0_8px_24px_rgba(12,21,32,0.12)]";
+const PILL_BLUE =
+  "home-pill-blue bg-[#3399ff] text-[#0c1520] hover:shadow-[0_10px_24px_rgba(51,153,255,0.28)]";
+const PILL_TURQUOISE =
+  "home-pill-turquoise bg-[#2efdd4] text-[#0c1520] hover:shadow-[0_10px_24px_rgba(46,253,212,0.28)]";
+
+const SECTION = "home-section mx-auto max-w-[1180px]";
+const HEADING =
+  "m-0 text-[clamp(32px,4vw,52px)] font-bold leading-[1.12] tracking-[-0.038em] text-[#0c1520]";
 
 function mapDiscoverCard(card) {
   return {
@@ -211,34 +223,45 @@ export default function Homepage() {
   };
 
   return (
-    <div className="home-page" ref={pageRef}>
-      <div className="home-stage">
-        <div className="home-hero-pin">
-          <section className="home-hero" style={{ "--sky": `url(${skyBg})` }}>
-            <div className="home-hero-sky" aria-hidden="true" />
-            <div className="home-hero-motion">
-              <div className="home-hero-copy">
-                <h1>
-                  <span className="home-line">You share the opinion.</span>
-                  <span className="home-line">
-                    We spread the <em>reward.</em>
+    <div
+      className="home-page bg-white text-[#0c1520] [--icon:#c9cdd1] [--lime:#c8f53a] [--muted:#8a8f96] [--navy:#0c1520] [font-family:Inter,'Helvetica_Neue',Helvetica,sans-serif] [-moz-osx-font-smoothing:grayscale] [-webkit-font-smoothing:antialiased]"
+      ref={pageRef}
+    >
+      <div className="home-stage relative">
+        <div className="home-hero-pin sticky top-0 z-0 h-[calc(100dvh-var(--home-sheet-peek))] [--home-sheet-peek:0px] max-[1024px]:[--home-sheet-peek:calc(5.25rem_+_env(safe-area-inset-bottom,_0px)_+_56px)]">
+          <section
+            className="home-hero relative isolate flex h-full max-h-none min-h-full flex-col items-center justify-center overflow-hidden bg-[#16365c] px-[24px] pb-[80px] pt-[108px] after:pointer-events-none after:absolute after:inset-0 after:z-0 after:content-[''] after:[background:linear-gradient(180deg,rgba(8,30,60,0.18)_0%,rgba(8,30,60,0.08)_40%,rgba(8,30,60,0.28)_100%)] max-[640px]:px-[20px] max-[640px]:pb-[72px] max-[640px]:pt-[96px]"
+            style={{ "--sky": `url(${skyBg})` }}
+          >
+            <div
+              className="home-hero-sky absolute inset-[-8%] z-0 origin-center bg-cover [background-image:var(--sky)] [background-position:center_18%] motion-reduce:[transform:none!important]"
+              aria-hidden="true"
+            />
+            <div className="home-hero-motion relative z-[1] motion-reduce:[transform:none!important]">
+              <div className="home-hero-copy relative z-[1] max-w-[820px] text-center">
+                <h1 className="m-0 mb-[18px] text-[clamp(34px,5.2vw,62px)] font-bold leading-[1.12] tracking-[-0.038em] text-white">
+                  <span className="home-line block">You share the opinion.</span>
+                  <span className="home-line block">
+                    We spread the <em className="font-semibold italic text-[#2efdd4]">reward.</em>
                   </span>
                 </h1>
-                <p className="home-hero-sub">
+                <p className="home-hero-sub mx-auto mb-[28px] mt-0 max-w-[560px] text-[clamp(13px,1.15vw,16px)] font-normal leading-[1.55] text-[rgba(255,255,255,0.92)]">
                   Fill short surveys or polls daily for Ruchi Credits that are directly redeemable for
                   exciting rewards!{" "}
-                  <Link to="/faqs">Learn More</Link>
+                  <Link to="/faqs" className="text-inherit underline [text-underline-offset:3px]">
+                    Learn More
+                  </Link>
                 </p>
-                <div className="home-hero-ctas">
-                  <button type="button" className="home-pill home-pill-lg home-pill-turquoise" onClick={goRewards}>
+                <div className="home-hero-ctas flex items-center justify-center gap-[12px]">
+                  <button type="button" className={`${PILL_LG} ${PILL_TURQUOISE}`} onClick={goRewards}>
                     Rewards
                   </button>
                   {isLoggedIn ? (
-                    <button type="button" className="home-pill home-pill-lg home-pill-white" onClick={goSurveys}>
+                    <button type="button" className={`${PILL_LG} ${PILL_WHITE}`} onClick={goSurveys}>
                       Surveys
                     </button>
                   ) : (
-                    <button type="button" className="home-pill home-pill-lg home-pill-white" onClick={goStarted}>
+                    <button type="button" className={`${PILL_LG} ${PILL_WHITE}`} onClick={goStarted}>
                       Get Started
                     </button>
                   )}
@@ -254,9 +277,9 @@ export default function Homepage() {
           </section>
         </div>
 
-        <div className="home-sheet">
+        <div className="home-sheet relative z-[2] mt-0 rounded-t-[88px] bg-white pt-[56px] max-[1024px]:rounded-t-[56px]">
         {isLoggedIn ? (
-          <section className="home-section home-logged-block">
+          <section className={`${SECTION} home-logged-block flex flex-col gap-[28px] px-[28px] pt-[8px]`}>
             <GoalPanel
               goal={goal}
               ended={ended}
@@ -284,28 +307,28 @@ export default function Homepage() {
               action={goal && !goal.unlocked ? (
                 <button
                   type="button"
-                  className="home-pill home-pill-sm home-pill-white"
+                  className={`${PILL_SM} ${PILL_WHITE}`}
                   onClick={() => navigate("/standalone-surveys", { state: { scrollToCatalog: true } })}
                 >
                   Find a survey
                 </button>
               ) : !goal && !ended && !(isGoalFlow(user) && !user?.firstGoalSet) ? (
-                <button type="button" className="home-pill home-pill-sm home-pill-blue" onClick={() => navigate("/goal")}>
+                <button type="button" className={`${PILL_SM} ${PILL_BLUE}`} onClick={() => navigate("/goal")}>
                   Pick my goal
                 </button>
               ) : null}
             />
             {nextSurvey ? (
-              <div className="home-next-survey">
-                <div className="shop-title-row">
-                  <span className="shop-dots" aria-hidden="true">
+              <div className="home-next-survey flex w-full flex-col items-stretch gap-[14px]">
+                <div className="shop-title-row flex items-center gap-[14px]">
+                  <span className="shop-dots grid shrink-0 grid-cols-[repeat(4,6px)] gap-[4px]" aria-hidden="true">
                     {Array.from({ length: 16 }, (_, i) => (
-                      <i key={i} style={{ "--i": i }} />
+                      <i key={i} className="h-[6px] w-[6px] rounded-[50%] bg-[#16365c] [transform-origin:center]" style={{ "--i": i }} />
                     ))}
                   </span>
-                  <h2>Your next survey</h2>
+                  <h2 className="m-0 text-[28px] font-bold tracking-[-0.03em] text-[#0c1520]">Your next survey</h2>
                 </div>
-                <div className="surveys-list">
+                <div className="surveys-list flex w-full flex-col gap-[4px]">
                   <SurveyRow
                     survey={nextSurvey}
                     actionLabel="Start"
@@ -317,12 +340,12 @@ export default function Homepage() {
           </section>
         ) : null}
         {isLoggedIn && user?.referralCode && (
-          <section className="home-section home-referral-slot">
-            <div className="home-referral">
+          <section className={`${SECTION} home-referral-slot relative z-[3] px-[28px] pb-[4px]`}>
+            <div className="home-referral relative z-[3] flex items-center justify-between gap-[16px] rounded-[20px] border-[1.5px] border-[#e4e8ee] bg-white px-[20px] py-[18px] max-[640px]:flex-col max-[640px]:items-start">
               <div>
-                <p className="home-referral-kicker">Refer your friends and earn more <b>Ruchi Credits</b></p>
-                <p className="home-referral-code">{user.referralCode}</p>
-                <p className="home-referral-note">
+                <p className="home-referral-kicker m-0 text-[11px] font-bold uppercase tracking-[0.14em] text-[#8a8f96]">Refer your friends and earn more <b>Ruchi Credits</b></p>
+                <p className="home-referral-code mb-0 mt-[4px] text-[28px] font-bold tracking-[0.18em] text-[#0c1520]">{user.referralCode}</p>
+                <p className="home-referral-note mb-0 mt-[6px] max-w-[520px] text-[13px] leading-[1.45] text-[#8a8f96]">
                   {`${user.referralsCompleted || 0} of ${user.referralsMax || 5} people referred.`}
                   {user.nextReferralCredits
                     ? ` Next referral pays ${user.nextReferralCredits} credits. Each refers earns you more credits`
@@ -335,27 +358,31 @@ export default function Homepage() {
                     : ""}
                 </p>
               </div>
-              <button type="button" className="home-referral-btn" onClick={copyReferral}>
+              <button
+                type="button"
+                className="home-referral-btn inline-flex h-[44px] shrink-0 cursor-pointer items-center justify-center gap-[8px] rounded-[999px] border-[1.5px] border-[#d8dde3] bg-white px-[22px] text-[12px] font-bold uppercase tracking-[0.12em] text-[#0c1520] hover:-translate-y-px"
+                onClick={copyReferral}
+              >
                 <Copy size={14} />
                 Copy invite link
               </button>
             </div>
           </section>
         )}
-        {!isLoggedIn ? <section className="home-section home-meet" id="meet">
+        {!isLoggedIn ? <section className={`${SECTION} home-meet grid grid-cols-[minmax(240px,0.9fr)_1.1fr] items-center gap-[64px] overflow-visible px-[28px] pb-[40px] pt-[72px] max-[1024px]:grid-cols-1 max-[1024px]:gap-[36px]`} id="meet">
           <HomeDots />
 
           <div className="home-meet-copy">
-            <p>
+            <p className="mb-[22px] mt-0 max-w-[460px] text-[15px] font-normal leading-[1.7] text-[#8a8f96]">
               eRuchi is a community of everyday people sharing honest feedback with the brands
               around them. Short surveys. Real rewards. A better way to spend your opinions.
             </p>
-            <h2>Meet your new favourite rewards platform</h2>
+            <h2 className={HEADING}>Meet your new favourite rewards platform</h2>
           </div>
         </section> : null}
 
-        {!isLoggedIn ? <section className="home-section home-features">
-          <div className="home-feature-col">
+        {!isLoggedIn ? <section className={`${SECTION} home-features grid grid-cols-[1fr_auto_1fr] items-center gap-[36px] pb-[96px] pt-[36px] max-[1024px]:grid-cols-1 max-[1024px]:gap-[36px]`}>
+          <div className="home-feature-col flex flex-col gap-[72px]">
             <Feature
               icon={opinionsLogo}
               title="Share Your Opinions"
@@ -370,7 +397,7 @@ export default function Homepage() {
 
           <HomeBlob />
 
-          <div className="home-feature-col">
+          <div className="home-feature-col flex flex-col gap-[72px]">
             <Feature
               icon={creditsLogo}
               title="Earn Ruchi Credits"
@@ -384,21 +411,31 @@ export default function Homepage() {
           </div>
         </section> : null}
 
-        <section className="home-section home-discover">
-          <div className="home-discover-head">
-            <h2>
-              Discover what everyone is <em>redeeming</em>
+        <section className={`${SECTION} home-discover pb-[88px] pt-[24px]`}>
+          <div className="home-discover-head relative mb-[36px] text-center">
+            <h2 className={HEADING}>
+              Discover what everyone is <em className="font-semibold italic">redeeming</em>
             </h2>
-            <p>
+            <p className="mx-auto mb-0 mt-[12px] max-w-[420px] text-[14px] leading-[1.6] text-[#8a8f96]">
               Don&apos;t let those credits sit idle. See what the community is redeeming and grab it
               before it&apos;s gone.
             </p>
             {rewards.length > 0 && (
-              <div className="home-arrows">
-                <button type="button" className="home-arrow" aria-label="Previous rewards" onClick={() => scrollCarousel(-1)}>
+              <div className="home-arrows flex gap-[8px] max-[1024px]:mt-[16px] max-[1024px]:justify-center min-[1025px]:absolute min-[1025px]:right-0 min-[1025px]:top-[8px]">
+                <button
+                  type="button"
+                  className="home-arrow inline-flex h-[36px] w-[36px] cursor-pointer items-center justify-center rounded-[8px] border-0 bg-[#eceff2] text-[#9aa1a8] transition-[background-color,color,transform] duration-200 [transition-timing-function:ease] hover:bg-[#e2e6ea] hover:text-[#0c1520]"
+                  aria-label="Previous rewards"
+                  onClick={() => scrollCarousel(-1)}
+                >
                   <ChevronLeft size={18} />
                 </button>
-                <button type="button" className="home-arrow" aria-label="Next rewards" onClick={() => scrollCarousel(1)}>
+                <button
+                  type="button"
+                  className="home-arrow inline-flex h-[36px] w-[36px] cursor-pointer items-center justify-center rounded-[8px] border-0 bg-[#eceff2] text-[#9aa1a8] transition-[background-color,color,transform] duration-200 [transition-timing-function:ease] hover:bg-[#e2e6ea] hover:text-[#0c1520]"
+                  aria-label="Next rewards"
+                  onClick={() => scrollCarousel(1)}
+                >
                   <ChevronRight size={18} />
                 </button>
               </div>
@@ -406,7 +443,10 @@ export default function Homepage() {
           </div>
 
           {rewards.length > 0 ? (
-          <div className="home-carousel" ref={scrollerRef}>
+          <div
+            className="home-carousel flex snap-x snap-mandatory gap-[16px] overflow-x-auto scroll-smooth pb-[8px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            ref={scrollerRef}
+          >
             {rewards.map((card) => {
               const expanded = activeReward === card.id;
               const needed = Number(card.creditsRequired) || 0;
@@ -414,7 +454,11 @@ export default function Homepage() {
               return (
                 <article
                   key={card.id}
-                  className={`home-card ${expanded ? "is-wide" : ""}`}
+                  className={
+                    expanded
+                      ? "home-card is-wide group relative isolate h-[320px] w-[min(620px,52vw)] min-w-[380px] shrink-0 cursor-pointer snap-start overflow-hidden rounded-[22px] bg-[#ddd] transition-[width,min-width] duration-[550ms] [transition-timing-function:cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none max-[1024px]:w-[78vw] max-[1024px]:min-w-[240px] max-[640px]:h-[280px]"
+                      : "home-card group relative isolate h-[320px] w-[168px] min-w-[168px] shrink-0 cursor-pointer snap-start overflow-hidden rounded-[22px] bg-[#ddd] transition-[width,min-width] duration-[550ms] [transition-timing-function:cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none max-[640px]:h-[280px] max-[640px]:w-[140px] max-[640px]:min-w-[140px]"
+                  }
                   onClick={() => openPoster(card)}
                   onMouseEnter={() => setActiveReward(card.id)}
                   onFocus={() => setActiveReward(card.id)}
@@ -427,15 +471,41 @@ export default function Homepage() {
                   role="button"
                   tabIndex={0}
                 >
-                  <img src={card.image} alt={card.title} />
-                  <div className="home-card-overlay" />
-                  <div className="home-card-foot">
-                    <div className="home-card-copy">
-                      <strong>{card.title}</strong>
-                      <span>{card.venue}</span>
+                  <img
+                    src={card.image}
+                    alt={card.title}
+                    className={
+                      expanded
+                        ? "block h-full w-full object-cover object-[50%_28%] scale-[1.02] transition-transform duration-[600ms] [transition-timing-function:ease]"
+                        : "block h-full w-full object-cover transition-transform duration-[600ms] [transition-timing-function:ease]"
+                    }
+                  />
+                  <div
+                    className={
+                      expanded
+                        ? "home-card-overlay pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.05)_30%,rgba(0,0,0,0.55)_100%)] opacity-100 transition-opacity duration-[350ms] [transition-timing-function:ease]"
+                        : "home-card-overlay pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.05)_30%,rgba(0,0,0,0.55)_100%)] opacity-0 transition-opacity duration-[350ms] [transition-timing-function:ease]"
+                    }
+                  />
+                  <div
+                    className={
+                      expanded
+                        ? "home-card-foot pointer-events-none absolute bottom-[16px] left-[16px] right-[16px] z-[1] flex items-end justify-between gap-[12px] opacity-100 transition-opacity duration-[350ms] [transition-timing-function:ease] max-[1024px]:flex-col max-[1024px]:items-stretch"
+                        : "home-card-foot pointer-events-none absolute bottom-[16px] left-[16px] right-[16px] z-[1] flex items-end justify-between gap-[12px] opacity-0 transition-opacity duration-[350ms] [transition-timing-function:ease]"
+                    }
+                  >
+                    <div className="home-card-copy relative z-[1] min-w-0 flex-1 text-white">
+                      <strong className="mb-[4px] block text-[22px] font-bold tracking-[-0.03em]">{card.title}</strong>
+                      <span className="text-[13px] opacity-90">{card.venue}</span>
                     </div>
                     {showRing && (
-                      <div className="home-credit-ring">
+                      <div
+                        className={
+                          expanded
+                            ? "home-credit-ring relative z-[1] ml-auto flex h-auto w-auto flex-row items-center gap-[10px] rounded-[22px] bg-[rgba(12,21,32,0.42)] py-[10px] pl-[10px] pr-[14px] backdrop-blur-[8px] max-[1024px]:max-w-none max-[1024px]:self-end"
+                            : "home-credit-ring relative z-[1] ml-auto flex h-auto w-auto flex-row items-center gap-[10px] rounded-[22px] bg-[rgba(12,21,32,0.42)] py-[10px] pl-[10px] pr-[14px] backdrop-blur-[8px]"
+                        }
+                      >
                         <CreditRing earned={credits} needed={needed} />
                         <CreditRingLabel credits={credits} needed={needed} />
                       </div>
@@ -446,18 +516,18 @@ export default function Homepage() {
             })}
           </div>
           ) : discoverState !== "loading" ? (
-            <p className="home-discover-empty">
+            <p className="home-discover-empty m-0 text-center text-[14px] leading-[1.6] text-[#8a8f96]">
               {discoverState === "error"
                 ? "Rewards could not be loaded. Refresh the page to try again."
                 : "Partner rewards show up here once a store has a poster and a live offer."}
             </p>
           ) : null}
 
-          <div className="home-carousel-ui">
+          <div className="home-carousel-ui mt-[28px] flex flex-col items-center gap-[28px]">
             {rewards.length > 0 && (
-              <div className="home-scroll-track" aria-hidden="true">
+              <div className="home-scroll-track relative h-[4px] w-[min(280px,50%)] overflow-hidden rounded-[999px] bg-[#e6e8eb]" aria-hidden="true">
                 <span
-                  className="home-scroll-thumb"
+                  className="home-scroll-thumb absolute top-0 h-full rounded-[999px] bg-[#0c1520] transition-[left] duration-[120ms] [transition-timing-function:linear]"
                   style={{
                     width: `${thumbW}%`,
                     left: `${scrollPct * (100 - thumbW)}%`,
@@ -465,7 +535,7 @@ export default function Homepage() {
                 />
               </div>
             )}
-            <button type="button" className="home-pill home-pill-lg home-pill-blue" onClick={goRewards}>
+            <button type="button" className={`${PILL_LG} ${PILL_BLUE}`} onClick={goRewards}>
               View All Rewards
             </button>
           </div>
@@ -501,13 +571,13 @@ export default function Homepage() {
 
 function Feature({ icon, title, body }) {
   return (
-    <div className="home-feature">
-      <div className="home-feature-icon">
-        <img src={icon} alt="" />
+    <div className="home-feature flex flex-col items-center gap-[12px] text-center">
+      <div className="home-feature-icon h-[56px] w-[56px] shrink-0">
+        <img src={icon} alt="" className="block h-full w-full object-contain" />
       </div>
       <div>
-        <h3>{title}</h3>
-        <p>{body}</p>
+        <h3 className="mb-[8px] mt-0 text-[18px] font-bold tracking-[-0.02em]">{title}</h3>
+        <p className="mx-auto my-0 max-w-[240px] text-[13.5px] leading-[1.6] text-[#8a8f96]">{body}</p>
       </div>
     </div>
   );
@@ -515,11 +585,11 @@ function Feature({ icon, title, body }) {
 
 function CreditRingLabel({ credits, needed }) {
   return (
-    <div className="home-credit-label" aria-label={`${credits} out of ${needed} credits`}>
-      <b>
+    <div className="home-credit-label relative z-[1] max-w-none text-left leading-[1.15] text-white" aria-label={`${credits} out of ${needed} credits`}>
+      <b className="block whitespace-nowrap text-[14px] font-bold tracking-[-0.02em]">
         {credits} out of {needed}
       </b>
-      <small>credits</small>
+      <small className="text-[11px] opacity-85">credits</small>
     </div>
   );
 }
@@ -529,7 +599,7 @@ function CreditRing({ earned, needed }) {
   const c = 2 * Math.PI * r;
   const pct = needed > 0 ? Math.min(1, Math.max(0, earned) / needed) : 0;
   return (
-    <svg viewBox="0 0 88 88" fill="none">
+    <svg viewBox="0 0 88 88" fill="none" className="relative h-[54px] w-[54px] flex-[0_0_54px]">
       <circle cx="44" cy="44" r={r} stroke="rgba(255,255,255,0.22)" strokeWidth="6" />
       <circle
         cx="44"

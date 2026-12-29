@@ -6,7 +6,8 @@ import toast from 'react-hot-toast';
 import { PROFILE_COMPLETION_3_CREDITS } from '../../utils/onboardingCredits';
 import { additionalProfileSchema, parseStep } from '../../utils/onboardingSchemas';
 import ConfirmSame, { hasSavedValue, valuesMatch } from './ConfirmSame';
-import '../onboarding/onboarding.css';
+import { ONBOARD_CARD, ONBOARD_KICKER, ONBOARD_COPY, ONBOARD_STEP_COPY, ONBOARD_STEP_H2, ONBOARD_ERROR, ONBOARD_ACTIONS, ONBOARD_FORM, ONBOARD_LABEL, ONBOARD_INPUT, ONBOARD_INPUT_ERR, ONBOARD_STEP_META, ONBOARD_PROGRESS, ONBOARD_PILLS, ONBOARD_PILL_OFF, ONBOARD_PILL_ON, ONBOARD_CHECK_OFF, ONBOARD_CHECK_ON, ONBOARD_FOLLOWUP, TITLE, TAB_ON, TAB_OFF } from "../onboarding/onboardingStyles";
+import { HOME_PILL, HOME_PILL_SM, HOME_PILL_LG, HOME_PILL_LIME, HOME_PILL_BLUE, HOME_PILL_GHOST, HOME_PILL_NAVY } from "../homepage/homeShellStyles";
 import { trackOnboardingError, trackOnboardingSubmit, trackOnboardingView } from '../../utils/healthEvents';
 
 const QUESTIONS = [
@@ -53,10 +54,10 @@ const OptionPill = ({ label, selected, onClick, multi }) => (
   <button
     type="button"
     onClick={onClick}
-    className={`onboard-pill ${selected ? 'is-on' : ''}`}
+    className={selected ? ONBOARD_PILL_ON : ONBOARD_PILL_OFF}
   >
     {multi && (
-      <span className="onboard-check">
+      <span className={selected ? ONBOARD_CHECK_ON : ONBOARD_CHECK_OFF}>
         {selected && <Check className="w-3 h-3" />}
       </span>
     )}
@@ -195,7 +196,7 @@ const AdditionalProfileSurvey = ({ onComplete, mode = 'registration' }) => {
   };
 
   if (seedState === 'loading') {
-    return <p className="onboard-copy">Loading your current answers...</p>;
+    return <p className={ONBOARD_COPY}>Loading your current answers...</p>;
   }
 
   return (
@@ -208,7 +209,7 @@ const AdditionalProfileSurvey = ({ onComplete, mode = 'registration' }) => {
               <p className="text-sm text-[var(--muted)] mt-0.5">{question.helper}</p>
             )}
 
-            <div className="onboard-pills">
+            <div className={ONBOARD_PILLS}>
               {question.options.map((option) => {
                 const isMulti = question.type === 'multi';
                 const selected = isMulti
@@ -230,7 +231,7 @@ const AdditionalProfileSurvey = ({ onComplete, mode = 'registration' }) => {
                 );
               })}
             </div>
-            {errors[question.id] && <p className="onboard-error">{errors[question.id]}</p>}
+            {errors[question.id] && <p className={ONBOARD_ERROR}>{errors[question.id]}</p>}
             <ConfirmSame
               saved={saved?.[question.id]}
               value={formData[question.id]}
@@ -246,15 +247,15 @@ const AdditionalProfileSurvey = ({ onComplete, mode = 'registration' }) => {
       </div>
 
       {submitError && (
-        <p ref={errorRef} className="onboard-error mt-6" role="alert">{submitError}</p>
+        <p ref={errorRef} className={`${ONBOARD_ERROR} mt-6`} role="alert">{submitError}</p>
       )}
 
-      <div className="onboard-actions mt-10 pt-6 border-t border-[#eef1f4]">
+      <div className={`${ONBOARD_ACTIONS} mt-10 pt-6 border-t border-[#eef1f4]`}>
         <button
           type="button"
           onClick={handleSubmit}
           disabled={submitting}
-          className="home-pill home-pill-lg home-pill-lime"
+          className={`${HOME_PILL_LG} ${HOME_PILL_LIME}`}
         >
           {submitting ? 'Saving...' : isRefresh ? 'Submit' : 'Claim your credits'}
         </button>

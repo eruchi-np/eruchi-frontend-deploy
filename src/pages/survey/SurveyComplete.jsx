@@ -13,14 +13,46 @@ import CreditArc from "./surveyComplete/CreditArc.jsx";
 import StreakChip from "./surveyComplete/StreakChip.jsx";
 import useSurveyCompleteOffers from "./surveyComplete/useSurveyCompleteOffers.js";
 import SurveysEmptyReminder from "../../components/survey/SurveysEmptyReminder.jsx";
-import "../../components/homepage/homepage.css";
-import "../../components/shop/shop.css";
+import {
+  BONUS_CELL,
+  BONUS_COPY,
+  BONUS_H2,
+  BONUS_LABEL,
+  BONUS_ROW,
+  BONUS_VALUE,
+  CATALOG,
+  DOT,
+  DOTS,
+  FIRST_H2,
+  HEAD,
+  HEADING,
+  HEAD_COPY,
+  HERO_FIRST,
+  HERO_FIRST_COPY,
+  HERO_FIRST_H1,
+  HERO_FIRST_P,
+  HERO_STD,
+  HERO_STD_COPY,
+  HERO_STD_H1,
+  HERO_STD_MAIN,
+  HERO_STD_P,
+  HERO_STD_TOP,
+  PILL_GHOST_SM,
+  PILL_NAVY_SM,
+  REC_COPY,
+  REC_GRID,
+  STATUS,
+  STATUS_H3,
+  STATUS_P,
+  TITLE_ROW,
+} from "./surveyComplete/completeStyles.js";
+import { HOME_PAGE, HOME_STAGE, HOME_PIN, HOME_HERO, HOME_SKY, HOME_MOTION, HOME_SHEET } from "../../components/homepage/homeShellStyles";
 
 function ShopDots() {
   return (
-    <span className="shop-dots" aria-hidden="true">
+    <span className={DOTS} aria-hidden="true">
       {Array.from({ length: 16 }, (_, i) => (
-        <i key={i} style={{ "--i": i }} />
+        <i key={i} className={DOT} style={{ "--i": i }} />
       ))}
     </span>
   );
@@ -122,34 +154,39 @@ export default function SurveyComplete() {
       ? ` (including a ${completion.streakBonus} Ruchi Credit streak bonus)`
       : "";
 
+  // The hero sky is taller for the first survey. Values come from the old
+  // `.survey-complete-page .home-hero-pin` rules.
+  const heroPin = firstSurvey
+    ? "![--home-sheet-peek:min(34vh,300px)] max-[1024px]:![--home-sheet-peek:calc(30vh_+_env(safe-area-inset-bottom,_0px)_+_56px)]"
+    : "![--home-sheet-peek:min(30vh,260px)] max-[1024px]:![--home-sheet-peek:calc(18vh_+_env(safe-area-inset-bottom,_0px)_+_56px)]";
+  const heroSection = firstSurvey
+    ? "max-[1024px]:!justify-center max-[1024px]:!pb-[12px] max-[1024px]:!pt-[calc(72px+env(safe-area-inset-top,0px))]"
+    : "max-[1024px]:!justify-start max-[1024px]:!pt-[calc(72px+env(safe-area-inset-top,0px))]";
+
   return (
-    <div
-      className={`home-page shop-page survey-complete-page${
-        firstSurvey ? "" : " is-standard"
-      }`}
-    >
-      <div className="home-stage">
-        <div className="home-hero-pin">
+    <div className={`${HOME_PAGE} min-h-screen`}>
+      <div className={HOME_STAGE}>
+        <div className={`${HOME_PIN} ${heroPin}`}>
           <section
-            className="home-hero shop-hero"
+            className={`${HOME_HERO} ${heroSection}`}
             style={{ "--sky": `url(${skyBg})` }}
           >
-            <div className="home-hero-sky" aria-hidden="true" />
-            <div className="home-hero-motion shop-hero-motion">
+            <div className={HOME_SKY} aria-hidden="true" />
+            <div className={`${HOME_MOTION} w-full max-w-[1180px]`}>
               {firstSurvey ? (
-                <div className="shop-hero-inner survey-complete-hero">
-                  <CreditArc amount={earned} variant="earned" />
-                  <div className="shop-hero-copy">
-                    <h1>
-                      <span className="shop-hero-line-wrap">
-                        <span className="shop-hero-line">
+                <div className={HERO_FIRST}>
+                  <CreditArc amount={earned} variant="earned" size="hero" />
+                  <div className={HERO_FIRST_COPY}>
+                    <h1 className={HERO_FIRST_H1}>
+                      <span className="block overflow-hidden">
+                        <span className="block">
                           {profileFirst
                             ? `Profile done, ${firstName}.`
                             : `That's your first, ${firstName}.`}
                         </span>
                       </span>
                     </h1>
-                    <p>
+                    <p className={HERO_FIRST_P}>
                       {credits.toLocaleString()} Ruchi Credits are in your balance.
                       {earned > 0 ? ` (+${earned} from this survey)` : ""}
                     </p>
@@ -161,17 +198,17 @@ export default function SurveyComplete() {
                   />
                 </div>
               ) : (
-                <div className="shop-hero-inner survey-complete-standard">
-                  <div className="survey-complete-standard-main">
-                    <div className="survey-complete-standard-top">
-                      <CreditArc amount={earned} variant="earned" />
-                      <div className="shop-hero-copy">
-                        <h1>
-                          <span className="shop-hero-line-wrap">
-                            <span className="shop-hero-line">Survey complete</span>
+                <div className={HERO_STD}>
+                  <div className={HERO_STD_MAIN}>
+                    <div className={HERO_STD_TOP}>
+                      <CreditArc amount={earned} variant="earned" size="standard" />
+                      <div className={HERO_STD_COPY}>
+                        <h1 className={HERO_STD_H1}>
+                          <span className="block overflow-hidden">
+                            <span className="block">Survey complete</span>
                           </span>
                         </h1>
-                        <p>
+                        <p className={HERO_STD_P}>
                           Thanks, your answers are in. {credits.toLocaleString()} Ruchi Credits are now in your balance
                           {earned > 0 ? ` (+${earned} earned)` : ""}
                           {bonusNote}.
@@ -202,20 +239,20 @@ export default function SurveyComplete() {
           </section>
         </div>
 
-        <div className="home-sheet shop-sheet">
-          <div className="shop-catalog">
+        <div className={`${HOME_SHEET} !px-0 !py-[8px]`}>
+          <div className={CATALOG}>
             {firstSurvey ? (
               <section className="mb-8">
-                <h2>Streak bonuses</h2>
-                <p className="shop-head-copy">
+                <h2 className={BONUS_H2}>Streak bonuses</h2>
+                <p className={BONUS_COPY}>
                   {profileFirst
                     ? "Your streak can start today. Take a survey from Available Surveys to begin."
                     : "Your first bonus comes on day 7, then on day 15 and day 30."}
                 </p>
-                <div className="goal-bonus-row">
-                  <div><i>Day 7</i><b>+35</b><span>Ruchi Credits</span></div>
-                  <div><i>Day 15</i><b>+50</b><span>Ruchi Credits</span></div>
-                  <div><i>Day 30</i><b>+110</b><span>Ruchi Credits</span></div>
+                <div className={BONUS_ROW}>
+                  <div className={BONUS_CELL}><i className={BONUS_LABEL}>Day 7</i><b className={BONUS_VALUE}>+35</b><span className={BONUS_LABEL}>Ruchi Credits</span></div>
+                  <div className={BONUS_CELL}><i className={BONUS_LABEL}>Day 15</i><b className={BONUS_VALUE}>+50</b><span className={BONUS_LABEL}>Ruchi Credits</span></div>
+                  <div className={BONUS_CELL}><i className={BONUS_LABEL}>Day 30</i><b className={BONUS_VALUE}>+110</b><span className={BONUS_LABEL}>Ruchi Credits</span></div>
                 </div>
               </section>
             ) : null}
@@ -231,19 +268,19 @@ export default function SurveyComplete() {
               />
             ) : null}
             {nextSurvey ? (
-              <section className="mb-12" aria-labelledby="nx-h">
-                <div className="shop-head mb-6">
+              <section className={`mb-12 ${FIRST_H2}`} aria-labelledby="nx-h">
+                <div className={HEAD}>
                   <div>
-                    <div className="shop-title-row">
+                    <div className={TITLE_ROW}>
                       <ShopDots />
-                      <h2 id="nx-h">Up next</h2>
+                      <h2 id="nx-h" className={HEADING}>Up next</h2>
                     </div>
-                    <p className="shop-head-copy">
+                    <p className={HEAD_COPY}>
                       Each survey brings your next reward closer.
                     </p>
                   </div>
                 </div>
-                <div className="surveys-list">
+                <div className="flex flex-col gap-[4px]">
                   <SurveyRow
                     survey={nextSurvey}
                     onView={openNextSurvey}
@@ -254,15 +291,15 @@ export default function SurveyComplete() {
             ) : null}
 
             {surveysDone ? (
-              <section className="mb-16" aria-labelledby="ad-h">
-                <div className="shop-head mb-0">
+              <section className={`mb-16 ${FIRST_H2}`} aria-labelledby="ad-h">
+                <div className={HEAD}>
                   <div>
-                    <div className="shop-title-row">
+                    <div className={TITLE_ROW}>
                       <ShopDots />
-                      <h2 id="ad-h">You completed all your surveys!</h2>
+                      <h2 id="ad-h" className={HEADING}>You completed all your surveys!</h2>
                     </div>
-                    <SurveysEmptyReminder copyClassName="shop-head-copy !max-w-none" />
-                    <p className="shop-head-copy !max-w-none mt-4">
+                    <SurveysEmptyReminder copyClassName={`${HEAD_COPY} !max-w-none`} />
+                    <p className={`${HEAD_COPY} !max-w-none`}>
                       In the meantime, check out the rewards picked for you
                       below, or{" "}
                       <Link
@@ -279,16 +316,16 @@ export default function SurveyComplete() {
               </section>
             ) : null}
 
-            <section className="shop-recommended" aria-labelledby="rw-h">
-              <div className="shop-title-row">
+            <section className={`mb-[36px] pb-[8px] ${FIRST_H2}`} aria-labelledby="rw-h">
+              <div className={TITLE_ROW}>
                 <ShopDots />
-                <h2 id="rw-h">
+                <h2 id="rw-h" className={HEADING}>
                   {almostThere
                     ? "You’re close to your first reward!"
                     : "Rewards you can claim now"}
                 </h2>
               </div>
-              <p className="shop-head-copy shop-recommended-copy">
+              <p className={REC_COPY}>
                 {almostThere ? (
                   <>We think you’ll love these!</>
                 ) : (
@@ -303,35 +340,32 @@ export default function SurveyComplete() {
               </p>
 
               {loading ? (
-                <div
-                  className="shop-grid shop-recommended-grid"
-                  aria-busy="true"
-                >
+                <div className={REC_GRID} aria-busy="true">
                   {[0, 1, 2, 3].map((n) => (
                     <div
                       key={n}
-                      className="shop-grid-item sc-skel min-h-[316px] rounded-[28px] bg-[#eceff2]"
+                      className="min-h-[316px] min-w-0 rounded-[28px] bg-[#eceff2]"
                     />
                   ))}
                 </div>
               ) : fetchError ? (
-                <div className="shop-status">
-                  <h3>We couldn’t load rewards right now</h3>
-                  <p>
+                <div className={STATUS}>
+                  <h3 className={STATUS_H3}>We couldn’t load rewards right now</h3>
+                  <p className={STATUS_P}>
                     Your {earned} Ruchi Credits are safe. Try again, or browse
                     them in the shop.
                   </p>
                   <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
                     <Link
                       to={shopLink}
-                      className="home-pill home-pill-sm home-pill-navy"
+                      className={PILL_NAVY_SM}
                       onClick={() => trackAction("shop")}
                     >
                       See all rewards
                     </Link>
                     <button
                       type="button"
-                      className="home-pill home-pill-sm home-pill-ghost"
+                      className={PILL_GHOST_SM}
                       onClick={retry}
                     >
                       Try again
@@ -339,21 +373,21 @@ export default function SurveyComplete() {
                   </div>
                 </div>
               ) : displayedOffers.length === 0 ? (
-                <div className="shop-status">
-                  <h3>No offers right now</h3>
-                  <p>New partner rewards will show up here as they go live.</p>
+                <div className={STATUS}>
+                  <h3 className={STATUS_H3}>No offers right now</h3>
+                  <p className={STATUS_P}>New partner rewards will show up here as they go live.</p>
                   <Link
                     to={shopLink}
-                    className="home-pill home-pill-sm home-pill-navy"
+                    className={PILL_NAVY_SM}
                     onClick={() => trackAction("shop")}
                   >
                     See all rewards
                   </Link>
                 </div>
               ) : (
-                <div className="shop-grid shop-recommended-grid">
+                <div className={REC_GRID}>
                   {displayedOffers.map((offer, index) => (
-                    <div key={offer._id} className="shop-grid-item">
+                    <div key={offer._id} className="min-w-0">
                       <RewardCard
                         offer={offer}
                         index={index}
@@ -375,7 +409,7 @@ export default function SurveyComplete() {
                 <Link
                   to={shopLink}
                   onClick={() => trackAction("shop")}
-                  className="home-pill home-pill-sm home-pill-navy"
+                  className={PILL_NAVY_SM}
                 >
                   See all rewards
                 </Link>

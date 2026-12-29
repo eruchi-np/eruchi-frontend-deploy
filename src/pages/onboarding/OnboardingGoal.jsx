@@ -4,7 +4,8 @@ import { useNavigate } from "react-router-dom";
 import OnboardingShell from "../../components/onboarding/OnboardingShell";
 import { userAPI } from "../../services/api";
 import { useAuth } from "../../context/AuthContext";
-import "../../components/onboarding/onboarding.css";
+import { consumeReturnPath, isDirectSurveyPath, peekReturnPath } from "../../utils/auth";
+import { COPY_LINKS, ERROR_TEXT, PILL_BLUE, PILL_LG, TITLE } from "../../components/onboarding/onboardingStyles";
 
 function VoucherLogo({ src, name }) {
   const [failed, setFailed] = useState(false);
@@ -68,10 +69,15 @@ const OnboardingGoal = () => {
     try {
       await userAPI.pickOnboardingGoal(selected);
       await refreshUser();
-      navigate("/standalone-surveys", {
-        replace: true,
-        state: { firstSurveyNudge: true, scrollToCatalog: true, goalJustSet: true },
-      });
+      // Only a Meta direct link skips the survey list; everyone else lands on it as before.
+      if (isDirectSurveyPath(peekReturnPath())) {
+        navigate(consumeReturnPath(), { replace: true, state: { goalJustSet: true } });
+      } else {
+        navigate("/standalone-surveys", {
+          replace: true,
+          state: { firstSurveyNudge: true, scrollToCatalog: true, goalJustSet: true },
+        });
+      }
     } catch (err) {
       setError(err.response?.data?.message || "Could not set that goal.");
       setPicking(false);
@@ -80,9 +86,9 @@ const OnboardingGoal = () => {
 
   return (
     <OnboardingShell footer={false}>
-      <div className="onboard-card">
-        <h1 className="onboard-title">Pick the voucher you want first</h1>
-        <p className="onboard-copy">
+      <div className="onboard-card bg-white">
+        <h1 data-ob="title" className={TITLE}>Pick the voucher you want first</h1>
+        <p data-ob="copy" className={COPY_LINKS}>
           Your first goal becomes easier. Earn the discounted Ruchi Credits within 14 days, then buy it for less.
         </p>
         {loading ? (
@@ -147,7 +153,7 @@ const OnboardingGoal = () => {
                 );
               })}
               {!vouchers.length && !error ? (
-                <p className="onboard-copy">
+                <p className={COPY_LINKS}>
                   None of those categories have a voucher between 150 and 499 Ruchi Credits right now.
                 </p>
               ) : null}
@@ -163,11 +169,11 @@ const OnboardingGoal = () => {
                 You can swap your goal until you finish your first survey.
               </li>
             </ul>
-            {error && <p className="onboard-error">{error}</p>}
-            <div className="onboard-actions">
+            {error && <p className={ERROR_TEXT}>{error}</p>}
+            <div data-ob="actions" className="mt-[12px] flex flex-wrap gap-[10px]">
               <button
                 type="submit"
-                className="home-pill home-pill-lg home-pill-blue"
+                className={`${PILL_LG} ${PILL_BLUE}`}
                 disabled={!selected || picking}
               >
                 {picking ? "Saving..." : "Make this my goal"}

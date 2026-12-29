@@ -1,0 +1,31 @@
+---
+description: Style new UI with Tailwind utility classes only (no new CSS)
+alwaysApply: true
+---
+
+# Tailwind-only styling
+
+From now on, style UI with **Tailwind utility classes inline** (`className="..."`). Do not introduce new CSS architecture.
+
+## Do
+
+- Use Tailwind utilities in JSX/TSX (`className`, `cn()` / `clsx` when combining).
+- Prefer existing Tailwind tokens/config already in the project.
+- When touching legacy screens that use CSS files, leave those files alone unless a tiny change is required — prefer adding Tailwind on the element instead of growing the CSS file.
+
+## Don't
+
+- Do not create new `.css` / `.scss` / CSS modules for features or pages.
+- Do not add large new rule blocks to existing CSS files for new UI.
+- Do not use inline `style={{...}}` for layout/color/typography that Tailwind can express (OK for true dynamic values like CSS variables from data, e.g. `style={{ '--sky': url(...) }}`).
+
+## Example
+
+```jsx
+// ❌ BAD — new stylesheet for a page
+import './LeadForm.css';
+<div className="lead-card">...</div>
+
+// ✅ GOOD
+<div className="rounded-2xl bg-slate-900 p-6 text-white shadow-sm">...</div>
+```

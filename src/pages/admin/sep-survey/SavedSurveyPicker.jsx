@@ -35,9 +35,11 @@ export default function SavedSurveyPicker({
   onSelect,
   onDelete,
   onCategoriesChanged,
+  onDraftMoved,
 }) {
   const [query, setQuery] = useState('');
   const [deletingId, setDeletingId] = useState(null);
+  const [movingId, setMovingId] = useState(null);
   const [categories, setCategories] = useState([]);
   const [uncategorizedCount, setUncategorizedCount] = useState(0);
   const [categoriesLoading, setCategoriesLoading] = useState(true);
@@ -137,13 +139,12 @@ export default function SavedSurveyPicker({
     }
   };
 
-  const handleCreateFolder = async (event) => {
-    event.preventDefault();
+  const handleCreateFolder = async () => {
     const name = newFolderName.trim();
     if (!name || creatingFolder) return;
     setCreatingFolder(true);
     try {
-      const res = await sepSurveyAPI.createDraftCategory(name);
+      const res = await sepSurveyAPI.createDraftCategory(name, { skipErrorToast: true });
       setNewFolderName('');
       toast.success('Folder created');
       await refreshCategories();
@@ -153,6 +154,31 @@ export default function SavedSurveyPicker({
       toast.error(err.response?.data?.message || 'Could not create folder');
     } finally {
       setCreatingFolder(false);
+    }
+  };
+
+  const handleMoveDraft = async (draftId, nextCategoryId) => {
+    if (folderBusyId || movingId) return;
+    const current = categoryIdOf(drafts.find((row) => String(row._id) === String(draftId)));
+    const nextKey = nextCategoryId ? String(nextCategoryId) : UNCATEGORIZED;
+    if (current === nextKey) return;
+
+    setMovingId(draftId);
+    try {
+      await sepSurveyAPI.update(
+        draftId,
+        { draftCategory: nextCategoryId || null },
+        { skipErrorToast: true }
+      );
+      toast.success(nextCategoryId ? 'Moved to folder' : 'Moved to Uncategorized');
+      if (typeof onDraftMoved === 'function') {
+        await onDraftMoved(draftId, nextCategoryId || null);
+      }
+      await refreshCategories();
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Could not move draft');
+    } finally {
+      setMovingId(null);
     }
   };
 
@@ -213,18 +239,26 @@ export default function SavedSurveyPicker({
           value={draftCategoryId || ''}
           onChange={onDraftCategoryChange}
           disabled={disabled || categoriesLoading}
+          categories={categories}
+          categoriesLoading={categoriesLoading}
         />
       </div>
 
       {activeCategoryKey == null ? (
         <>
-          <form onSubmit={handleCreateFolder} className="mt-4 flex flex-col sm:flex-row gap-2">
+          <div className="mt-4 flex flex-col sm:flex-row gap-2">
             <div className="relative flex-1">
               <FolderPlus className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
               <input
                 type="text"
                 value={newFolderName}
                 onChange={(event) => setNewFolderName(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter') {
+                    event.preventDefault();
+                    handleCreateFolder();
+                  }
+                }}
                 disabled={disabled || creatingFolder}
                 maxLength={80}
                 placeholder="New folder name…"
@@ -232,14 +266,15 @@ export default function SavedSurveyPicker({
               />
             </div>
             <button
-              type="submit"
+              type="button"
+              onClick={handleCreateFolder}
               disabled={disabled || creatingFolder || !newFolderName.trim()}
               className="inline-flex items-center justify-center gap-2 rounded-xl bg-gray-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-gray-800 disabled:opacity-50"
             >
               {creatingFolder ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
               Add folder
             </button>
-          </form>
+          </div>
 
           <div className="mt-3 max-h-72 overflow-y-auto rounded-xl border border-gray-200 divide-y divide-gray-100">
             {categoriesLoading ? (
@@ -391,16 +426,18 @@ export default function SavedSurveyPicker({
                 const selected = String(selectedId) === id;
                 const busy = String(loadingId) === id;
                 const deleting = String(deletingId) === id;
+                const moving = String(movingId) === id;
+                const folderValue = categoryIdOf(draft) === UNCATEGORIZED ? '' : categoryIdOf(draft);
                 const edited = formatEdited(draft.updatedAt || draft.createdAt);
                 const owner = draft.createdBy?.firstName;
                 return (
                   <div
                     key={id}
-                    className={`flex items-start gap-2 px-3 py-3 ${selected ? 'bg-indigo-50' : 'bg-white hover:bg-gray-50'}`}
+                    className={`flex flex-col gap-2 px-3 py-3 sm:flex-row sm:items-start ${selected ? 'bg-indigo-50' : 'bg-white hover:bg-gray-50'}`}
                   >
                     <button
                       type="button"
-                      disabled={disabled || Boolean(loadingId) || Boolean(deletingId)}
+                      disabled={disabled || Boolean(loadingId) || Boolean(deletingId) || Boolean(movingId)}
                       onClick={() => onSelect?.(id)}
                       className="min-w-0 flex-1 text-left disabled:opacity-60"
                     >
@@ -426,17 +463,36 @@ export default function SavedSurveyPicker({
                         {owner ? <span>Saved by {owner}</span> : null}
                       </div>
                     </button>
-                    {onDelete ? (
-                      <button
-                        type="button"
-                        title="Delete saved survey"
-                        disabled={disabled || Boolean(loadingId) || Boolean(deletingId)}
-                        onClick={(event) => handleDelete(event, id)}
-                        className="shrink-0 rounded-lg p-2 text-red-600 hover:bg-red-50 disabled:opacity-50"
+                    <div className="flex shrink-0 items-center gap-2">
+                      <label className="sr-only" htmlFor={`move-draft-${id}`}>Move to folder</label>
+                      <select
+                        id={`move-draft-${id}`}
+                        value={folderValue}
+                        disabled={disabled || Boolean(loadingId) || Boolean(deletingId) || Boolean(movingId) || categoriesLoading}
+                        onClick={(event) => event.stopPropagation()}
+                        onChange={(event) => handleMoveDraft(id, event.target.value)}
+                        className="max-w-[11rem] rounded-lg border border-gray-300 bg-white px-2 py-1.5 text-xs text-gray-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:bg-gray-50"
                       >
-                        {deleting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
-                      </button>
-                    ) : null}
+                        <option value="">Uncategorized</option>
+                        {categories.map((cat) => (
+                          <option key={String(cat._id)} value={String(cat._id)}>
+                            {cat.name}
+                          </option>
+                        ))}
+                      </select>
+                      {moving ? <Loader2 className="h-4 w-4 animate-spin text-gray-500" /> : null}
+                      {onDelete ? (
+                        <button
+                          type="button"
+                          title="Delete saved survey"
+                          disabled={disabled || Boolean(loadingId) || Boolean(deletingId) || Boolean(movingId)}
+                          onClick={(event) => handleDelete(event, id)}
+                          className="shrink-0 rounded-lg p-2 text-red-600 hover:bg-red-50 disabled:opacity-50"
+                        >
+                          {deleting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
+                        </button>
+                      ) : null}
+                    </div>
                   </div>
                 );
               })

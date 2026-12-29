@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
-import { Award, BarChart3, Clock, EyeOff, Pencil, Pin, PinOff, ShieldAlert, Ticket, Trash2, User, Upload, X } from "lucide-react";
+import { Award, BarChart3, Clock, EyeOff, Link2, Pencil, Pin, PinOff, ShieldAlert, Ticket, Trash2, User, Upload, X } from "lucide-react";
 import { sepSurveyAPI } from "../../../services/api";
 import toast from "react-hot-toast";
 import { formatCreatedAt, isScheduled } from "./surveyListUtils";
@@ -21,6 +21,7 @@ export default function SurveyDetailBody({ survey, NAVY, refetchSurveys, onDelet
   const [deletingId, setDeletingId] = useState(null);
   const [statusSaving, setStatusSaving] = useState(false);
   const [pinSaving, setPinSaving] = useState(false);
+  const [testLinkBusy, setTestLinkBusy] = useState(false);
   const [status, setStatus] = useState(survey.status);
   const [pinnedToTop, setPinnedToTop] = useState(Boolean(survey.pinnedToTop));
 
@@ -85,6 +86,28 @@ export default function SurveyDetailBody({ survey, NAVY, refetchSurveys, onDelet
 
   const canPin = isActiveForPin(survey, status);
 
+  const handleCopyTestLink = async () => {
+    if (survey.isPoll || survey.kind === "merchant_feedback") {
+      toast.error("Test links are for full surveys");
+      return;
+    }
+    setTestLinkBusy(true);
+    try {
+      const res = await sepSurveyAPI.createTestLink(survey._id, {}, { skipErrorToast: true });
+      const url = res.data?.data?.url;
+      if (!url) {
+        toast.error("Test link was not returned");
+        return;
+      }
+      await navigator.clipboard.writeText(url);
+      toast.success(res.data?.message || "Test link copied (14 days)");
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Failed to create test link");
+    } finally {
+      setTestLinkBusy(false);
+    }
+  };
+
   return (
     <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
       <div className="flex-1 min-w-0">
@@ -101,9 +124,19 @@ export default function SurveyDetailBody({ survey, NAVY, refetchSurveys, onDelet
               Daily
             </span>
           )}
+          {survey.kind === "merchant_feedback" && (
+            <span className="text-xs px-2 py-0.5 rounded-full bg-rose-50 text-rose-800 border border-rose-200">
+              Merchant feedback
+            </span>
+          )}
           {survey.hasLogic && (
             <span className="text-xs px-2 py-0.5 rounded-full bg-green-50 text-green-800 border border-green-200">
               Logic
+            </span>
+          )}
+          {survey.visibility === "targeted" && survey.targetMode === "filters" && (
+            <span className="text-xs px-2 py-0.5 rounded-full bg-violet-50 text-violet-700 border border-violet-200">
+              Filters
             </span>
           )}
           {survey.visibility === "targeted" && survey.alsoPublishToOthers && (
@@ -151,7 +184,7 @@ export default function SurveyDetailBody({ survey, NAVY, refetchSurveys, onDelet
           >
             <EyeOff className="h-3.5 w-3.5" /> Unpublish
           </button>
-        ) : (
+        ) : survey.kind === "merchant_feedback" ? null : (
           <button
             type="button"
             onClick={() => handleStatus("published")}
@@ -178,6 +211,26 @@ export default function SurveyDetailBody({ survey, NAVY, refetchSurveys, onDelet
             {pinnedToTop ? "Unpin" : "Pin to top"}
           </button>
         )}
+        {!survey.isPoll && survey.kind !== "merchant_feedback" ? (
+          <button
+            type="button"
+            onClick={handleCopyTestLink}
+            disabled={testLinkBusy}
+            title="Copy a 14-day public test link (responses saved separately)"
+            className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium border border-amber-200 text-amber-900 hover:bg-amber-50 disabled:opacity-50"
+          >
+            <Link2 className="h-3.5 w-3.5" /> {testLinkBusy ? "…" : "Test link"}
+          </button>
+        ) : null}
+        {survey.kind === "merchant_feedback" ? (
+          <button
+            type="button"
+            onClick={() => navigate(`/admin/merchant-feedback/${survey._id}/responses`)}
+            className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium border border-gray-200 text-gray-700 hover:bg-gray-50"
+          >
+            <BarChart3 className="h-3.5 w-3.5" /> Responses
+          </button>
+        ) : null}
         <button
           onClick={() => navigate(`/admin/edit-sep-survey/${survey._id}`)}
           title="Edit survey, including matrix rows and scale labels"

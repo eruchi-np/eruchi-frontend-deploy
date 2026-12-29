@@ -11,6 +11,9 @@ const ALLOWED_PREFIXES = [
   "/unsubscribe",
   "/terms",
   "/privacy-policy",
+  "/mf",
+  "/test-survey",
+  "/ds",
 ];
 
 const FUNNEL_PUBLIC = [
@@ -22,6 +25,9 @@ const FUNNEL_PUBLIC = [
   "/unsubscribe",
   "/terms",
   "/privacy-policy",
+  "/mf",
+  "/test-survey",
+  "/ds",
 ];
 
 const registrationDone = (user) =>

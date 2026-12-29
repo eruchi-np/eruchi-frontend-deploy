@@ -68,14 +68,24 @@ export function trackOnboardingError(step, field) {
 
 export function trackSurveyCards(surveys) {
   const sessionId = healthSessionId();
+  const events = [];
   for (const survey of surveys || []) {
     if (!survey?._id) continue;
-    trackHealthEvent('survey_card_viewed', {
+    const eventId = `card:${survey._id}${survey.wave ? `:${survey.wave}` : ''}:${sessionId}`;
+    const key = `survey_card_viewed:${survey._id}:`;
+    const now = Date.now();
+    const last = recent.get(key);
+    if (last && now - last < 1500) continue;
+    recent.set(key, now);
+    events.push({
+      event: 'survey_card_viewed',
+      eventId,
       refId: survey._id,
-      eventId: `card:${survey._id}${survey.wave ? `:${survey.wave}` : ''}:${sessionId}`,
-      detail: { sessionId },
+      detail: sessionId ? { sessionId } : undefined,
     });
   }
+  if (!events.length) return;
+  healthAPI.track({ events }).catch(() => {});
 }
 
 /** Starts after the first paint, so a strict-mode remount does not count as leaving. */

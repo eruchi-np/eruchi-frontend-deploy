@@ -1,6 +1,9 @@
-// Survey title, credits, visibility, clusters, and when it goes live.
+﻿// Survey title, credits, visibility, clusters, and when it goes live.
 
 import { AlertCircle, Clock, Loader2, Plus, Trash2 } from 'lucide-react';
+import DirectSurveyLinks from './DirectSurveyLinks';
+import TargetFiltersPanel from './TargetFiltersPanel';
+import { targetModeOptions } from './sepSurveyDefaults';
 
 export default function SurveySettings({
   clusters,
@@ -11,17 +14,23 @@ export default function SurveySettings({
   isEditMode,
   isSprint,
   kindOptions,
+  merchants = [],
+  merchantsLoading = false,
   needsPublicWindow,
   statusOptions,
   surveyId = null,
+  onEnsureSavedForDirectLink,
   toggleCluster,
   visibilityOptions,
   structureLocked = false,
 }) {
+  const isMerchantFeedback = formData.kind === 'merchant_feedback';
   const extraPublishedAts = Array.isArray(formData.extraPublishedAts)
     ? formData.extraPublishedAts
     : [];
-  const canScheduleMultiple = needsPublicWindow && !isEditMode;
+  const canScheduleMultiple = needsPublicWindow && !isEditMode && !isMerchantFeedback;
+  const showDirectAdLink = !isSprint && !isMerchantFeedback && !formData.isPoll;
+  const filterMode = formData.visibility === 'targeted' && formData.targetMode === 'filters';
 
   const setExtraPublishedAt = (index, value) => {
     const next = [...extraPublishedAts];
@@ -116,6 +125,7 @@ export default function SurveySettings({
 
               {!isSprint && (
               <>
+              {!isMerchantFeedback ? (
               <div className="rounded-xl border border-gray-200 p-4">
                 <label className="flex items-start gap-3 cursor-pointer">
                   <input
@@ -135,13 +145,14 @@ export default function SurveySettings({
                   </span>
                 </label>
               </div>
+              ) : null}
 
               {!formData.isPoll ? (
               <div>
                 <label className="block text-sm font-semibold text-gray-900 mb-2">
                   Survey type
                 </label>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                   {kindOptions.map((opt) => {
                     const selected = formData.kind === opt.value;
                     return (
@@ -149,7 +160,16 @@ export default function SurveySettings({
                         key={opt.value}
                         type="button"
                         disabled={structureLocked}
-                        onClick={() => handleInputChange('kind', opt.value)}
+                        onClick={() => {
+                          handleInputChange('kind', opt.value);
+                          if (opt.value === 'merchant_feedback') {
+                            handleInputChange('isPoll', false);
+                            handleInputChange('visibility', 'targeted');
+                            handleInputChange('alsoPublishToOthers', false);
+                            handleInputChange('targetMode', 'clusters');
+                            handleInputChange('clusterIds', []);
+                          }
+                        }}
                         className={`text-left p-4 rounded-xl border-2 transition-all disabled:opacity-60 disabled:cursor-not-allowed ${
                           selected
                             ? 'border-indigo-500 bg-indigo-50'
@@ -167,7 +187,37 @@ export default function SurveySettings({
               </div>
               ) : null}
 
-              {/* Visibility selector */}
+              {isMerchantFeedback ? (
+              <div>
+                <label className="block text-sm font-semibold text-gray-900 mb-2">
+                  Merchant <span className="text-red-500">*</span>
+                </label>
+                <select
+                  value={formData.merchantBusinessId || ''}
+                  disabled={structureLocked || merchantsLoading}
+                  onChange={(e) => handleInputChange('merchantBusinessId', e.target.value)}
+                  className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  required
+                >
+                  <option value="">
+                    {merchantsLoading ? 'Loading merchants…' : 'Select merchant'}
+                  </option>
+                  {merchants.map((biz) => (
+                    <option key={biz._id} value={biz._id}>
+                      {biz.brandName || biz.name}
+                      {biz.isVerified === false ? ' (unverified)' : ''}
+                    </option>
+                  ))}
+                </select>
+                <p className="mt-1.5 text-xs text-gray-500">
+                  Customers who scan the QR at this shop fill this form. Save drafts to reuse the same questions for another merchant.
+                </p>
+              </div>
+              ) : null}
+
+              {/* Visibility selector — hidden for merchant QR forms */}
+              {!isMerchantFeedback ? (
+              <>
               <div>
                 <label className="block text-sm font-semibold text-gray-900 mb-2">
                   Visibility
@@ -202,13 +252,53 @@ export default function SurveySettings({
                 {formData.visibility === 'targeted' && (
                   <p className="mt-2 text-xs text-amber-700 bg-amber-50 border border-amber-100 rounded-lg px-3 py-2 flex items-start gap-1.5">
                     <AlertCircle className="h-3.5 w-3.5 shrink-0 mt-0.5" />
-                    Targeted surveys stay hidden from the public list unless you enable &quot;Also publish to other users&quot;.
-                    Select clusters below to send now, or send later from Cluster Management / voucher feedback triggers.
+                    {filterMode
+                      ? 'Only people who pass the filters below see this survey, including accounts created after it goes live. It appears on their survey list; no push or email is sent.'
+                      : 'Targeted surveys stay hidden from the public list unless you enable "Also publish to other users". Select clusters below to send now, or send later from Cluster Management / voucher feedback triggers.'}
                   </p>
                 )}
               </div>
 
               {formData.visibility === 'targeted' && (
+                <div>
+                  <label className="block text-sm font-semibold text-gray-900 mb-2">
+                    Target by
+                  </label>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {targetModeOptions.map((opt) => {
+                      const active = (formData.targetMode || 'clusters') === opt.value;
+                      return (
+                        <button
+                          key={opt.value}
+                          type="button"
+                          disabled={structureLocked}
+                          onClick={() => handleInputChange('targetMode', opt.value)}
+                          className={`p-4 rounded-xl border-2 text-left transition-all disabled:opacity-60 disabled:cursor-not-allowed ${
+                            active
+                              ? 'border-indigo-500 bg-indigo-50'
+                              : 'border-gray-200 hover:border-gray-300 bg-white'
+                          }`}
+                        >
+                          <span className={`block text-sm font-semibold ${active ? 'text-indigo-700' : 'text-gray-900'}`}>
+                            {opt.label}
+                          </span>
+                          <span className="block text-xs text-gray-500 leading-snug mt-1">{opt.description}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {formData.visibility === 'targeted' && filterMode && (
+                <TargetFiltersPanel
+                  filters={formData.targetFilters}
+                  disabled={structureLocked}
+                  onChange={(next) => handleInputChange('targetFilters', next)}
+                />
+              )}
+
+              {formData.visibility === 'targeted' && !filterMode && (
                 <>
                   <div>
                     <label className="block text-sm font-semibold text-gray-900 mb-2">
@@ -316,9 +406,12 @@ export default function SurveySettings({
                 </>
               )}
               </>
+              ) : null}
+              </>
               )}
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {!isMerchantFeedback ? (
                 <div>
                   <label className="block text-sm font-semibold text-gray-900 mb-2">
                     Status
@@ -334,8 +427,10 @@ export default function SurveySettings({
                     ))}
                   </select>
                 </div>
+                ) : null}
 
                 {!formData.isPoll ? (
+                <>
                 <div>
                   <label className="block text-sm font-semibold text-gray-900 mb-2">
                     Credits to Award <span className="text-red-500">*</span>
@@ -350,13 +445,33 @@ export default function SurveySettings({
                     required
                   />
                 </div>
+                {!isMerchantFeedback ? (
+                <div>
+                  <label className="block text-sm font-semibold text-gray-900 mb-2">
+                    Ruchi Gold to Award
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    step="1"
+                    value={formData.goldReward ?? 0}
+                    disabled={structureLocked}
+                    onChange={e => handleInputChange('goldReward', Number(e.target.value))}
+                    className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  />
+                  <p className="mt-1 text-xs text-gray-500">
+                    Optional. Set above 0 for Gold-earning surveys (awarded with credits on completion).
+                  </p>
+                </div>
+                ) : null}
+                </>
                 ) : (
                 <div>
                   <label className="block text-sm font-semibold text-gray-900 mb-2">
-                    Credits
+                    Credits / Gold
                   </label>
                   <p className="px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm text-gray-600">
-                    None — quick polls do not award credits.
+                    None — quick polls do not award credits or Gold.
                   </p>
                 </div>
                 )}
@@ -368,7 +483,7 @@ export default function SurveySettings({
                     <div>
                       <label className="block text-sm font-semibold text-gray-900 mb-2">
                         {formData.visibility === 'targeted'
-                          ? 'Publish to other users on'
+                          ? (filterMode ? 'Opens on' : 'Publish to other users on')
                           : 'Published Date'}{' '}
                         <span className="text-red-500">*</span>
                       </label>
@@ -377,7 +492,7 @@ export default function SurveySettings({
                         value={formData.publishedAt}
                         disabled={structureLocked}
                         onChange={e => handleInputChange('publishedAt', e.target.value)}
-                        min={getMinPublishedDate()}
+                        min={isEditMode ? undefined : getMinPublishedDate()}
                         className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:opacity-60"
                         required
                       />
@@ -402,7 +517,7 @@ export default function SurveySettings({
                         placeholder="e.g., 7, 14, 30"
                         required
                       />
-                      {formData.visibility === 'targeted' && (
+                      {formData.visibility === 'targeted' && !filterMode && (
                         <p className="text-xs text-gray-500 mt-1.5">
                           Only applies to non-targeted users. Cluster members still use validity days from send time.
                         </p>
@@ -467,6 +582,13 @@ export default function SurveySettings({
                   Shown to users on the survey card (e.g. "~3 min") so they know what they're signing up for.
                 </p>
               </div>
+
+              {showDirectAdLink ? (
+                <DirectSurveyLinks
+                  surveyId={surveyId}
+                  onEnsureSaved={onEnsureSavedForDirectLink}
+                />
+              ) : null}
             </div>
           </div>
     </>

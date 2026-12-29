@@ -49,8 +49,10 @@ export const createEmptyFormData = () => ({
   description: '',
   status: 'published',
   credits: 50,
+  goldReward: 0,
   kind: 'normal',
   isPoll: false,
+  merchantBusinessId: '',
   publishedAt: new Date().toISOString().slice(0, 16),
   // Extra publish dates on create only; each becomes its own survey.
   extraPublishedAts: [],
@@ -58,10 +60,18 @@ export const createEmptyFormData = () => ({
   estimatedMinutes: '',
   visibility: 'public',
   validityDays: 7,
+  // Targeted only: 'clusters' (hand-built lists) or 'filters' (live profile rules).
+  targetMode: 'clusters',
+  targetFilters: {},
   alsoPublishToOthers: false,
   clusterSendAt: new Date().toISOString().slice(0, 16),
   clusterIds: [],
   draftCategoryId: '',
+  utmSource: '',
+  utmMedium: '',
+  utmCampaign: '',
+  utmContent: '',
+  utmTerm: '',
   questions: withStableQuestionIds([{ ...EMPTY_QUESTION }])
 });
 
@@ -106,8 +116,21 @@ export const visibilityOptions = [
     value: 'targeted',
     label: 'Targeted',
     icon: Target,
-    description: 'Sent to selected clusters (and/or merchant feedback). Hidden from others unless you enable dual publish.'
+    description: 'Sent to selected clusters, or shown to anyone who fits profile filters. Hidden from everyone else.'
   }
+];
+
+export const targetModeOptions = [
+  {
+    value: 'clusters',
+    label: 'Clusters',
+    description: 'Hand-built lists. Members are fixed at send time, so people added later miss it.',
+  },
+  {
+    value: 'filters',
+    label: 'Filters',
+    description: 'Profile rules checked live. Anyone who fits while the survey is open sees it, including new sign-ups.',
+  },
 ];
 
 export const kindOptions = [
@@ -120,5 +143,10 @@ export const kindOptions = [
     value: 'daily',
     label: 'Daily survey',
     description: 'Shorter bonus survey — awards credits only, no streak'
+  },
+  {
+    value: 'merchant_feedback',
+    label: 'Merchant feedback form',
+    description: 'QR at a merchant — private walk-in feedback, not listed in Available Surveys'
   }
 ];

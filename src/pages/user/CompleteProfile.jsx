@@ -1,4 +1,5 @@
 import React from "react";
+import { ONBOARD_CARD, ONBOARD_KICKER, ONBOARD_COPY, ONBOARD_ERROR, ONBOARD_ACTIONS, ONBOARD_FORM, ONBOARD_LABEL, ONBOARD_INPUT, ONBOARD_INPUT_ERR, ONBOARD_PROGRESS, ONBOARD_PILLS, ONBOARD_PILL_OFF, ONBOARD_PILL_ON, TITLE, TAB_ON, TAB_OFF } from "../../components/onboarding/onboardingStyles";
 import { useNavigate } from "react-router-dom";
 import DemographicsWizard from "../../components/demographics/DemographicsWizard";
 import OnboardingShell from "../../components/onboarding/OnboardingShell";
@@ -53,16 +54,16 @@ const CompleteProfile = ({ mode = "registration" }) => {
 
   return (
     <OnboardingShell footer={false}>
-      <div className="onboard-card">
+      <div className={ONBOARD_CARD}>
         {(!isRefresh || refreshPays) && (
-          <div className="onboard-kicker">
+          <div className={ONBOARD_KICKER}>
             <CreditRewardBadge amount={PROFILE_COMPLETION_1_CREDITS} />
           </div>
         )}
         {isRefresh && (
           <>
-            <h1 className="onboard-title">Update your profile</h1>
-            <p className="onboard-copy">
+                        <h1 className={`onboard-title ${TITLE}`}>Update your profile</h1>
+            <p className={ONBOARD_COPY}>
               {refreshPays
                 ? `${PROFILE_REFRESH_BODY} Your current answers are filled in. Confirm same or change each one, then submit to earn ${PROFILE_COMPLETION_1_CREDITS} Ruchi Credits.`
                 : "Your current answers are filled in. Confirm same or change each one, then submit."}

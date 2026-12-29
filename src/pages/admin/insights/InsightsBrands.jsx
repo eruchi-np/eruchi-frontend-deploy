@@ -1,6 +1,27 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useInsightsApi } from './insightsApiContext.jsx';
+import {
+  ADM_ACTIONS,
+  ADM_BTN,
+  ADM_BTN_DANGER,
+  ADM_BTN_PRIMARY,
+  ADM_CARD,
+  ADM_FIELD,
+  ADM_FORM,
+  ADM_LABEL,
+  ADM_LABEL_ROW,
+  ADM_MODAL,
+  ADM_MODAL_CARD,
+  ADM_PILL_OFF,
+  ADM_PILL_ON,
+  ADM_SWATCH,
+  ADM_TABLE,
+  ADM_TD,
+  ADM_TH,
+  ADM_TOOLBAR,
+  ADM_TOOLBAR_H2,
+} from './insightsAdminStyles';
 
 const CATALOG_COLORS = {
   'Red Bull': '#DB0A40',
@@ -146,9 +167,9 @@ export default function InsightsBrands() {
 
   return (
     <div>
-      <div className="ri-admin-toolbar">
-        <h2>Brands</h2>
-        <div className="ri-admin-actions">
+      <div className={ADM_TOOLBAR}>
+        <h2 className={ADM_TOOLBAR_H2}>Brands</h2>
+        <div className={ADM_ACTIONS}>
           <select
             className="rounded-full border border-gray-200 bg-white px-3 py-2 text-sm"
             value={category}
@@ -158,55 +179,55 @@ export default function InsightsBrands() {
             <option value="FB">Functional Beverages</option>
             <option value="PC">Personal Care</option>
           </select>
-          <button type="button" className="ri-admin-btn" onClick={seed} disabled={busy}>Seed from catalog</button>
-          <button type="button" className="ri-admin-btn ri-admin-btn-primary" onClick={openCreate}>Add brand</button>
+          <button type="button" className={ADM_BTN} onClick={seed} disabled={busy}>Seed from catalog</button>
+          <button type="button" className={ADM_BTN_PRIMARY} onClick={openCreate}>Add brand</button>
         </div>
       </div>
 
-      <div className="ri-admin-card overflow-x-auto">
-        <table className="ri-admin-table">
+      <div className={`${ADM_CARD} overflow-x-auto`}>
+        <table className={ADM_TABLE}>
           <thead>
             <tr>
-              <th>Brand</th>
-              <th>Category</th>
-              <th>Company</th>
-              <th>Order</th>
-              <th>Status</th>
-              <th />
+              <th className={ADM_TH}>Brand</th>
+              <th className={ADM_TH}>Category</th>
+              <th className={ADM_TH}>Company</th>
+              <th className={ADM_TH}>Order</th>
+              <th className={ADM_TH}>Status</th>
+              <th className={ADM_TH} />
             </tr>
           </thead>
           <tbody>
             {brands.map((brand) => (
               <tr key={brand.id}>
-                <td>
+                <td className={ADM_TD}>
                   <div className="flex items-center gap-2 font-semibold text-gray-900">
-                    <span className="ri-admin-swatch" style={{ background: brand.color || '#3399ff' }} />
+                    <span className={ADM_SWATCH} style={{ background: brand.color || '#3399ff' }} />
                     {brand.name}
                   </div>
                   {brand.logoUrl ? <div className="mt-1 truncate text-xs text-gray-500">{brand.logoUrl}</div> : null}
                 </td>
-                <td>{brand.categoryLabel || brand.category}</td>
-                <td>{companyName(brand.companyId)}</td>
-                <td>{brand.sortOrder}</td>
-                <td>
-                  <span className={`ri-admin-pill ${brand.active ? 'ri-admin-pill-on' : 'ri-admin-pill-off'}`}>
+                <td className={ADM_TD}>{brand.categoryLabel || brand.category}</td>
+                <td className={ADM_TD}>{companyName(brand.companyId)}</td>
+                <td className={ADM_TD}>{brand.sortOrder}</td>
+                <td className={ADM_TD}>
+                  <span className={brand.active ? ADM_PILL_ON : ADM_PILL_OFF}>
                     {brand.active ? 'Active' : 'Inactive'}
                   </span>
                 </td>
-                <td>
-                  <div className="ri-admin-actions justify-end">
-                    <button type="button" className="ri-admin-btn" onClick={() => openEdit(brand)}>Edit</button>
-                    <button type="button" className="ri-admin-btn" onClick={() => toggleActive(brand)}>
+                <td className={ADM_TD}>
+                  <div className={`${ADM_ACTIONS} justify-end`}>
+                    <button type="button" className={ADM_BTN} onClick={() => openEdit(brand)}>Edit</button>
+                    <button type="button" className={ADM_BTN} onClick={() => toggleActive(brand)}>
                       {brand.active ? 'Deactivate' : 'Activate'}
                     </button>
-                    <button type="button" className="ri-admin-btn ri-admin-btn-danger" onClick={() => remove(brand)}>Delete</button>
+                    <button type="button" className={ADM_BTN_DANGER} onClick={() => remove(brand)}>Delete</button>
                   </div>
                 </td>
               </tr>
             ))}
             {!brands.length ? (
               <tr>
-                <td colSpan={6} className="py-8 text-center text-sm text-gray-500">
+                <td colSpan={6} className={`${ADM_TD} text-sm text-gray-500`}>
                   No brands yet. Seed from the live catalog or add one.
                 </td>
               </tr>
@@ -216,16 +237,16 @@ export default function InsightsBrands() {
       </div>
 
       {editing ? (
-        <div className="ri-admin-modal">
-          <div className="ri-admin-modal-card">
-            <div className="ri-admin-toolbar">
-              <h2>{editing.id ? 'Edit brand' : 'Add brand'}</h2>
-              <button type="button" className="ri-admin-btn" onClick={() => setEditing(null)}>Close</button>
+        <div className={ADM_MODAL}>
+          <div className={ADM_MODAL_CARD}>
+            <div className={ADM_TOOLBAR}>
+              <h2 className={ADM_TOOLBAR_H2}>{editing.id ? 'Edit brand' : 'Add brand'}</h2>
+              <button type="button" className={ADM_BTN} onClick={() => setEditing(null)}>Close</button>
             </div>
-            <form className="ri-admin-form" onSubmit={save}>
-              <label>
+            <form className={ADM_FORM} onSubmit={save}>
+              <label className={ADM_LABEL}>
                 Name
-                <input
+                <input className={ADM_FIELD}
                   value={form.name}
                   onChange={(e) => {
                     const name = e.target.value;
@@ -238,41 +259,41 @@ export default function InsightsBrands() {
                   required
                 />
               </label>
-              <label>
+              <label className={ADM_LABEL}>
                 Category
-                <select value={form.category} onChange={(e) => setForm((f) => ({ ...f, category: e.target.value }))}>
+                <select className={ADM_FIELD} value={form.category} onChange={(e) => setForm((f) => ({ ...f, category: e.target.value }))}>
                   <option value="FB">Functional Beverages</option>
                   <option value="PC">Personal Care</option>
                 </select>
               </label>
-              <label>
+              <label className={ADM_LABEL}>
                 Company
-                <select value={form.companyId} onChange={(e) => setForm((f) => ({ ...f, companyId: e.target.value }))}>
+                <select className={ADM_FIELD} value={form.companyId} onChange={(e) => setForm((f) => ({ ...f, companyId: e.target.value }))}>
                   <option value="">Unassigned</option>
                   {companies.map((company) => (
                     <option key={company.id} value={company.id}>{company.name}</option>
                   ))}
                 </select>
               </label>
-              <label>
+              <label className={ADM_LABEL}>
                 Logo URL
-                <input value={form.logoUrl} onChange={(e) => setForm((f) => ({ ...f, logoUrl: e.target.value }))} placeholder="https://…" />
+                <input className={ADM_FIELD} value={form.logoUrl} onChange={(e) => setForm((f) => ({ ...f, logoUrl: e.target.value }))} placeholder="https://…" />
               </label>
-              <label>
+              <label className={ADM_LABEL}>
                 Color
-                <input type="color" value={form.color} onChange={(e) => setForm((f) => ({ ...f, color: e.target.value }))} />
+                <input className={ADM_FIELD} type="color" value={form.color} onChange={(e) => setForm((f) => ({ ...f, color: e.target.value }))} />
               </label>
-              <label>
+              <label className={ADM_LABEL}>
                 Sort order
-                <input type="number" value={form.sortOrder} onChange={(e) => setForm((f) => ({ ...f, sortOrder: e.target.value }))} />
+                <input className={ADM_FIELD} type="number" value={form.sortOrder} onChange={(e) => setForm((f) => ({ ...f, sortOrder: e.target.value }))} />
               </label>
-              <label className="!flex !flex-row items-center gap-2">
-                <input type="checkbox" checked={form.active} onChange={(e) => setForm((f) => ({ ...f, active: e.target.checked }))} />
+              <label className={ADM_LABEL_ROW}>
+                <input className={ADM_FIELD} type="checkbox" checked={form.active} onChange={(e) => setForm((f) => ({ ...f, active: e.target.checked }))} />
                 Active
               </label>
-              <div className="ri-admin-actions justify-end">
-                <button type="button" className="ri-admin-btn" onClick={() => setEditing(null)}>Cancel</button>
-                <button type="submit" className="ri-admin-btn ri-admin-btn-primary" disabled={busy}>
+              <div className={`${ADM_ACTIONS} justify-end`}>
+                <button type="button" className={ADM_BTN} onClick={() => setEditing(null)}>Cancel</button>
+                <button type="submit" className={ADM_BTN_PRIMARY} disabled={busy}>
                   {busy ? 'Saving…' : 'Save'}
                 </button>
               </div>

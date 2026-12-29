@@ -4,6 +4,10 @@
 
 @layer base {
   :root {
+    --lime: #c8f53a;
+    --navy: #0c1520;
+    --muted: #8a8f96;
+    --icon: #c9cdd1;
     font-family: "Inter", "Helvetica Neue", Helvetica, system-ui,
       -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     line-height: 1.5;
@@ -98,4 +102,75 @@
   80% {
     transform: scale(1.16) rotate(-4deg);
   }
+}
+
+@keyframes home-streak-flicker {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1, 1); }
+  18% { transform: translate3d(-1px, -3px, 0) rotate(-2.4deg) scale(1.045, 1.08); }
+  42% { transform: translate3d(1px, 1px, 0) rotate(1.8deg) scale(0.97, 1.02); }
+  68% { transform: translate3d(-1px, -4px, 0) rotate(-1.1deg) scale(1.06, 1.04); }
+  84% { transform: translate3d(1px, -1px, 0) rotate(1.4deg) scale(1.02, 1.06); }
+}
+@keyframes home-streak-glow {
+  0%, 100% { opacity: 0.4; transform: scale(0.88); }
+  50% { opacity: 0.95; transform: scale(1.18); }
+}
+@keyframes home-streak-num {
+  0%, 100% { transform: translate(-50%, -50%) scale(1); }
+  50% { transform: translate(-50%, -50%) scale(1.07); }
+}
+@keyframes home-dots-spin {
+  0% { transform: rotate(0deg); }
+  50% { transform: rotate(180deg) scale(1.04); }
+  100% { transform: rotate(360deg); }
+}
+@keyframes home-dots-ring {
+  0% { transform: scale(0.52); opacity: 0.45; }
+  100% { transform: scale(1.38); opacity: 0; }
+}
+@keyframes home-dots-line {
+  0%, 100% { opacity: 0.08; }
+  50% { opacity: 0.32; }
+}
+@keyframes home-dot-orbit {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  18% { transform: translate3d(var(--ox), var(--oy)) scale(1.42); }
+  36% { transform: translate3d(calc(var(--ox) * -0.55), calc(var(--oy) * 1.15)) scale(0.72); }
+  58% { transform: translate3d(calc(var(--ox) * -1.2), calc(var(--oy) * -0.4)) scale(1.28); }
+  78% { transform: translate3d(calc(var(--ox) * 0.7), calc(var(--oy) * -1.05)) scale(0.88); }
+  100% { transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes home-dot-pulse {
+  0%, 100% { opacity: 0.42; box-shadow: 0 0 0 0 rgba(32, 53, 91, 0); }
+  50% { opacity: 1; box-shadow: 0 0 22px 4px rgba(51, 119, 196, 0.28); }
+}
+@keyframes home-orb-texture {
+  0%, 100% { transform: scale(1.04) translate3d(0, 0, 0); }
+  50% { transform: scale(1.18) translate3d(-4%, 3%, 0); }
+}
+@keyframes home-orb-hue {
+  0% { filter: hue-rotate(0deg) saturate(1.05); transform: scale(1.08) rotate(0deg); }
+  50% { filter: hue-rotate(28deg) saturate(1.2); transform: scale(1.2) rotate(10deg); }
+  100% { filter: hue-rotate(0deg) saturate(1.05); transform: scale(1.08) rotate(0deg); }
+}
+@keyframes home-orb-flow {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  33% { transform: translate3d(12%, -10%, 0) rotate(16deg); }
+  66% { transform: translate3d(-14%, -8%, 0) rotate(-12deg); }
+}
+@keyframes home-orb-glow {
+  0%, 100% { transform: translate3d(-6%, 4%, 0) scale(1); opacity: 0.55; }
+  50% { transform: translate3d(8%, -6%, 0) scale(1.18); opacity: 0.9; }
+}
+@keyframes home-orb-sheen {
+  0% { transform: translateX(-35%) rotate(8deg); opacity: 0.15; }
+  45% { opacity: 0.7; }
+  100% { transform: translateX(35%) rotate(8deg); opacity: 0.15; }
+}
+@keyframes shop-spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes ri-lead-rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
 }

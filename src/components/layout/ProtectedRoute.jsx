@@ -3,7 +3,7 @@ import { Navigate, useLocation } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { isStaffAdmin } from '../../utils/adminRoles';
-import { rememberReturnPath } from '../../utils/auth';
+import { isDirectSurveyPath, rememberReturnPath } from '../../utils/auth';
 import { goalFunnelPath, isGoalFlow, isGoalFunnelStep } from '../../utils/onboardingGate';
 import { isLimitedSessionAllowedPath } from '../../utils/limitedSession';
 
@@ -42,6 +42,8 @@ const ProtectedRoute = ({ children, requireProfileComplete = false }) => {
   if (isGoalFlow(user)) {
     const funnel = goalFunnelPath(user);
     if (funnel && !isGoalFunnelStep(location.pathname, user)) {
+      // Only a Meta direct link (/ds/:code) keeps its survey through birthday → categories → goal.
+      if (isDirectSurveyPath(location)) rememberReturnPath(location);
       return <Navigate to={funnel} replace />;
     }
     return children;

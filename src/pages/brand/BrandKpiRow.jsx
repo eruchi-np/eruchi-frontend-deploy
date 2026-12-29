@@ -1,11 +1,12 @@
 import React, { forwardRef } from 'react';
 import { formatValue, pointsDelta } from './brandMetrics';
+import { DASH_CARD_PLAIN } from './ruchiStyles';
 
 function Kpi({ label, metric, item, current, previous, low = false, peers = [] }) {
   const delta = pointsDelta(current, previous);
   const unit = metric === 'spend_per_trip' ? ' Rs' : (metric === 'nps' || metric === 'purchase_frequency' || metric === 'cross_purchase_lift' ? '' : ' pts');
   return (
-    <div data-reveal className="ri-card border-l-4 border-[var(--primary)] !rounded-[var(--r-card)] !shadow-[var(--shadow-pop)]">
+    <div data-reveal className={DASH_CARD_PLAIN}>
       <p className="text-sm text-[var(--ink-3)]">{label}</p>
       <p className="mt-2 text-3xl font-bold text-[var(--primary-ink)]">{formatValue(metric, item, current)}</p>
       {low ? <p className="mt-1 text-xs text-[var(--warn-ink)]">Low base · directional only</p> : null}

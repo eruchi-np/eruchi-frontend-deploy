@@ -1,3 +1,13 @@
+import {
+  rangeClass,
+  sliderValueClass,
+  SLIDER_HINT,
+  SLIDER_UNIT,
+  TICK,
+  TICKS,
+  tickLabel,
+} from "./surveyStyles";
+
 export default function SliderField({ question, value, onChange, labelledBy }) {
   const min = Number.isFinite(Number(question.minValue))
     ? Number(question.minValue)
@@ -16,20 +26,20 @@ export default function SliderField({ question, value, onChange, labelledBy }) {
 
   return (
     <>
-      <div className={`sl-v${untouched ? " un" : ""}`}>
+      <div className={sliderValueClass(untouched)}>
         {untouched ? (
-          <span className="hint">Drag or tap the bar to answer</span>
+          <span className={SLIDER_HINT}>Drag or tap the bar to answer</span>
         ) : (
           <>
             {current}
-            <small>
+            <small className={SLIDER_UNIT}>
               out of {max}
             </small>
           </>
         )}
       </div>
       <input
-        className={`rng${untouched ? " un" : ""}`}
+        className={rangeClass(untouched)}
         type="range"
         min={min}
         max={max}
@@ -38,10 +48,10 @@ export default function SliderField({ question, value, onChange, labelledBy }) {
         aria-labelledby={labelledBy}
         onChange={(e) => onChange(Number(e.target.value))}
       />
-      <div className="ticks" aria-hidden="true">
+      <div className={TICKS} aria-hidden="true">
         {ticks.map((n) => (
-          <span key={n}>
-            <em className={!untouched && n === current ? "cur" : undefined}>{n}</em>
+          <span key={n} className={TICK}>
+            <em className={tickLabel(!untouched && n === current)}>{n}</em>
           </span>
         ))}
       </div>

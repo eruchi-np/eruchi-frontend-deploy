@@ -4,7 +4,7 @@ import { z } from "zod";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 import axios from "axios";
 import toast from "react-hot-toast";
-import { getPostLoginPath } from "../../utils/auth";
+import { getPostLoginPath, rememberReturnPath } from "../../utils/auth";
 import { useAuth } from "../../context/AuthContext";
 import { useNavigate, Link, useSearchParams } from "react-router-dom";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -17,7 +17,25 @@ import { readAcquisition } from "../../utils/acquisition";
 import { readVisitorId } from "../../utils/healthEvents";
 import { digitsOnly, storeReferralCode } from "../../utils/referral";
 import { API_BASE_URL } from "../../utils/apiBase";
-import "../../components/onboarding/onboarding.css";
+import { stashMerchantFeedbackClaim, peekMerchantFeedbackClaim } from "../../utils/merchantFeedbackClaim";
+import {
+  AUTH_CARD,
+  AUTH_COPY,
+  AUTH_TITLE_SIGNUP,
+  COPY_LINKS,
+  DIVIDER,
+  DIVIDER_TEXT,
+  ERROR_TEXT,
+  FIELD_LABEL,
+  PASSWORD_TOGGLE,
+  PILL_LG,
+  PILL_NAVY,
+  TEXT_LINK,
+  fieldInput,
+} from "../../components/onboarding/onboardingStyles";
+
+const CHECKBOX = "mt-[2px] h-[18px] w-[18px] shrink-0 cursor-pointer accent-[#0c1520]";
+const TERMS_LABEL = `m-0 cursor-pointer text-[14px] font-medium normal-case leading-[1.5] tracking-normal text-[#8a8f96] ${COPY_LINKS}`;
 
 const formSchema = z
   .object({
@@ -26,6 +44,7 @@ const formSchema = z
     password: z
       .string()
       .min(8, "Password must be at least 8 characters")
+      .max(128, "Password must be 128 characters or fewer")
       .regex(/[A-Za-z]/, "Password must include a letter")
       .regex(/\d/, "Password must include a number"),
     confirmPassword: z.string().min(1, "Confirm Password is required"),
@@ -69,10 +88,18 @@ const Signup = () => {
   }, [authLoading, user, navigate]);
 
   useEffect(() => {
+    const next = searchParams.get("next");
+    if (next) rememberReturnPath(next);
     const oauthError = searchParams.get("error");
     const bouncedBack = consumeIncompleteGoogleOAuthAttempt();
     if (oauthError === "google_auth_failed" || bouncedBack) {
       setGoogleOAuthHint(true);
+    }
+    const mfClaim = searchParams.get("mf_claim");
+    if (mfClaim) {
+      stashMerchantFeedbackClaim(mfClaim);
+      // Google signup returns through this path, which claims the credits
+      rememberReturnPath(`/mf/claim?c=${encodeURIComponent(mfClaim)}`);
     }
   }, [searchParams]);
 
@@ -115,6 +142,7 @@ const Signup = () => {
     try {
       const acquisition = readAcquisition();
       const visitorId = readVisitorId();
+      const mfClaimToken = peekMerchantFeedbackClaim()?.claimToken;
       const payload = {
         username: safeUsername,
         email: data.email,
@@ -125,6 +153,7 @@ const Signup = () => {
         promotionalEmails: data.promotionalEmails === true,
         ...(acquisition ? { acquisition } : {}),
         ...(visitorId ? { visitorId } : {}),
+        ...(mfClaimToken ? { mfClaimToken } : {}),
       };
 
       const response = await axios.post(`${API_BASE_URL}/auth/register`, payload);
@@ -150,108 +179,111 @@ const Signup = () => {
 
   return (
     <OnboardingShell>
-      <div className="onboard-card onboard-card--auth">
-        <div className="onboard-auth-head">
-          <h1 className="onboard-title onboard-title--signup">
-            Ready to earn easy <span className="onboard-title-accent">rewards</span><span className="onboard-title-mark">?</span>
+      <div className={`onboard-card ${AUTH_CARD}`}>
+        <div className="flex flex-col gap-[8px]">
+          <h1 data-ob="title" className={AUTH_TITLE_SIGNUP}>
+            Ready to earn easy <span className="text-[#3399ff]">rewards</span><span className="text-black">?</span>
           </h1>
-          <p className="onboard-copy">First step is to create your eRuchi account.</p>
+          <p data-ob="copy" className={AUTH_COPY}>First step is to create your eRuchi account.</p>
         </div>
 
         {googleOAuthHint && <GoogleOAuthHint />}
         <GoogleSignInButton />
-        <div className="onboard-divider">
-          <span>Or register with email</span>
+        <div className={DIVIDER}>
+          <span className={DIVIDER_TEXT}>Or register with email</span>
         </div>
 
-        <form className="onboard-form onboard-form--signup" onSubmit={handleSubmit(onSubmit)}>
-          <div className="onboard-row">
-            <div className={`onboard-field ${errors.firstName ? "is-error" : ""}`}>
-              <label htmlFor="firstName">First name</label>
-              <input id="firstName" type="text" placeholder="First name" autoComplete="given-name" {...register("firstName")} />
-              {errors.firstName && <p className="onboard-error">{errors.firstName.message}</p>}
+        <form className="grid gap-0" onSubmit={handleSubmit(onSubmit)}>
+          <div className="grid grid-cols-[1fr_1fr] gap-[16px] max-[720px]:grid-cols-[1fr] max-[720px]:gap-[18px]">
+            <div data-ob="field">
+              <label htmlFor="firstName" className={FIELD_LABEL}>First name</label>
+              <input id="firstName" type="text" placeholder="First name" autoComplete="given-name" className={fieldInput(Boolean(errors.firstName))} {...register("firstName")} />
+              {errors.firstName && <p className={ERROR_TEXT}>{errors.firstName.message}</p>}
             </div>
 
-            <div className={`onboard-field ${errors.lastName ? "is-error" : ""}`}>
-              <label htmlFor="lastName">Last name</label>
-              <input id="lastName" type="text" placeholder="Last name" autoComplete="family-name" {...register("lastName")} />
-              {errors.lastName && <p className="onboard-error">{errors.lastName.message}</p>}
+            <div data-ob="field">
+              <label htmlFor="lastName" className={FIELD_LABEL}>Last name</label>
+              <input id="lastName" type="text" placeholder="Last name" autoComplete="family-name" className={fieldInput(Boolean(errors.lastName))} {...register("lastName")} />
+              {errors.lastName && <p className={ERROR_TEXT}>{errors.lastName.message}</p>}
             </div>
           </div>
 
-          <div className={`onboard-field ${errors.email ? "is-error" : ""}`}>
-            <label htmlFor="email">Email address</label>
-            <input id="email" type="email" placeholder="you@example.com" autoComplete="email" {...register("email")} />
-            {errors.email && <p className="onboard-error">{errors.email.message}</p>}
+          <div data-ob="field" className="mt-[18px]">
+            <label htmlFor="email" className={FIELD_LABEL}>Email address</label>
+            <input id="email" type="email" placeholder="you@example.com" autoComplete="email" className={fieldInput(Boolean(errors.email))} {...register("email")} />
+            {errors.email && <p className={ERROR_TEXT}>{errors.email.message}</p>}
           </div>
 
-          <FieldReveal open={showPasswords}>
-            <div className={`onboard-field ${errors.password ? "is-error" : ""}`}>
-              <label htmlFor="password">Password</label>
-              <div className="onboard-password-wrap">
+          <FieldReveal open={showPasswords} openClassName="mt-[18px]">
+            <div data-ob="field">
+              <label htmlFor="password" className={FIELD_LABEL}>Password</label>
+              <div className="relative">
                 <input
                   id="password"
                   type={showPassword ? "text" : "password"}
                   placeholder="Password"
                   autoComplete="new-password"
                   tabIndex={showPasswords ? undefined : -1}
+                  className={fieldInput(Boolean(errors.password), true)}
                   {...register("password")}
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
-                  className="onboard-password-toggle"
+                  className={PASSWORD_TOGGLE}
                   tabIndex={showPasswords ? undefined : -1}
                   aria-label={showPassword ? "Hide password" : "Show password"}
                 >
                   {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                 </button>
               </div>
-              {errors.password && <p className="onboard-error">{errors.password.message}</p>}
+              {errors.password && <p className={ERROR_TEXT}>{errors.password.message}</p>}
             </div>
 
-            <div className={`onboard-field ${errors.confirmPassword ? "is-error" : ""}`}>
-              <label htmlFor="confirmPassword">Confirm password</label>
-              <div className="onboard-password-wrap">
+            <div data-ob="field">
+              <label htmlFor="confirmPassword" className={FIELD_LABEL}>Confirm password</label>
+              <div className="relative">
                 <input
                   id="confirmPassword"
                   type={showConfirmPassword ? "text" : "password"}
                   placeholder="Confirm password"
                   autoComplete="new-password"
                   tabIndex={showPasswords ? undefined : -1}
+                  className={fieldInput(Boolean(errors.confirmPassword), true)}
                   {...register("confirmPassword")}
                 />
                 <button
                   type="button"
                   onClick={() => setShowConfirmPassword((prev) => !prev)}
-                  className="onboard-password-toggle"
+                  className={PASSWORD_TOGGLE}
                   tabIndex={showPasswords ? undefined : -1}
                   aria-label={showConfirmPassword ? "Hide password" : "Show password"}
                 >
                   {showConfirmPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                 </button>
               </div>
-              {errors.confirmPassword && <p className="onboard-error">{errors.confirmPassword.message}</p>}
+              {errors.confirmPassword && <p className={ERROR_TEXT}>{errors.confirmPassword.message}</p>}
             </div>
           </FieldReveal>
 
-          <FieldReveal open={showBirthday}>
-            <div className={`onboard-field ${errors.dateOfBirth ? "is-error" : ""}`}>
-              <label htmlFor="dateOfBirth">Date of birth</label>
+          <FieldReveal open={showBirthday} openClassName="mt-[18px]">
+            <div data-ob="field">
+              <label htmlFor="dateOfBirth" className={FIELD_LABEL}>Date of birth</label>
               <input
                 id="dateOfBirth"
                 type="date"
                 tabIndex={showBirthday ? undefined : -1}
+                className={fieldInput(Boolean(errors.dateOfBirth))}
                 {...register("dateOfBirth")}
               />
-              {errors.dateOfBirth && <p className="onboard-error">{errors.dateOfBirth.message}</p>}
+              {errors.dateOfBirth && <p className={ERROR_TEXT}>{errors.dateOfBirth.message}</p>}
             </div>
           </FieldReveal>
 
-          <div className="onboard-terms">
-            <div className="onboard-terms-row">
-              <input type="checkbox" id="termsAccepted" {...register("termsAccepted")} />
-              <label htmlFor="termsAccepted">
+          <div className="mt-[18px] flex flex-col gap-[8px]">
+            <div className="flex items-start gap-[12px]">
+              <input type="checkbox" id="termsAccepted" className={CHECKBOX} {...register("termsAccepted")} />
+              <label htmlFor="termsAccepted" className={TERMS_LABEL}>
                 I agree to the{" "}
                 <Link to="/terms" target="_blank" rel="noopener noreferrer">
                   Terms and Conditions
@@ -262,26 +294,26 @@ const Signup = () => {
                 </Link>
               </label>
             </div>
-            {errors.termsAccepted && <p className="onboard-error">{errors.termsAccepted.message}</p>}
-            <div className="onboard-terms-row">
-              <input type="checkbox" id="promotionalEmails" {...register("promotionalEmails")} />
-              <label htmlFor="promotionalEmails">
+            {errors.termsAccepted && <p className={ERROR_TEXT}>{errors.termsAccepted.message}</p>}
+            <div className="flex items-start gap-[12px]">
+              <input type="checkbox" id="promotionalEmails" className={CHECKBOX} {...register("promotionalEmails")} />
+              <label htmlFor="promotionalEmails" className={TERMS_LABEL}>
                 I would like to receive promotional messages from eRuchi
               </label>
             </div>
           </div>
 
-          <div className="onboard-links">
+          <div className="m-0 mt-[18px] flex flex-wrap justify-between gap-[8px] pt-[2px] text-[14px]">
             <span />
-            <Link to="/login">Already have an account?</Link>
+            <Link to="/login" className={TEXT_LINK}>Already have an account?</Link>
           </div>
 
-          {signupError && <p className="onboard-error">{signupError}</p>}
+          {signupError && <p className="mt-[18px] text-[13px] font-medium text-[#e11d48]">{signupError}</p>}
 
-          <div className="onboard-actions">
+          <div data-ob="actions" className="mt-[22px] flex flex-wrap gap-[10px]">
             <button
               type="submit"
-              className="home-pill home-pill-lg home-pill-navy"
+              className={`${PILL_LG} ${PILL_NAVY} w-full`}
               disabled={isLoading || !termsAcceptedValue}
             >
               {isLoading ? (

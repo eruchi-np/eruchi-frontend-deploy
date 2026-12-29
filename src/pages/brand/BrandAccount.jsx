@@ -5,8 +5,40 @@ import { brandAPI } from '../../services/api';
 import RuchiLogo from './RuchiLogo';
 import { trackRuchi, RuchiEvents } from './ruchiAnalytics';
 import './ruchiTokens.css';
-import './ruchiShell.css';
-import './ruchiAuth.css';
+import {
+  ACCOUNT_BANNER_BAD,
+  ACCOUNT_BANNER_OK,
+  ACCOUNT_CHIP,
+  ACCOUNT_CHIPS,
+  ACCOUNT_DD,
+  ACCOUNT_DT,
+  ACCOUNT_FACTS,
+  ACCOUNT_FORM,
+  ACCOUNT_H1,
+  ACCOUNT_H2,
+  ACCOUNT_HEADER,
+  ACCOUNT_INPUT,
+  ACCOUNT_INPUT_PW,
+  ACCOUNT_LABEL,
+  ACCOUNT_LEAD,
+  ACCOUNT_LOGO,
+  ACCOUNT_LOGOUT,
+  ACCOUNT_MAIN,
+  ACCOUNT_NAV,
+  ACCOUNT_NAV_BTN,
+  ACCOUNT_NAV_BTN_ACTIVE,
+  ACCOUNT_NAV_EXT,
+  ACCOUNT_PAGE,
+  ACCOUNT_PANEL,
+  ACCOUNT_QUICK,
+  ACCOUNT_RAIL,
+  ACCOUNT_SAVE,
+  AUTH_BTN,
+  AUTH_BTN_PRIMARY,
+  PW_TOGGLE_PLAIN,
+  PW_WRAP,
+  RAIL_LABEL,
+} from './ruchiStyles';
 
 export default function BrandAccount({ client }) {
   const navigate = useNavigate();
@@ -64,74 +96,74 @@ export default function BrandAccount({ client }) {
   };
 
   return (
-    <div className="ruchi-insights ri-account-page">
-      <aside className="ri-account-rail" aria-label="Account navigation">
-        <button type="button" className="ri-account-logo" onClick={() => navigate('/brand/dashboard')}>
+    <div className={`ruchi-insights ${ACCOUNT_PAGE}`}>
+      <aside className={ACCOUNT_RAIL} aria-label="Account navigation">
+        <button type="button" className={ACCOUNT_LOGO} onClick={() => navigate('/brand/dashboard')}>
           <RuchiLogo />
         </button>
-        <nav className="ri-account-rail-nav">
-          <button type="button" className="is-active">Account</button>
-          <button type="button" onClick={() => navigate('/brand/dashboard')}>Dashboard</button>
+        <nav className={ACCOUNT_NAV}>
+          <button type="button" className={ACCOUNT_NAV_BTN_ACTIVE}>Account</button>
+          <button type="button" className={ACCOUNT_NAV_BTN} onClick={() => navigate('/brand/dashboard')}>Dashboard</button>
           {isStaff ? (
             <>
-              <button type="button" onClick={() => navigate('/brand/insights')}>Insights CMS</button>
-              <button type="button" onClick={() => navigate('/brand/dashboard')}>Metrics</button>
-              <a className="ri-account-ext" href="https://eruchi.com.np/login" target="_blank" rel="noreferrer">
+              <button type="button" className={ACCOUNT_NAV_BTN} onClick={() => navigate('/brand/insights')}>Insights CMS</button>
+              <button type="button" className={ACCOUNT_NAV_BTN} onClick={() => navigate('/brand/dashboard')}>Metrics</button>
+              <a className={ACCOUNT_NAV_EXT} href="https://eruchi.com.np/login" target="_blank" rel="noreferrer">
                 Full eRuchi admin
               </a>
             </>
           ) : null}
         </nav>
-        <button type="button" className="ri-account-logout" onClick={logout}>
+        <button type="button" className={ACCOUNT_LOGOUT} onClick={logout}>
           Logout
         </button>
       </aside>
 
-      <main className="ri-account-main">
-        <header className="ri-account-header">
+      <main className={ACCOUNT_MAIN}>
+        <header className={ACCOUNT_HEADER}>
           <div>
-            <p className="ri-rail-label">{isStaff ? 'Staff' : 'Brand portal'}</p>
-            <h1>Account</h1>
-            <p className="ri-account-lead">
+            <p className={RAIL_LABEL}>{isStaff ? 'Staff' : 'Brand portal'}</p>
+            <h1 className={ACCOUNT_H1}>Account</h1>
+            <p className={ACCOUNT_LEAD}>
               {isStaff
                 ? 'Read-only metrics and insights access for your eRuchi admin login.'
                 : 'Update your profile details and password for this brand login.'}
             </p>
           </div>
           {!isStaff && (client?.brand || client?.categoryLabel) ? (
-            <div className="ri-account-chips">
-              {client?.brand ? <span className="ri-account-chip">{client.brand}</span> : null}
+            <div className={ACCOUNT_CHIPS}>
+              {client?.brand ? <span className={ACCOUNT_CHIP}>{client.brand}</span> : null}
               {client?.categoryLabel || client?.category ? (
-                <span className="ri-account-chip">{client.categoryLabel || client.category}</span>
+                <span className={ACCOUNT_CHIP}>{client.categoryLabel || client.category}</span>
               ) : null}
             </div>
           ) : null}
         </header>
 
-        {error ? <p className="ri-account-banner ri-account-banner-bad" role="alert">{error}</p> : null}
-        {message ? <p className="ri-account-banner ri-account-banner-ok" role="status">{message}</p> : null}
+        {error ? <p className={ACCOUNT_BANNER_BAD} role="alert">{error}</p> : null}
+        {message ? <p className={ACCOUNT_BANNER_OK} role="status">{message}</p> : null}
 
-        <section className="ri-account-panel">
-          <h2>Signed in as</h2>
-          <dl className="ri-account-facts">
+        <section className={ACCOUNT_PANEL}>
+          <h2 className={ACCOUNT_H2}>Signed in as</h2>
+          <dl className={ACCOUNT_FACTS}>
             <div>
-              <dt>Email</dt>
-              <dd>{client?.email || '—'}</dd>
+              <dt className={ACCOUNT_DT}>Email</dt>
+              <dd className={ACCOUNT_DD}>{client?.email || '—'}</dd>
             </div>
             {isStaff ? (
               <div>
-                <dt>Access</dt>
-                <dd>Metrics & insights viewer</dd>
+                <dt className={ACCOUNT_DT}>Access</dt>
+                <dd className={ACCOUNT_DD}>Metrics & insights viewer</dd>
               </div>
             ) : (
               <>
                 <div>
-                  <dt>Brand</dt>
-                  <dd>{client?.brand || '—'}</dd>
+                  <dt className={ACCOUNT_DT}>Brand</dt>
+                  <dd className={ACCOUNT_DD}>{client?.brand || '—'}</dd>
                 </div>
                 <div>
-                  <dt>Category</dt>
-                  <dd>{client?.categoryLabel || client?.category || '—'}</dd>
+                  <dt className={ACCOUNT_DT}>Category</dt>
+                  <dd className={ACCOUNT_DD}>{client?.categoryLabel || client?.category || '—'}</dd>
                 </div>
               </>
             )}
@@ -139,59 +171,62 @@ export default function BrandAccount({ client }) {
         </section>
 
         {isStaff ? (
-          <section className="ri-account-panel">
-            <h2>Quick links</h2>
-            <div className="ri-account-quick">
-              <button type="button" className="ri-auth-btn ri-auth-btn-primary" onClick={() => navigate('/brand/dashboard')}>
+          <section className={ACCOUNT_PANEL}>
+            <h2 className={ACCOUNT_H2}>Quick links</h2>
+            <div className={ACCOUNT_QUICK}>
+              <button type="button" className={AUTH_BTN_PRIMARY} onClick={() => navigate('/brand/dashboard')}>
                 Metrics
               </button>
-              <button type="button" className="ri-auth-btn" onClick={() => navigate('/brand/insights')}>
+              <button type="button" className={AUTH_BTN} onClick={() => navigate('/brand/insights')}>
                 Insights CMS
               </button>
-              <a className="ri-auth-btn" href="https://eruchi.com.np/login" target="_blank" rel="noreferrer">
+              <a className={AUTH_BTN} href="https://eruchi.com.np/login" target="_blank" rel="noreferrer">
                 Full eRuchi admin
               </a>
             </div>
           </section>
         ) : (
           <>
-            <section className="ri-account-panel">
-              <h2>Profile</h2>
-              <form className="ri-account-form" onSubmit={onSaveProfile}>
-                <label>
+            <section className={ACCOUNT_PANEL}>
+              <h2 className={ACCOUNT_H2}>Profile</h2>
+              <form className={ACCOUNT_FORM} onSubmit={onSaveProfile}>
+                <label className={ACCOUNT_LABEL}>
                   Name
                   <input
                     id="brand-name"
+                    className={ACCOUNT_INPUT}
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     autoComplete="name"
                     placeholder="Your name"
                   />
                 </label>
-                <label>
+                <label className={ACCOUNT_LABEL}>
                   Title
                   <input
                     id="brand-title"
+                    className={ACCOUNT_INPUT}
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
                     autoComplete="organization-title"
                     placeholder="e.g. Brand manager"
                   />
                 </label>
-                <button type="submit" className="ri-auth-btn ri-auth-btn-primary" disabled={profileBusy}>
+                <button type="submit" className={ACCOUNT_SAVE} disabled={profileBusy}>
                   {profileBusy ? 'Saving…' : 'Save profile'}
                 </button>
               </form>
             </section>
 
-            <section className="ri-account-panel">
-              <h2>Password</h2>
-              <form className="ri-account-form" onSubmit={onChangePassword}>
-                <label>
+            <section className={ACCOUNT_PANEL}>
+              <h2 className={ACCOUNT_H2}>Password</h2>
+              <form className={ACCOUNT_FORM} onSubmit={onChangePassword}>
+                <label className={ACCOUNT_LABEL}>
                   Current password
-                  <div className="onboard-password-wrap">
+                  <div className={PW_WRAP}>
                     <input
                       id="brand-current-password"
+                      className={ACCOUNT_INPUT_PW}
                       type={showCurrent ? 'text' : 'password'}
                       autoComplete="current-password"
                       value={currentPassword}
@@ -200,7 +235,7 @@ export default function BrandAccount({ client }) {
                     />
                     <button
                       type="button"
-                      className="onboard-password-toggle"
+                      className={PW_TOGGLE_PLAIN}
                       onClick={() => setShowCurrent((value) => !value)}
                       aria-label={showCurrent ? 'Hide password' : 'Show password'}
                     >
@@ -208,11 +243,12 @@ export default function BrandAccount({ client }) {
                     </button>
                   </div>
                 </label>
-                <label>
+                <label className={ACCOUNT_LABEL}>
                   New password
-                  <div className="onboard-password-wrap">
+                  <div className={PW_WRAP}>
                     <input
                       id="brand-new-password"
+                      className={ACCOUNT_INPUT_PW}
                       type={showNext ? 'text' : 'password'}
                       autoComplete="new-password"
                       value={password}
@@ -222,7 +258,7 @@ export default function BrandAccount({ client }) {
                     />
                     <button
                       type="button"
-                      className="onboard-password-toggle"
+                      className={PW_TOGGLE_PLAIN}
                       onClick={() => setShowNext((value) => !value)}
                       aria-label={showNext ? 'Hide password' : 'Show password'}
                     >
@@ -230,7 +266,7 @@ export default function BrandAccount({ client }) {
                     </button>
                   </div>
                 </label>
-                <button type="submit" className="ri-auth-btn ri-auth-btn-primary" disabled={busy}>
+                <button type="submit" className={ACCOUNT_SAVE} disabled={busy}>
                   {busy ? 'Saving…' : 'Update password'}
                 </button>
               </form>

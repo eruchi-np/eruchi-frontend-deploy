@@ -105,6 +105,7 @@ export default function AdminBusinessManagement() {
   const [editingBusiness, setEditingBusiness]     = useState(null);
   const [businessForm, setBusinessForm]           = useState(EMPTY_BUSINESS_FORM);
   const [businessModalError, setBusinessModalError] = useState('');
+  const [businessDuplicates, setBusinessDuplicates] = useState([]);
   const [businessSubmitLoading, setBusinessSubmitLoading] = useState(false);
   const [showPassword, setShowPassword]           = useState(false);
   const [posterUploading, setPosterUploading]     = useState(false);
@@ -271,12 +272,6 @@ export default function AdminBusinessManagement() {
     const completePriceRows = priceListRows.filter(
       (row) => row.name && row.originalPrice && row.afterDiscount
     );
-    if (!completePriceRows.length) {
-      setVoucherModalError(
-        'Add at least one Price list item with name, original price, and after-discount price so buyers see before/after NPR.'
-      );
-      return;
-    }
     if (priceListRows.some((row) => !row.name || !row.originalPrice || !row.afterDiscount)) {
       setVoucherModalError(
         'Each Price list row needs an item name, original price, and after-discount price.'
@@ -285,9 +280,22 @@ export default function AdminBusinessManagement() {
     }
 
     const isSplit = Boolean(voucherForm.isSplitCost);
+    if (!isSplit && voucherForm.currency === 'ruchi_gold') {
+      if (!['credits', 'cashout', 'topup', 'voucher'].includes(voucherForm.goldKind)) {
+        setVoucherModalError('Pick a Gold kind (cashout, top-up, credits, or voucher).');
+        return;
+      }
+      if (
+        (voucherForm.goldKind === 'cashout' || voucherForm.goldKind === 'topup')
+        && (!voucherForm.payoutRupees || !Number.isInteger(Number(voucherForm.payoutRupees)) || Number(voucherForm.payoutRupees) < 1)
+      ) {
+        setVoucherModalError('Payout amount (Rs.) must be a positive whole number for cashout/top-up.');
+        return;
+      }
+    }
     if (isSplit) {
       if (voucherForm.currency === 'ruchi_gold') {
-        setVoucherModalError('Ruchi Gold is not available yet; choose Ruchi Credits.');
+        setVoucherModalError('Split Cost does not support Ruchi Gold yet; choose Ruchi Credits.');
         return;
       }
       if (!voucherForm.voucherPrice || Number(voucherForm.voucherPrice) <= 0) {
@@ -345,7 +353,17 @@ export default function AdminBusinessManagement() {
         voucherPrice:        isSplit ? Number(voucherForm.voucherPrice) : null,
         merchantShareOfPrice: isSplit ? Number(voucherForm.merchantShareOfPrice) : null,
         eruchiShareOfPrice:  isSplit ? Number(voucherForm.eruchiShareOfPrice) : null,
-        currency:            isSplit ? (voucherForm.currency || 'ruchi_credits') : 'ruchi_credits',
+        currency:            isSplit
+          ? (voucherForm.currency || 'ruchi_credits')
+          : (voucherForm.currency || 'ruchi_credits'),
+        goldKind:            !isSplit && voucherForm.currency === 'ruchi_gold'
+          ? voucherForm.goldKind
+          : null,
+        payoutRupees:        !isSplit
+          && voucherForm.currency === 'ruchi_gold'
+          && (voucherForm.goldKind === 'cashout' || voucherForm.goldKind === 'topup')
+          ? Number(voucherForm.payoutRupees)
+          : null,
         monthlyStock:        isSplit ? Number(voucherForm.monthlyStock) : null,
         imageUrl:            voucherForm.imageUrl,
         feedbackSurveys:     voucherForm.feedbackSurveys.map(row => ({
@@ -389,6 +407,7 @@ export default function AdminBusinessManagement() {
     setEditingBusiness(null);
     setBusinessForm(EMPTY_BUSINESS_FORM);
     setBusinessModalError('');
+    setBusinessDuplicates([]);
     setShowPassword(false);
     setShowAddBusinessModal(true);
   };
@@ -397,6 +416,7 @@ export default function AdminBusinessManagement() {
     setShowAddBusinessModal(false);
     setEditingBusiness(null);
     setBusinessModalError('');
+    setBusinessDuplicates([]);
   };
 
   const formFromBusiness = (business) => ({
@@ -428,6 +448,7 @@ export default function AdminBusinessManagement() {
     setEditingBusiness(business);
     setBusinessForm(formFromBusiness(business));
     setBusinessModalError('');
+    setBusinessDuplicates([]);
     setShowPassword(false);
     setShowAddBusinessModal(true);
   };
@@ -464,7 +485,7 @@ export default function AdminBusinessManagement() {
     searchKeywords: businessForm.searchKeywords,
   });
 
-  const handleSaveBusiness = async (e) => {
+  const handleSaveBusiness = async (e, confirmDuplicate = false) => {
     e.preventDefault();
     const localityError = placeError(businessForm.municipality, businessForm.wardNumber);
     if (localityError) {
@@ -477,9 +498,14 @@ export default function AdminBusinessManagement() {
     }
     setBusinessSubmitLoading(true);
     setBusinessModalError('');
+    setBusinessDuplicates([]);
     try {
       if (editingBusiness) {
-        const res = await adminAPI.updateBusiness(editingBusiness._id, profilePayload());
+        const res = await adminAPI.updateBusiness(editingBusiness._id, {
+          ...profilePayload(),
+          email: businessForm.email,
+          ...(confirmDuplicate ? { confirmDuplicate: true } : {}),
+        });
         toast.success('Business updated');
         mergeBusiness(res.data.data);
         fetchStats();
@@ -489,6 +515,7 @@ export default function AdminBusinessManagement() {
           ...profilePayload(),
           email:    businessForm.email,
           password: businessForm.password,
+          ...(confirmDuplicate ? { confirmDuplicate: true } : {}),
         };
         const res = await adminAPI.createBusiness(payload);
         toast.success(`Business created. Login details are being emailed to ${businessForm.email}.`);
@@ -503,6 +530,10 @@ export default function AdminBusinessManagement() {
         closeBusinessModal();
       }
     } catch (err) {
+      if (err.response?.data?.code === 'POSSIBLE_DUPLICATE') {
+        setBusinessDuplicates(err.response.data.conflicts || []);
+        return;
+      }
       console.error(err);
       setBusinessModalError(
         err.response?.data?.message || (editingBusiness ? 'Failed to update business' : 'Failed to create business')
@@ -731,6 +762,7 @@ export default function AdminBusinessManagement() {
       ════════════════════════════════════════════════════════════════════ */}
       <BusinessFormModal
         bField={bField}
+        businessDuplicates={businessDuplicates}
         businessForm={businessForm}
         businessModalError={businessModalError}
         businessSubmitLoading={businessSubmitLoading}

@@ -13,7 +13,8 @@ import { hasSavedValue, valuesMatch } from "./ConfirmSame";
 import { trackOnboardingError, trackOnboardingSubmit, trackOnboardingView } from "../../utils/healthEvents";
 import { PROFILE_COMPLETION_1_CREDITS } from "../../utils/onboardingCredits";
 import { useAuth } from "../../context/AuthContext";
-import "../onboarding/onboarding.css";
+import { ONBOARD_CARD, ONBOARD_KICKER, ONBOARD_COPY, ONBOARD_STEP_COPY, ONBOARD_STEP_H2, ONBOARD_ERROR, ONBOARD_ACTIONS, ONBOARD_FORM, ONBOARD_LABEL, ONBOARD_INPUT, ONBOARD_INPUT_ERR, ONBOARD_STEP_META, ONBOARD_PROGRESS, ONBOARD_PILLS, ONBOARD_PILL_OFF, ONBOARD_PILL_ON, ONBOARD_CHECK_OFF, ONBOARD_CHECK_ON, ONBOARD_FOLLOWUP, TITLE, TAB_ON, TAB_OFF } from "../onboarding/onboardingStyles";
+import { HOME_PILL, HOME_PILL_SM, HOME_PILL_LG, HOME_PILL_LIME, HOME_PILL_BLUE, HOME_PILL_GHOST, HOME_PILL_NAVY } from "../homepage/homeShellStyles";
 
 const headingVariants = {
   enter: (dir) => ({
@@ -64,8 +65,8 @@ function HeadingSlide({ step, direction, onHeight, play }) {
       transition={{ duration: 0.4, ease: "easeInOut" }}
       style={{ position: "absolute", left: 0, right: 0, top: 0 }}
     >
-      <h1 className="onboard-title">{copy.title}</h1>
-      <p className="onboard-copy">{copy.body}</p>
+      <h1 className={`onboard-title ${TITLE}`}>{copy.title}</h1>
+      <p className={ONBOARD_COPY}>{copy.body}</p>
     </motion.div>
   );
 }
@@ -81,7 +82,7 @@ function RegistrationHeading({ step, direction }) {
 
   return (
     <motion.div
-      className="onboard-lead-clip"
+      className="onboard-lead-clip relative overflow-hidden"
       animate={{ height }}
       transition={play ? { type: "spring", duration: 0.4, bounce: 0 } : { duration: 0 }}
     >
@@ -365,7 +366,7 @@ const DemographicsWizard = ({ onComplete, mode = "registration" }) => {
           return true;
         }}
         footerNote={submitError ? (
-          <p ref={errorRef} className="onboard-error" role="alert">{submitError}</p>
+          <p ref={errorRef} className={ONBOARD_ERROR} role="alert">{submitError}</p>
         ) : null}
         onFinalStepCompleted={handleComplete}
         renderStepIndicator={renderCustomIndicator}
@@ -376,10 +377,10 @@ const DemographicsWizard = ({ onComplete, mode = "registration" }) => {
         completeButtonText={isRefresh ? "Submit" : "Complete"}
         nextButtonProps={{
           disabled: submitting,
-          className: "home-pill home-pill-sm home-pill-blue",
+          className: `${HOME_PILL_SM} ${HOME_PILL_BLUE}`,
         }}
         backButtonProps={{
-          className: "home-pill home-pill-sm profile-btn-outline",
+          className: `${HOME_PILL_SM} profile-btn-outline border-[1.5px] border-solid border-[#d8dde3] bg-white text-[#0c1520]`,
         }}
       >
         <Step>

@@ -5,7 +5,7 @@ import { voucherAPI } from "../../services/api";
 import { isGoalFlow } from "../../utils/onboardingGate";
 import { isStaffAdmin } from "../../utils/adminRoles";
 import { trackHealthEvent } from "../../utils/healthEvents";
-import "../../components/onboarding/onboarding.css";
+import { HOME_PILL_SM, HOME_PILL_GHOST, HOME_PILL_BLUE } from "../homepage/homeShellStyles";
 
 const SNOOZE_KEY = "eruchi_goal_prompt_until";
 
@@ -61,18 +61,18 @@ export default function GoalPrompt() {
   };
 
   return (
-    <div className="goal-prompt" role="dialog" aria-modal="true" aria-labelledby="goal-prompt-title">
-      <article>
-        <h2 id="goal-prompt-title">Set a goal, get {discountPercent}% off</h2>
-        <p>
+    <div className="goal-prompt fixed inset-0 z-[80] flex items-end justify-center bg-[rgba(12,21,32,0.45)] p-[16px]" role="dialog" aria-modal="true" aria-labelledby="goal-prompt-title">
+      <article className="mb-[12px] w-[min(420px,100%)] rounded-[24px] bg-white p-[22px] text-[#0c1520]">
+        <h2 id="goal-prompt-title" className="mb-[8px] mt-0 text-[22px]">Set a goal, get {discountPercent}% off</h2>
+        <p className="m-0 leading-[1.5] text-[#454c53]">
           Pick one voucher you want. Earn its price in Ruchi Credits within 14 days and the discount unlocks.
           Everything you earn counts: surveys, your profile and streak bonuses. Spending Ruchi Credits elsewhere never takes away from your progress.
         </p>
-        <div className="goal-prompt-actions">
-          <button type="button" className="home-pill home-pill-sm home-pill-ghost" onClick={snooze}>Not now</button>
+        <div className="goal-prompt-actions mt-[18px] flex justify-end gap-[8px]">
+          <button type="button" className={`${HOME_PILL_SM} ${HOME_PILL_GHOST} !border-0`} onClick={snooze}>Not now</button>
           <button
             type="button"
-            className="home-pill home-pill-sm home-pill-blue"
+            className={`${HOME_PILL_SM} ${HOME_PILL_BLUE}`}
             onClick={() => {
               if (promptId) {
                 trackHealthEvent("goal_prompt_accepted", {

@@ -1,3 +1,11 @@
+import {
+  SHOP_PAGE, SHOP_PIN, SHOP_HERO, SHOP_SKY, SHOP_MOTION, SHOP_HERO_INNER, SHOP_HERO_COPY, SHOP_HERO_H1,
+  SHOP_HERO_LINE_WRAP, SHOP_HERO_LINE, SHOP_HERO_P, SHOP_SHEET, SHOP_CATALOG, SHOP_HEAD, SHOP_TITLE_ROW,
+  SHOP_DOTS, SHOP_DOT, SHOP_H2, SHOP_HEAD_COPY, SHOP_TOOLBAR, SHOP_SHOWING, SHOP_SORT, SHOP_SORT_SPAN,
+  SHOP_SORT_SELECT, SHOP_SORT_SVG, SHOP_STATUS, SHOP_STATUS_H3, SHOP_STATUS_P, SHOP_SPINNER, SHOP_FOOT,
+  SHOP_SOON, SHOP_PAGER, SHOP_PAGE_PREV, SHOP_PAGE_NEXT, SHOP_PAGE_NUM, SHOP_PAGE_NUM_ACTIVE, SURVEYS_LIST,
+} from "../../components/shop/shopShellStyles";
+import { HOME_PILL, HOME_PILL_SM, HOME_PILL_LG, HOME_PILL_WIDE, HOME_PILL_TURQUOISE, HOME_PILL_WHITE, HOME_PILL_GHOST, HOME_PILL_NAVY } from "../../components/homepage/homeShellStyles";
 import React, { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { ChevronDown, SearchX } from "lucide-react";
@@ -20,10 +28,7 @@ import GoalPanel from "../../components/goal/GoalPanel";
 import VoucherRedeemModal from "../../components/widgets/VoucherRedeemModal";
 import { fetchOfferById, refreshGoalState } from "../../utils/openGoalOffer";
 import { isGoalFlow } from "../../utils/onboardingGate";
-import "../../components/onboarding/onboarding.css";
 import skyBg from "../../assets/home/sky.jpg";
-import "../../components/homepage/homepage.css";
-import "../../components/shop/shop.css";
 
 const SURVEY_PAGE_SIZE = 8;
 
@@ -355,45 +360,45 @@ export default function StandaloneSurveys() {
 
   return (
     <div
-      className={`home-page shop-page${awaitingFirstSurvey ? " surveys-first-page" : ""}`}
+      className={`${SHOP_PAGE}${awaitingFirstSurvey ? " surveys-first-page" : ""}`}
       ref={pageRef}
     >
-      <div className="home-stage">
-        <div className="home-hero-pin">
-          <section className="home-hero shop-hero" style={{ "--sky": `url(${skyBg})` }}>
-            <div className="home-hero-sky" aria-hidden="true" />
-            <div className="home-hero-motion shop-hero-motion">
-              <div className="shop-hero-inner">
-                <div className="shop-hero-copy">
-                  <h1>
+      <div className="home-stage relative">
+        <div className={`${SHOP_PIN}${awaitingFirstSurvey ? " ![--home-sheet-peek:min(42vh,380px)] max-[1024px]:![--home-sheet-peek:calc(36vh_+_env(safe-area-inset-bottom,_0px)_+_56px)] max-[640px]:![--home-sheet-peek:calc(36vh_+_env(safe-area-inset-bottom,_0px)_+_56px)]" : ""}`}>
+          <section className={`${SHOP_HERO}${awaitingFirstSurvey ? " max-[1024px]:!pt-[calc(72px+env(safe-area-inset-top,0px))] max-[640px]:!pt-[calc(72px+env(safe-area-inset-top,0px))]" : ""}`} style={{ "--sky": `url(${skyBg})` }}>
+            <div className={SHOP_SKY} aria-hidden="true" />
+            <div className={SHOP_MOTION}>
+              <div className={SHOP_HERO_INNER}>
+                <div className={`${SHOP_HERO_COPY}${awaitingFirstSurvey ? " !max-w-[520px] max-[1024px]:text-center" : ""}`}>
+                  <h1 className={SHOP_HERO_H1}>
                     {awaitingFirstSurvey ? (
                       <>
-                        <span className="shop-hero-line-wrap">
-                          <span className="shop-hero-line">Start earning rewards.</span>
+                        <span className={SHOP_HERO_LINE_WRAP}>
+                          <span className={SHOP_HERO_LINE}>Start earning rewards.</span>
                         </span>
-                        <span className="shop-hero-line-wrap">
-                          <span className="shop-hero-line">Complete your first survey.</span>
+                        <span className={SHOP_HERO_LINE_WRAP}>
+                          <span className={SHOP_HERO_LINE}>Complete your first survey.</span>
                         </span>
                       </>
                     ) : (
                       <>
-                        <span className="shop-hero-line-wrap">
-                          <span className="shop-hero-line">Your path to rewards.</span>
+                        <span className={SHOP_HERO_LINE_WRAP}>
+                          <span className={SHOP_HERO_LINE}>Your path to rewards.</span>
                         </span>
-                        <span className="shop-hero-line-wrap">
-                          <span className="shop-hero-line">Little bit every day.</span>
+                        <span className={SHOP_HERO_LINE_WRAP}>
+                          <span className={SHOP_HERO_LINE}>Little bit every day.</span>
                         </span>
                       </>
                     )}
                   </h1>
-                  <p>
+                  <p className={SHOP_HERO_P}>
                     Surveys earn Ruchi Credits. Use Ruchi Credits to buy discount vouchers to your
                     favorite cafe, restaurant, sports venue, and more!
                   </p>
                   <button
                     type="button"
-                    className={`home-pill home-pill-lg home-pill-wide ${
-                      awaitingFirstSurvey ? "home-pill-turquoise" : "home-pill-white"
+                    className={`${HOME_PILL_LG} ${HOME_PILL_WIDE} ${
+                      awaitingFirstSurvey ? HOME_PILL_TURQUOISE : HOME_PILL_WHITE
                     }`}
                     onClick={goCatalog}
                   >
@@ -402,7 +407,7 @@ export default function StandaloneSurveys() {
                   {showGoalTip ? (
                     <button
                       type="button"
-                      className="goal-tip"
+                      className={`goal-tip relative mx-auto mb-0 mt-[14px] block w-full max-w-[280px] cursor-pointer rounded-[14px] border-0 bg-white px-[12px] py-[10px] text-left text-[14px] leading-[1.4] text-[#0c1520] [font:inherit] [font-size:14px] [line-height:1.4] before:absolute before:left-[28px] before:top-[-7px] before:h-[14px] before:w-[14px] before:rotate-45 before:rounded-[2px] before:bg-white before:content-['']${awaitingFirstSurvey ? " ml-0 max-[1024px]:mx-auto max-[1024px]:before:left-1/2 max-[1024px]:before:ml-[-7px]" : ""}`}
                       onClick={() => {
                         try {
                           localStorage.setItem("eruchi_goal_tip_dismissed", "1");
@@ -422,18 +427,18 @@ export default function StandaloneSurveys() {
           </section>
         </div>
 
-        <div className="home-sheet shop-sheet">
-          <div className="shop-catalog">
+        <div className={SHOP_SHEET}>
+          <div className={SHOP_CATALOG}>
             {user?.profileSurveyBlocked || user?.profileOutdated ? (
-              <div className="shop-status">
-                <h3>{PROFILE_REFRESH_TITLE}</h3>
-                <p>
+              <div className={SHOP_STATUS}>
+                <h3 className={SHOP_STATUS_H3}>{PROFILE_REFRESH_TITLE}</h3>
+                <p className={SHOP_STATUS_P}>
                   {PROFILE_REFRESH_BODY}
                   {user?.profileSurveyBlocked ? ` ${PROFILE_REFRESH_BLOCKED}` : ""}
                 </p>
                 <button
                   type="button"
-                  className="home-pill home-pill-sm home-pill-navy"
+                  className={`${HOME_PILL_SM} ${HOME_PILL_NAVY}`}
                   onClick={() => navigate("/refresh-profile")}
                 >
                   Update profile
@@ -466,10 +471,10 @@ export default function StandaloneSurveys() {
                   } : null}
                 />
                 {showSpendNote ? (
-                  <p className="shop-head-copy">Goal set. Spending Ruchi Credits elsewhere never takes away from your progress.</p>
+                  <p className={SHOP_HEAD_COPY}>Goal set. Spending Ruchi Credits elsewhere never takes away from your progress.</p>
                 ) : null}
                 {goalReady && !user?.first_survey_completed ? (
-                  <button type="button" className="home-pill home-pill-ghost" onClick={() => navigate("/onboarding/goal")}>
+                  <button type="button" className={`${HOME_PILL} ${HOME_PILL_GHOST}`} onClick={() => navigate("/onboarding/goal")}>
                     Change goal
                   </button>
                 ) : null}
@@ -531,22 +536,22 @@ export default function StandaloneSurveys() {
             })()}
             {!user?.profileSurveyBlocked && !loading && sprintSurveys.length > 0 ? (
               <div className="mb-12">
-                <div className="shop-head mb-6">
+                <div className={`${SHOP_HEAD} mb-6`}>
                   <div>
-                    <div className="shop-title-row">
-                      <span className="shop-dots" aria-hidden="true">
+                    <div className={SHOP_TITLE_ROW}>
+                      <span className={SHOP_DOTS} aria-hidden="true">
                         {Array.from({ length: 16 }, (_, i) => (
-                          <i key={i} style={{ "--i": i }} />
+                          <i key={i} className={SHOP_DOT} style={{ "--i": i }} />
                         ))}
                       </span>
-                      <h2>Daily Sprint</h2>
+                      <h2 className={SHOP_H2}>Daily Sprint</h2>
                     </div>
-                    <p className="shop-head-copy">
+                    <p className={SHOP_HEAD_COPY}>
                       These stay here until you finish them. The rest of the app still works.
                     </p>
                   </div>
                 </div>
-                <div className="surveys-list">
+                <div className={SURVEYS_LIST}>
                   {sprintSurveys.map((survey) => (
                     <SurveyRow key={`${survey._id}-${survey.wave}`} survey={survey} onView={openSurvey} />
                   ))}
@@ -554,30 +559,31 @@ export default function StandaloneSurveys() {
               </div>
             ) : null}
             {!user?.profileSurveyBlocked && <>
-            <div className="shop-head">
+            <div className={SHOP_HEAD}>
               <div>
-                <div className="shop-title-row">
-                  <span className="shop-dots" aria-hidden="true">
+                <div className={SHOP_TITLE_ROW}>
+                  <span className={SHOP_DOTS} aria-hidden="true">
                     {Array.from({ length: 16 }, (_, i) => (
-                      <i key={i} style={{ "--i": i }} />
+                      <i key={i} className={SHOP_DOT} style={{ "--i": i }} />
                     ))}
                   </span>
-                  <h2>Available Surveys</h2>
+                  <h2 className={SHOP_H2}>Available Surveys</h2>
                 </div>
               </div>
             </div>
 
-            <div className="shop-toolbar">
-              <p className="shop-showing">
+            <div className={SHOP_TOOLBAR}>
+              <p className={SHOP_SHOWING}>
                 {loading
                   ? "Loading surveys"
                   : catalogTotal === 0
                     ? "Showing 0 surveys"
                     : `Showing ${rangeStart + 1}-${rangeEnd} of ${catalogTotal} surveys`}
               </p>
-              <label className="shop-sort">
-                <span>Sort by:</span>
+              <label className={SHOP_SORT}>
+                <span className={SHOP_SORT_SPAN}>Sort by:</span>
                 <select
+                  className={SHOP_SORT_SELECT}
                   value={sortOrder === "default" || sortOrder === "latest" ? "oldest" : sortOrder}
                   onChange={(event) => setListParams({ sort: event.target.value, page: 1 })}
                 >
@@ -585,39 +591,39 @@ export default function StandaloneSurveys() {
                   <option value="credits-desc">Credits: High to Low</option>
                   <option value="credits-asc">Credits: Low to High</option>
                 </select>
-                <ChevronDown size={14} />
+                <ChevronDown size={14} className={SHOP_SORT_SVG} />
               </label>
             </div>
 
             {error ? (
-              <div className="shop-status">
+              <div className={SHOP_STATUS}>
                 <SearchX className="h-16 w-16 text-gray-300 mx-auto mb-4" />
-                <h3>Couldn’t load surveys</h3>
-                <p>{error}</p>
+                <h3 className={SHOP_STATUS_H3}>Couldn’t load surveys</h3>
+                <p className={SHOP_STATUS_P}>{error}</p>
                 <button
                   type="button"
-                  className="home-pill home-pill-sm home-pill-navy"
+                  className={`${HOME_PILL_SM} ${HOME_PILL_NAVY}`}
                   onClick={() => setRetryTick((n) => n + 1)}
                 >
                   Retry
                 </button>
               </div>
             ) : loading ? (
-              <div className="shop-spinner" aria-label="Loading surveys" />
+              <div className={SHOP_SPINNER} aria-label="Loading surveys" />
             ) : filteredCatalog.length > 0 ? (
               <>
-                <div className="surveys-list" ref={listRef}>
+                <div className={SURVEYS_LIST} ref={listRef}>
                   {pagedCatalog.map((survey) => (
                     <SurveyRow key={survey._id} survey={survey} onView={openSurvey} />
                   ))}
                 </div>
-                <div className="shop-foot">
-                  <p className="shop-soon">More surveys coming soon</p>
+                <div className={SHOP_FOOT}>
+                  <p className={SHOP_SOON}>More surveys coming soon</p>
                   {catalogPages > 1 && (
-                    <nav className="shop-pager" aria-label="surveys pagination">
+                    <nav className={SHOP_PAGER} aria-label="surveys pagination">
                       <button
                         type="button"
-                        className="shop-page-prev"
+                        className={SHOP_PAGE_PREV}
                         onClick={() => setListParams({ page: safePage - 1 })}
                         disabled={safePage === 1}
                       >
@@ -627,7 +633,7 @@ export default function StandaloneSurveys() {
                         <button
                           key={pageNum}
                           type="button"
-                          className={`shop-page-num ${safePage === pageNum ? "is-active" : ""}`}
+                          className={safePage === pageNum ? SHOP_PAGE_NUM_ACTIVE : SHOP_PAGE_NUM}
                           onClick={() => setListParams({ page: pageNum })}
                         >
                           {pageNum}
@@ -635,7 +641,7 @@ export default function StandaloneSurveys() {
                       ))}
                       <button
                         type="button"
-                        className="shop-page-next"
+                        className={SHOP_PAGE_NEXT}
                         onClick={() => setListParams({ page: safePage + 1 })}
                         disabled={safePage === catalogPages}
                       >
@@ -646,41 +652,41 @@ export default function StandaloneSurveys() {
                 </div>
               </>
             ) : dailyCatalog.length > 0 ? (
-              <div className="shop-status">
+              <div className={SHOP_STATUS}>
                 <SearchX className="h-16 w-16 text-gray-300 mx-auto mb-4" />
-                <h3>No regular surveys right now</h3>
-                <p>Check daily surveys below for extra credits.</p>
+                <h3 className={SHOP_STATUS_H3}>No regular surveys right now</h3>
+                <p className={SHOP_STATUS_P}>Check daily surveys below for extra credits.</p>
               </div>
             ) : (
-              <div className="shop-status shop-surveys-done">
-                <span className="shop-surveys-done-ic" aria-hidden="true">
+              <div className="shop-status shop-surveys-done px-[16px] pb-[40px] pt-[64px] text-center [&_p]:!mx-auto [&_p]:!mb-0 [&_p]:!mt-[12px] [&_p]:!max-w-[460px] [&_p]:!text-[16px] [&_p]:!leading-[1.55] [&_p]:!text-[#8a8f96] [&_.home-pill]:mt-[4px]">
+                <span className="shop-surveys-done-ic mx-auto mb-[24px] mt-0 grid h-[72px] w-[72px] place-items-center rounded-[50%] bg-[#d7f3ff] text-[#0c1520] [&_svg]:h-[34px] [&_svg]:w-[34px] [&_svg]:fill-none [&_svg]:stroke-current [&_svg]:[stroke-linecap:round] [&_svg]:[stroke-linejoin:round] [&_svg]:[stroke-width:2.6]" aria-hidden="true">
                   <svg viewBox="0 0 24 24">
                     <path d="M5 12.5l4.5 4.5L19 7.5" />
                   </svg>
                 </span>
-                <h3>You completed all your surveys!</h3>
+                <h3 className="mx-auto my-0 max-w-[620px] text-[28px] font-semibold leading-[1.15] tracking-[-0.03em]">You completed all your surveys!</h3>
                 <SurveysEmptyReminder />
               </div>
             )}
 
             {!loading && !error && dailyCatalog.length > 0 ? (
               <div className="mt-12 pt-10 border-t border-gray-200">
-                <div className="shop-head mb-6">
+                <div className={`${SHOP_HEAD} mb-6`}>
                   <div>
-                    <div className="shop-title-row">
-                      <span className="shop-dots" aria-hidden="true">
+                    <div className={SHOP_TITLE_ROW}>
+                      <span className={SHOP_DOTS} aria-hidden="true">
                         {Array.from({ length: 16 }, (_, i) => (
-                          <i key={i} style={{ "--i": i }} />
+                          <i key={i} className={SHOP_DOT} style={{ "--i": i }} />
                         ))}
                       </span>
-                      <h2>Want to earn more credits?</h2>
+                      <h2 className={SHOP_H2}>Want to earn more credits?</h2>
                     </div>
-                    <p className="shop-head-copy">
+                    <p className={SHOP_HEAD_COPY}>
                       Quick daily surveys — credits only, no streak.
                     </p>
                   </div>
                 </div>
-                <div className="surveys-list">
+                <div className={SURVEYS_LIST}>
                   {dailyCatalog.map((survey) => (
                     <SurveyRow key={survey._id} survey={survey} onView={openSurvey} />
                   ))}

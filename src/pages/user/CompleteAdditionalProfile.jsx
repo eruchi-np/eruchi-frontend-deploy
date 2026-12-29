@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { ONBOARD_CARD, ONBOARD_KICKER, ONBOARD_COPY, ONBOARD_ERROR, ONBOARD_ACTIONS, ONBOARD_FORM, ONBOARD_LABEL, ONBOARD_INPUT, ONBOARD_INPUT_ERR, ONBOARD_PROGRESS, ONBOARD_PILLS, ONBOARD_PILL_OFF, ONBOARD_PILL_ON, TITLE, TAB_ON, TAB_OFF } from "../../components/onboarding/onboardingStyles";
 import { useLocation, useNavigate } from "react-router-dom";
 import AdditionalProfileSurvey from "../../components/demographics/AdditionalProfileSurvey";
 import OnboardingShell from "../../components/onboarding/OnboardingShell";
@@ -64,14 +65,14 @@ const CompleteAdditionalProfile = ({ mode = "registration" }) => {
 
   return (
     <OnboardingShell onLogout={handleLogout} loggingOut={loggingOut}>
-      <div className="onboard-card">
+      <div className={ONBOARD_CARD}>
         {(!isRefresh || refreshPays) && (
-          <div className="onboard-kicker">
+          <div className={ONBOARD_KICKER}>
             <CreditRewardBadge amount={PROFILE_COMPLETION_3_CREDITS} />
           </div>
         )}
-        <h1 className="onboard-title">{isRefresh ? "Update your profile" : "Final few questions"}</h1>
-        <p className="onboard-copy">
+              <h1 className={`onboard-title ${TITLE}`}>{isRefresh ? "Update your profile" : "Final few questions"}</h1>
+        <p className={ONBOARD_COPY}>
           {refreshPays
             ? `${PROFILE_REFRESH_BODY} Your current answers are filled in. Confirm same or change each one, then submit to earn ${PROFILE_COMPLETION_3_CREDITS} Ruchi Credits.`
             : isRefresh

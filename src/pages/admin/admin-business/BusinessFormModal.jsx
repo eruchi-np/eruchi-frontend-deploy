@@ -7,6 +7,7 @@ import { CATEGORIES, DAYS_OF_WEEK, MAX_POSTERS, NAVY, generatePassword } from '.
 
 export default function BusinessFormModal({
   bField,
+  businessDuplicates,
   businessForm,
   businessModalError,
   businessSubmitLoading,
@@ -88,10 +89,14 @@ export default function BusinessFormModal({
                         type="email"
                         placeholder="merchant@email.com"
                         required
-                        readOnly={!!editingBusiness}
                         {...bField('email')}
-                        className={`${inputCls} ${editingBusiness ? 'bg-gray-50 text-gray-500' : ''}`}
+                        className={inputCls}
                       />
+                      {editingBusiness && (
+                        <p className="mt-1 text-[11px] text-gray-500">
+                          This is the merchant login. Changing it signs them out of the old email.
+                        </p>
+                      )}
                     </div>
                     <div>
                       <label className="block text-xs font-semibold text-gray-600 uppercase mb-1">Phone *</label>
@@ -488,6 +493,33 @@ export default function BusinessFormModal({
                 <div className="p-2.5 bg-red-50 rounded-xl flex items-start gap-1.5 border border-red-100">
                   <ShieldAlert className="w-3.5 h-3.5 text-red-600 shrink-0 mt-0.5" />
                   <p className="text-xs text-red-600 font-medium leading-normal">{businessModalError}</p>
+                </div>
+              )}
+
+              {/* Possible duplicate: admin must confirm before saving */}
+              {businessDuplicates?.length > 0 && (
+                <div className="p-3 bg-amber-50 rounded-xl border border-amber-200 flex flex-col gap-2">
+                  <div className="flex items-start gap-1.5">
+                    <ShieldAlert className="w-3.5 h-3.5 text-amber-600 shrink-0 mt-0.5" />
+                    <p className="text-xs text-amber-800 font-semibold leading-normal">
+                      This may already exist. Check before saving a second copy.
+                    </p>
+                  </div>
+                  <ul className="text-xs text-amber-800 list-disc pl-8 leading-normal">
+                    {businessDuplicates.map((c) => (
+                      <li key={`${c.businessId}-${c.field}`}>
+                        Same {c.label} as <span className="font-semibold">{c.name}</span> ({c.email})
+                      </li>
+                    ))}
+                  </ul>
+                  <button
+                    type="button"
+                    disabled={businessSubmitLoading}
+                    onClick={(event) => handleSaveBusiness(event, true)}
+                    className="self-start px-3 py-1.5 rounded-lg border border-amber-300 bg-white text-xs font-semibold text-amber-800 hover:bg-amber-100 disabled:opacity-50"
+                  >
+                    {editingBusiness ? 'Save anyway' : 'Create anyway'}
+                  </button>
                 </div>
               )}
 

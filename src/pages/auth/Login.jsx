@@ -4,6 +4,10 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import toast from "react-hot-toast";
 import { getPostLoginPath, persistAuthSession, rememberReturnPath } from "../../utils/auth";
+import {
+  stashMerchantFeedbackClaim,
+  finishMerchantFeedbackClaim,
+} from "../../utils/merchantFeedbackClaim";
 import { useAuth } from "../../context/AuthContext";
 import { zodResolver } from "@hookform/resolvers/zod";
 import axios from "axios";
@@ -19,7 +23,28 @@ import { readVisitorId } from "../../utils/healthEvents";
 import OnboardingShell from "../../components/onboarding/OnboardingShell";
 import { parseStep } from "../../utils/onboardingSchemas";
 import { API_BASE_URL } from "../../utils/apiBase";
-import "../../components/onboarding/onboarding.css";
+import {
+  AUTH_CARD,
+  AUTH_COPY,
+  AUTH_TITLE,
+  DIVIDER,
+  DIVIDER_TEXT,
+  ERROR_TEXT,
+  FIELD_LABEL,
+  PASSWORD_TOGGLE,
+  PILL_LG,
+  PILL_NAVY,
+  PILL_SM,
+  TAB_OFF,
+  TAB_ON,
+  TEXT_LINK,
+  fieldInput,
+} from "../../components/onboarding/onboardingStyles";
+
+const FORM = "grid gap-[18px]";
+const LINKS = "m-0 flex flex-wrap justify-between gap-[8px] pt-[2px] text-[14px]";
+const ACTIONS = "mt-[4px] flex flex-wrap gap-[10px]";
+const SUBMIT = `${PILL_LG} ${PILL_NAVY} w-full`;
 
 const LOGIN_NETWORK_MESSAGE =
   "Can't reach the login server. Check your connection and try again.";
@@ -32,7 +57,7 @@ const loginSchema = z.object({
   password: z
     .string()
     .min(8, "Password must be at least 8 characters")
-    .max(50, "Password must be less than 50 characters"),
+    .max(128, "Password must be 128 characters or fewer"),
 });
 
 const businessLoginSchema = z.object({
@@ -138,10 +163,20 @@ const Login = () => {
 
       persistAuthSession(userData);
       toast.success("Login successful!");
-      navigate(
-        getPostLoginPath(userData, location.state?.from || searchParams.get("next")),
-        { replace: true }
-      );
+      const next = location.state?.from || searchParams.get("next");
+      if (typeof next === "string" && next.includes("/mf/claim")) {
+        try {
+          const claimUrl = new URL(next, window.location.origin);
+          const claimToken = claimUrl.searchParams.get("c");
+          if (claimToken) stashMerchantFeedbackClaim(claimToken);
+        } catch {
+          // ignore bad next
+        }
+      }
+      const claimed = await finishMerchantFeedbackClaim(navigate, userData);
+      if (!claimed) {
+        navigate(getPostLoginPath(userData, next), { replace: true });
+      }
     } catch (error) {
       if (!error.response) {
         setLoginError(LOGIN_NETWORK_MESSAGE);
@@ -229,24 +264,24 @@ const Login = () => {
           onClose={() => setAgeGate(null)}
         />
       )}
-      <div className="onboard-card onboard-card--auth">
-        <div className="onboard-auth-head">
-          <h1 className="onboard-title">Please sign in to continue</h1>
-          <p className="onboard-copy">Use your personal account or a business login.</p>
+      <div className={`onboard-card ${AUTH_CARD}`}>
+        <div className="flex flex-col gap-[8px]">
+          <h1 data-ob="title" className={AUTH_TITLE}>Please sign in to continue</h1>
+          <p data-ob="copy" className={AUTH_COPY}>Use your personal account or a business login.</p>
         </div>
 
-        <div className="onboard-tabs">
+        <div className="m-0 flex gap-[8px]">
           <button
             type="button"
             onClick={() => setActiveTab("user")}
-            className={`onboard-tab ${activeTab === "user" ? "is-on" : ""}`}
+            className={activeTab === "user" ? TAB_ON : TAB_OFF}
           >
             Personal
           </button>
           <button
             type="button"
             onClick={() => setActiveTab("business")}
-            className={`onboard-tab ${activeTab === "business" ? "is-on" : ""}`}
+            className={activeTab === "business" ? TAB_ON : TAB_OFF}
           >
             Business
           </button>
@@ -257,55 +292,57 @@ const Login = () => {
             {googleOAuthHint && <GoogleOAuthHint />}
             <GoogleSignInButton />
 
-            <div className="onboard-divider">
-              <span>Or continue with email</span>
+            <div className={DIVIDER}>
+              <span className={DIVIDER_TEXT}>Or continue with email</span>
             </div>
 
-            <form className="onboard-form" onSubmit={handleSubmit(onSubmit)}>
-              <div className={`onboard-field ${errors.username ? "is-error" : ""}`}>
-                <label htmlFor="username">Username or email</label>
+            <form className={FORM} onSubmit={handleSubmit(onSubmit)}>
+              <div data-ob="field">
+                <label htmlFor="username" className={FIELD_LABEL}>Username or email</label>
                 <input
                   id="username"
                   type="text"
                   placeholder="you@example.com"
                   autoComplete="username"
+                  className={fieldInput(Boolean(errors.username))}
                   {...register("username")}
                 />
-                {errors.username && <p className="onboard-error">{errors.username.message}</p>}
+                {errors.username && <p className={ERROR_TEXT}>{errors.username.message}</p>}
               </div>
 
-              <div className={`onboard-field ${errors.password ? "is-error" : ""}`}>
-                <label htmlFor="password">Password</label>
-                <div className="onboard-password-wrap">
+              <div data-ob="field">
+                <label htmlFor="password" className={FIELD_LABEL}>Password</label>
+                <div className="relative">
                   <input
                     id="password"
                     type={showPassword ? "text" : "password"}
                     placeholder="Password"
                     autoComplete="current-password"
+                    className={fieldInput(Boolean(errors.password), true)}
                     {...register("password")}
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword((prev) => !prev)}
-                    className="onboard-password-toggle"
+                    className={PASSWORD_TOGGLE}
                     aria-label={showPassword ? "Hide password" : "Show password"}
                   >
                     {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                   </button>
                 </div>
-                {errors.password && <p className="onboard-error">{errors.password.message}</p>}
+                {errors.password && <p className={ERROR_TEXT}>{errors.password.message}</p>}
               </div>
 
-              {loginError && <p className="onboard-error">{loginError}</p>}
+              {loginError && <p className={ERROR_TEXT}>{loginError}</p>}
 
               {needsVerification && (
-                <div className="onboard-verify">
+                <div className="rounded-[16px] bg-[#fff8e6] px-[16px] py-[14px] text-[#0c1520]">
                   <p className="mb-3">Please verify your email to login.</p>
                   <button
                     type="button"
                     onClick={handleResend}
                     disabled={isResending}
-                    className="home-pill home-pill-sm home-pill-navy"
+                    className={`${PILL_SM} ${PILL_NAVY}`}
                   >
                     {isResending ? (
                       <span className="inline-flex items-center">
@@ -316,19 +353,19 @@ const Login = () => {
                       "Resend Verification Email"
                     )}
                   </button>
-                  {resendError && <p className="onboard-error">{resendError}</p>}
+                  {resendError && <p className={ERROR_TEXT}>{resendError}</p>}
                 </div>
               )}
 
-              <div className="onboard-links">
-                <Link to="/reset-password">Forgot password?</Link>
-                <Link to="/signup">Don&apos;t have an account?</Link>
+              <div className={LINKS}>
+                <Link to="/reset-password" className={TEXT_LINK}>Forgot password?</Link>
+                <Link to="/signup" className={TEXT_LINK}>Don&apos;t have an account?</Link>
               </div>
 
-              <div className="onboard-actions">
+              <div data-ob="actions" className={ACTIONS}>
                 <button
                   type="submit"
-                  className="home-pill home-pill-lg home-pill-navy"
+                  className={SUBMIT}
                   disabled={isLoading}
                 >
                   {isLoading ? (
@@ -346,29 +383,31 @@ const Login = () => {
         )}
 
         {activeTab === "business" && (
-          <form className="onboard-form" onSubmit={handleBusinessLogin}>
-            <div className={`onboard-field ${bizFieldErrors.email ? "is-error" : ""}`}>
-              <label htmlFor="bizEmail">Business email</label>
+          <form className={FORM} onSubmit={handleBusinessLogin}>
+            <div data-ob="field">
+              <label htmlFor="bizEmail" className={FIELD_LABEL}>Business email</label>
               <input
                 id="bizEmail"
                 type="email"
                 placeholder="business@example.com"
+                className={fieldInput(Boolean(bizFieldErrors.email))}
                 value={bizEmail}
                 onChange={(e) => {
                   setBizEmail(e.target.value);
                   setBizFieldErrors((prev) => ({ ...prev, email: "" }));
                 }}
               />
-              {bizFieldErrors.email && <p className="onboard-error">{bizFieldErrors.email}</p>}
+              {bizFieldErrors.email && <p className={ERROR_TEXT}>{bizFieldErrors.email}</p>}
             </div>
 
-            <div className={`onboard-field ${bizFieldErrors.password ? "is-error" : ""}`}>
-              <label htmlFor="bizPassword">Password</label>
-              <div className="onboard-password-wrap">
+            <div data-ob="field">
+              <label htmlFor="bizPassword" className={FIELD_LABEL}>Password</label>
+              <div className="relative">
                 <input
                   id="bizPassword"
                   type={showBizPassword ? "text" : "password"}
                   placeholder="Password"
+                  className={fieldInput(Boolean(bizFieldErrors.password), true)}
                   value={bizPassword}
                   onChange={(e) => {
                     setBizPassword(e.target.value);
@@ -378,25 +417,25 @@ const Login = () => {
                 <button
                   type="button"
                   onClick={() => setShowBizPassword((prev) => !prev)}
-                  className="onboard-password-toggle"
+                  className={PASSWORD_TOGGLE}
                   aria-label={showBizPassword ? "Hide password" : "Show password"}
                 >
                   {showBizPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                 </button>
               </div>
-              {bizFieldErrors.password && <p className="onboard-error">{bizFieldErrors.password}</p>}
+              {bizFieldErrors.password && <p className={ERROR_TEXT}>{bizFieldErrors.password}</p>}
             </div>
 
             {bizError && (
-              <p className="onboard-error">
+              <p className={ERROR_TEXT}>
                 {bizError}
               </p>
             )}
 
-            <div className="onboard-actions">
+            <div data-ob="actions" className={ACTIONS}>
               <button
                 type="submit"
-                className="home-pill home-pill-lg home-pill-navy"
+                className={SUBMIT}
                 disabled={bizLoading}
               >
                 {bizLoading ? (

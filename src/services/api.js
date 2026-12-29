@@ -179,6 +179,10 @@ export const adminAPI = {
   getUser: (userId, options = {}) => getRequest(`/admin/users/${userId}`, options),
   getUserCredits: (userId, options = {}) => getRequest(`/admin/users/${userId}/credits`, options),
   adjustUserCredits: (userId, data, config = {}) => api.post(`/admin/users/${userId}/credits`, data, config),
+  adjustUserGold: (userId, data, config = {}) => api.post(`/admin/users/${userId}/gold`, data, config),
+  getGoldPayouts: (options = {}) => getRequest('/admin/gold-payouts', options),
+  unlinkKhaltiDestination: (destinationKey, config = {}) =>
+    api.delete(`/admin/khalti-destination-links/${encodeURIComponent(destinationKey)}`, config),
   giftUserVoucher: (userId, data, config = {}) => api.post(`/admin/users/${userId}/gift-voucher`, data, config),
   restoreUserStreak: (userId, data, config = {}) =>
     api.post(`/admin/users/${userId}/restore-streak`, data, config),
@@ -328,11 +332,20 @@ export const sepSurveyAPI = {
   getNextAvailable: (options = {}) => getRequest('/sepsurveys/next-available', options),
   remindWhenAvailable: (config = {}) => api.post('/sepsurveys/remind-when-available', {}, config),
   getById: (surveyId, config = {}) => api.get(`/sepsurveys/${surveyId}`, config),
-  submit: (surveyId, responses, timingData, sessionId, config = {}) => api.post(`/sepsurveys/${surveyId}/submit`, {
+  submit: (surveyId, responses, timingData, sessionId, config = {}, directCode = '') => api.post(`/sepsurveys/${surveyId}/submit`, {
     responses,
     timingData,
     ...(sessionId ? { sessionId } : {}),
+    ...(directCode ? { directCode } : {}),
   }, config),
+  resolveDirectLink: (code, config = {}) =>
+    api.get(`/sepsurveys/direct/${encodeURIComponent(code)}`, config),
+  listDirectLinks: (surveyId, config = {}) =>
+    api.get(`/sepsurveys/${surveyId}/direct-links`, config),
+  createDirectLink: (surveyId, data = {}, config = {}) =>
+    api.post(`/sepsurveys/${surveyId}/direct-links`, data, config),
+  setDirectLinkActive: (linkId, active, config = {}) =>
+    api.put(`/sepsurveys/direct-links/${linkId}`, { active: Boolean(active) }, config),
   skip: (surveyId, config = {}) => api.post(`/sepsurveys/${surveyId}/skip`, {}, config),
   getHistory: (options = {}) => getRequest('/sepsurveys/history', options),
   create: (data, config = {}) => api.post('/sepsurveys', data, config),
@@ -340,14 +353,51 @@ export const sepSurveyAPI = {
   updateStatus: (surveyId, status, config = {}) => api.put(`/sepsurveys/${surveyId}/status`, { status }, config),
   setPinnedToTop: (surveyId, pinned, config = {}) =>
     api.put(`/sepsurveys/${surveyId}/pin`, { pinned: Boolean(pinned) }, config),
+  generateMerchantFeedbackLink: (surveyId, data = {}, config = {}) =>
+    api.post(`/sepsurveys/${surveyId}/merchant-feedback-link`, data, config),
+  listMerchantOptions: (config = {}) => api.get('/sepsurveys/merchant-options', config),
+  listMerchantFeedbackResponses: (surveyId, params = {}, config = {}) =>
+    api.get(`/sepsurveys/${surveyId}/merchant-feedback-responses`, { ...config, params }),
+  createTestLink: (surveyId, data = {}, config = {}) =>
+    api.post(`/sepsurveys/${surveyId}/test-links`, data, config),
+  listTestLinks: (surveyId, config = {}) =>
+    api.get(`/sepsurveys/${surveyId}/test-links`, config),
+  listTestResponses: (surveyId, config = {}) =>
+    api.get(`/sepsurveys/${surveyId}/test-responses`, config),
+  exportTestResponsesCsv: (surveyId, config = {}) =>
+    api.get(`/sepsurveys/${surveyId}/test-responses/csv`, { responseType: 'blob', ...config }),
+  getTestByCode: (code, config = {}) =>
+    api.get(`/sepsurveys/test/${encodeURIComponent(code)}`, config),
+  submitTestByCode: (code, body = {}, config = {}) =>
+    api.post(`/sepsurveys/test/${encodeURIComponent(code)}/submit`, body, config),
   delete: (surveyId, config = {}) => api.delete(`/sepsurveys/${surveyId}`, config),
   exportTimingsCSV: (surveyId, config = {}) => api.get(`/sepsurveys/${surveyId}/timings/csv`, { responseType: 'blob', ...config }),
+  getTargetFilterOptions: (config = {}) => api.get('/sepsurveys/target-filter-options', config),
+  previewTargetFilters: (filters, config = {}) =>
+    api.post('/sepsurveys/target-filter-preview', { filters }, config),
   listDraftCategories: (config = {}) => api.get('/sepsurveys/draft-categories', config),
   createDraftCategory: (name, config = {}) => api.post('/sepsurveys/draft-categories', { name }, config),
   renameDraftCategory: (categoryId, name, config = {}) =>
     api.put(`/sepsurveys/draft-categories/${categoryId}`, { name }, config),
   deleteDraftCategory: (categoryId, config = {}) =>
     api.delete(`/sepsurveys/draft-categories/${categoryId}`, config),
+};
+
+export const merchantFeedbackAPI = {
+  getByToken: (token, config = {}) => api.get(`/merchant-feedback/${token}`, config),
+  submit: (token, responses, timingData, sessionId, config = {}, deviceId = '') => api.post(
+    `/merchant-feedback/${token}/submit`,
+    {
+      responses,
+      timingData,
+      ...(sessionId ? { sessionId } : {}),
+      ...(deviceId ? { deviceId } : {}),
+    },
+    config
+  ),
+  claim: (claimToken, config = {}) => api.post('/merchant-feedback/claim', { claimToken }, config),
+  qrUrl: (token, { download = false } = {}) =>
+    `${API_BASE_URL}/merchant-feedback/${encodeURIComponent(token)}/qr.png${download ? '?download=1' : ''}`,
 };
 
 export const fifteenDaySurveyAPI = {
@@ -389,6 +439,10 @@ export const voucherAPI = {
     offerId,
     ...(receivedVia ? { receivedVia } : {}),
   }, config),
+  previewGoldDestination: (offerId, destination, config = {}) =>
+    api.post('/vouchers/gold/preview-destination', { offerId, destination }, config),
+  redeemGoldPayout: (payload, config = {}) =>
+    api.post('/vouchers/gold/redeem', payload, config),
   getMyVouchers: (options = {}) => getRequest('/vouchers', options),
   getVoucherById: (id, config = {}) => api.get(`/vouchers/${id}`, config),
 };

@@ -4,7 +4,7 @@ import axios from "axios";
 import toast from "react-hot-toast";
 import { Loader2 } from "lucide-react";
 import OnboardingShell from "../../components/onboarding/OnboardingShell";
-import "../../components/onboarding/onboarding.css";
+import { COPY_LINKS, PILL_LG, PILL_NAVY, TITLE } from "../../components/onboarding/onboardingStyles";
 import { API_BASE_URL } from "../../utils/apiBase";
 
 const EmailVerificationPending = () => {
@@ -33,18 +33,18 @@ const EmailVerificationPending = () => {
 
   return (
     <OnboardingShell footer={false}>
-      <div className="onboard-card">
-        <h1 className="onboard-title">Verify your email</h1>
-        <p className="onboard-copy">
+      <div className="onboard-card bg-white">
+        <h1 data-ob="title" className={TITLE}>Verify your email</h1>
+        <p data-ob="copy" className={COPY_LINKS}>
           We&apos;ve sent a verification email to <strong>{email}</strong>. Check your inbox (and
           spam folder) and click the link to verify your account.
         </p>
-        <div className="onboard-actions">
+        <div data-ob="actions" className="mt-[12px] flex flex-wrap gap-[10px]">
           <button
             type="button"
             onClick={handleResend}
             disabled={isResending}
-            className="home-pill home-pill-lg home-pill-navy"
+            className={`${PILL_LG} ${PILL_NAVY}`}
           >
             {isResending ? (
               <span className="inline-flex items-center">
@@ -56,7 +56,7 @@ const EmailVerificationPending = () => {
             )}
           </button>
         </div>
-        <p className="onboard-copy" style={{ marginTop: 24, marginBottom: 0 }}>
+        <p className={`mb-0 mt-[24px] ${COPY_LINKS}`}>
           Already verified? <Link to="/login">Login here</Link>
         </p>
       </div>

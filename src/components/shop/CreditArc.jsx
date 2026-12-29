@@ -74,8 +74,8 @@ export default function CreditArc({ credits }) {
   });
 
   return (
-    <div className="shop-ring" aria-label={`${value} available credits`}>
-      <svg viewBox="0 0 240 240" fill="none">
+    <div className="shop-ring relative h-[min(280px,64vw)] w-[min(280px,64vw)] max-[640px]:h-[210px] max-[640px]:w-[210px]" aria-label={`${value} available credits`}>
+      <svg className="block h-full w-full" viewBox="0 0 240 240" fill="none">
         <circle
           cx="120"
           cy="120"
@@ -88,7 +88,7 @@ export default function CreditArc({ credits }) {
         />
         <circle
           ref={arcRef}
-          className="shop-ring-arc"
+          className="shop-ring-arc motion-reduce:animate-none motion-reduce:[transition:none]"
           cx="120"
           cy="120"
           r={RING_R}
@@ -99,12 +99,12 @@ export default function CreditArc({ credits }) {
           transform="rotate(133 120 120)"
         />
       </svg>
-      <div className="shop-ring-inner">
-        <p className="shop-ring-label">Available Credits</p>
-        <p className="shop-ring-value" ref={valueRef}>
+      <div className="shop-ring-inner absolute inset-[18%] flex flex-col items-center justify-center text-center text-white">
+        <p className="shop-ring-label m-0 text-[11px] font-semibold tracking-[0.04em] text-[rgba(255,255,255,0.72)]">Available Credits</p>
+        <p className="shop-ring-value mb-[2px] mt-[4px] text-[clamp(52px,8vw,72px)] font-bold leading-[0.9] tracking-[-0.05em] max-[640px]:text-[48px]" ref={valueRef}>
           0
         </p>
-        <p className="shop-ring-unit">Credits</p>
+        <p className="shop-ring-unit m-0 text-[11px] font-semibold tracking-[0.04em] text-[rgba(255,255,255,0.72)]">Credits</p>
       </div>
     </div>
   );
@@ -175,11 +175,11 @@ export function StreakArc({ streak = 0 }) {
   return (
     <div
       ref={meterRef}
-      className="surveys-hero-meter"
+      className="surveys-hero-meter flex w-[min(280px,64vw)] flex-col items-center"
       aria-label={`${daysInARow} day streak, ${current} of ${target} days to next reward`}
     >
-      <div className="shop-ring">
-        <svg viewBox="0 0 240 240" fill="none">
+      <div className="shop-ring relative h-[min(280px,64vw)] w-[min(280px,64vw)] max-[640px]:h-[210px] max-[640px]:w-[210px]">
+        <svg className="block h-full w-full" viewBox="0 0 240 240" fill="none">
           <circle
             cx="120"
             cy="120"
@@ -192,7 +192,7 @@ export function StreakArc({ streak = 0 }) {
           />
           <circle
             ref={arcRef}
-            className="shop-ring-arc"
+            className="shop-ring-arc motion-reduce:animate-none motion-reduce:[transition:none]"
             cx="120"
             cy="120"
             r={RING_R}
@@ -203,34 +203,34 @@ export function StreakArc({ streak = 0 }) {
             transform="rotate(133 120 120)"
           />
         </svg>
-        <div className="shop-ring-inner">
-          <p className="shop-ring-label">Daily Streak</p>
-          <p className="shop-ring-value" ref={valueRef}>
+        <div className="shop-ring-inner absolute inset-[18%] flex flex-col items-center justify-center text-center text-white">
+          <p className="shop-ring-label m-0 text-[10px] font-medium tracking-[0.02em] text-[rgba(255,255,255,0.72)]">Daily Streak</p>
+          <p className="shop-ring-value mb-[2px] mt-[4px] text-[clamp(52px,8vw,72px)] font-bold leading-[0.9] tracking-[-0.05em] max-[640px]:text-[48px]" ref={valueRef}>
             0
           </p>
-          <p className="shop-ring-unit">Days in a row</p>
+          <p className="shop-ring-unit m-0 text-[11px] font-normal tracking-[0.04em] text-[rgba(255,255,255,0.72)]">Days in a row</p>
         </div>
       </div>
 
-      <div className="surveys-streak-scale">
+      <div className="surveys-streak-scale -mt-[58px] flex w-full justify-between px-[22px] text-[11px] font-medium text-[rgba(255,255,255,0.72)] opacity-0 motion-reduce:opacity-100 max-[760px]:-mt-[36px]">
         <span>
           {current}/{target} days
         </span>
         <span>Next big reward</span>
       </div>
 
-      <div className="surveys-streak-dots">
+      <div className="surveys-streak-dots mb-[10px] mt-[14px] flex items-center justify-center gap-[8px]">
         {steps.map((step) => (
           <span
             key={step.day}
-            className={`surveys-streak-step ${step.done ? "is-done" : "is-next"}`}
+            className={`surveys-streak-step inline-flex h-[28px] w-[28px] items-center justify-center rounded-[50%] text-[11px] font-bold leading-none opacity-0 motion-reduce:opacity-100 ${step.done ? "is-done bg-[#2efdd4] text-[#0c1520]" : "is-next bg-[rgba(255,255,255,0.88)] text-[#3d4650]"}`}
           >
             {step.done ? <Check size={14} strokeWidth={3} /> : step.day}
           </span>
         ))}
       </div>
 
-      <p className="surveys-streak-copy">
+      <p className="surveys-streak-copy m-0 text-center text-[12px] font-normal text-[rgba(255,255,255,0.84)] opacity-0 motion-reduce:opacity-100">
         {daysInARow === 0
           ? "Start a survey to begin your streak!"
           : `${remaining} more ${unit}. Keep your streak going!`}

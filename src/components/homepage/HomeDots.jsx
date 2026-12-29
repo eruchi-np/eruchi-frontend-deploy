@@ -126,12 +126,21 @@ export default function HomeDots() {
   }, []);
 
   return (
-    <div className="home-dots-wrap" ref={wrapRef}>
-      <span className="home-dots-ring" aria-hidden="true" />
-      <span className="home-dots-ring home-dots-ring-b" aria-hidden="true" />
-      <div className="home-dots-stage" ref={stageRef}>
-        <div className="home-dots-art">
-          <svg className="home-dots-lines" viewBox="0 0 5 5" aria-hidden="true">
+    <div
+      className="home-dots-wrap relative aspect-square w-[min(340px,100%)] cursor-default [perspective:900px] max-[1024px]:mx-auto max-[1024px]:w-[min(280px,70%)]"
+      ref={wrapRef}
+    >
+      <span
+        className="home-dots-ring pointer-events-none absolute inset-[16%] rounded-[50%] border border-[rgba(32,53,91,0.16)] opacity-0 [.is-live_&]:[animation:home-dots-ring_4.8s_cubic-bezier(0.22,1,0.36,1)_infinite]"
+        aria-hidden="true"
+      />
+      <span
+        className="home-dots-ring home-dots-ring-b pointer-events-none absolute inset-[16%] rounded-[50%] border border-[rgba(32,53,91,0.16)] opacity-0 [.is-live_&]:[animation:home-dots-ring_4.8s_cubic-bezier(0.22,1,0.36,1)_infinite] [.is-live_&]:[animation-delay:2.4s]"
+        aria-hidden="true"
+      />
+      <div className="home-dots-stage absolute inset-0 [transform-style:preserve-3d] will-change-transform motion-reduce:[transform:none!important]" ref={stageRef}>
+        <div className="home-dots-art relative z-[1] grid [.is-live_&]:[animation:home-dots-spin_28s_linear_infinite] h-full w-full select-none [grid-template-columns:repeat(5,1fr)] [grid-template-rows:repeat(5,1fr)] place-items-center gap-[10%] overflow-visible">
+          <svg className="home-dots-lines pointer-events-none absolute inset-0 z-0 h-full w-full overflow-visible [&_line]:opacity-0 [&_line]:[stroke-linecap:round] [&_line]:[stroke-width:0.045] [&_line]:[stroke:#20355b] [.is-live_&_line]:[animation:home-dots-line_3.6s_ease-in-out_infinite] [.is-live_&_line:nth-child(odd)]:[animation-delay:-1.2s]" viewBox="0 0 5 5" aria-hidden="true">
             {LINES.map((line) => {
               const a = DOTS[line.a];
               const b = DOTS[line.b];
@@ -147,11 +156,11 @@ export default function HomeDots() {
             })}
           </svg>
           {DOTS.map((dot) => {
-            if (!dot.on) return <span key={dot.i} className="home-dot-slot" />;
+            if (!dot.on) return <span key={dot.i} className="home-dot-slot aspect-square w-full" />;
             return (
               <span
                 key={dot.i}
-                className="home-dot-cell"
+                className="home-dot-cell grid aspect-square w-full place-items-center transition-transform duration-[450ms] [transition-timing-function:cubic-bezier(0.22,1,0.36,1)]"
                 ref={(el) => {
                   cellsRef.current[dot.i] = el;
                 }}
@@ -163,7 +172,7 @@ export default function HomeDots() {
                   "--pulse": `${2.1 + dot.dist * 0.28}s`,
                 }}
               >
-                <span className="home-dot" />
+                <span className="home-dot aspect-square w-full rounded-[50%] [background:radial-gradient(circle_at_32%_28%,#4a6a9a_0%,#20355b_62%)] will-change-[transform,opacity,box-shadow] [.is-live_&]:[animation:home-dot-orbit_var(--dur,7s)_ease-in-out_var(--delay,0s)_infinite,home-dot-pulse_var(--pulse,2.4s)_ease-in-out_var(--delay,0s)_infinite]" />
               </span>
             );
           })}

@@ -49,8 +49,11 @@ export default function useSepSurveyForm() {
   const loading = pendingAction != null;
   const [clusters, setClusters] = useState([]);
   const [clustersLoading, setClustersLoading] = useState(false);
+  const [merchants, setMerchants] = useState([]);
+  const [merchantsLoading, setMerchantsLoading] = useState(false);
   const [formData, setFormData] = useState(createEmptyFormData);
   const [autosaveLabel, setAutosaveLabel] = useState('');
+  const [autosaveFailed, setAutosaveFailed] = useState(false);
   const [isDirty, setIsDirty] = useState(false);
   const [savedDrafts, setSavedDrafts] = useState([]);
   const [savedDraftsLoading, setSavedDraftsLoading] = useState(false);
@@ -74,10 +77,27 @@ export default function useSepSurveyForm() {
   const pendingActionRef = useRef(pendingAction);
   const isDirtyRef = useRef(isDirty);
   const autosavingRef = useRef(false);
+  const autosaveErrorRef = useRef('');
+  const lastAutosaveOkLabelRef = useRef('');
   const allowLeaveRef = useRef(false);
   // After loading a saved survey as a template, skip server autosave so we do not
   // create a duplicate draft until the admin clicks Save or Create.
   const suppressServerAutosaveRef = useRef(false);
+  // Autosave drafts a new survey. Once this survey is published, keep it published.
+  const lastSavedStatusRef = useRef('draft');
+  // Status of this survey as stored, while it is a merchant feedback form.
+  const merchantStatusRef = useRef('');
+  const [lastSavedStatus, setLastSavedStatus] = useState('draft');
+
+  const rememberSavedStatus = (status) => {
+    const next = status === 'published' ? 'published' : 'draft';
+    lastSavedStatusRef.current = next;
+    setLastSavedStatus(next);
+  };
+  const rememberMerchantStatus = (survey) => {
+    if (!survey) return;
+    merchantStatusRef.current = survey.kind === 'merchant_feedback' ? survey.status || '' : '';
+  };
 
   formDataRef.current = formData;
   activeSurveyIdRef.current = activeSurveyId;
@@ -91,9 +111,12 @@ export default function useSepSurveyForm() {
   });
 
   const needsPublicWindow =
-    !isSprint && (
+    !isSprint
+    && formData.kind !== 'merchant_feedback'
+    && (
       formData.visibility === 'public'
       || (formData.visibility === 'targeted' && formData.alsoPublishToOthers)
+      || (formData.visibility === 'targeted' && formData.targetMode === 'filters')
     );
 
   const markClean = useCallback((nextForm = formDataRef.current) => {
@@ -116,6 +139,24 @@ export default function useSepSurveyForm() {
       }
     };
     loadClusters();
+    return () => { cancelled = true; };
+  }, [isSprint]);
+
+  useEffect(() => {
+    let cancelled = false;
+    const loadMerchants = async () => {
+      if (isSprint) return;
+      setMerchantsLoading(true);
+      try {
+        const res = await sepSurveyAPI.listMerchantOptions({ skipErrorToast: true });
+        if (!cancelled) setMerchants(res.data?.data || []);
+      } catch {
+        if (!cancelled) setMerchants([]);
+      } finally {
+        if (!cancelled) setMerchantsLoading(false);
+      }
+    };
+    loadMerchants();
     return () => { cancelled = true; };
   }, [isSprint]);
 
@@ -199,6 +240,8 @@ export default function useSepSurveyForm() {
           markClean(next);
         }
         setActiveSurveyId(routeSurveyId);
+        rememberSavedStatus(survey.status);
+        rememberMerchantStatus(survey);
       } catch (err) {
         console.error('Failed to load survey for editing', err);
         toast.error('Failed to load survey');
@@ -236,6 +279,8 @@ export default function useSepSurveyForm() {
       savedSnapshotRef.current = snapshotForm(createEmptyFormData());
       setIsDirty(true);
       suppressServerAutosaveRef.current = true;
+      rememberSavedStatus('draft');
+      merchantStatusRef.current = '';
       toast.success('Loaded saved survey into the form');
     } catch (err) {
       console.error('Failed to load saved survey', err);
@@ -265,8 +310,14 @@ export default function useSepSurveyForm() {
       savedSnapshotRef.current = snapshotForm(formData);
       return;
     }
-    setIsDirty(snapshotForm(formData) !== savedSnapshotRef.current);
-  }, [formData, initialLoading]);
+    const dirty = snapshotForm(formData) !== savedSnapshotRef.current;
+    setIsDirty(dirty);
+    if (!dirty && autosaveFailed) {
+      autosaveErrorRef.current = '';
+      setAutosaveFailed(false);
+      setAutosaveLabel(lastAutosaveOkLabelRef.current);
+    }
+  }, [formData, initialLoading, autosaveFailed]);
 
   useEffect(() => {
     if (initialLoading) return;
@@ -297,6 +348,7 @@ export default function useSepSurveyForm() {
       !isSprint && (
         current.visibility === 'public'
         || (current.visibility === 'targeted' && current.alsoPublishToOthers)
+        || (current.visibility === 'targeted' && current.targetMode === 'filters')
       );
 
     const checked = validateSurveyForm(current, {
@@ -308,7 +360,7 @@ export default function useSepSurveyForm() {
     });
     if (!checked.ok) {
       if (!silent && checked.message) toast.error(checked.message);
-      return { ok: false };
+      return { ok: false, message: checked.message };
     }
 
     const { trimmedTitle, trimmedDesc, status, minutes } = checked;
@@ -343,6 +395,7 @@ export default function useSepSurveyForm() {
           if (!silent) toast.success(asDraft ? '15-day survey saved' : '15-day survey created');
         }
         markClean(current);
+        rememberSavedStatus(asDraft ? 'draft' : 'published');
         clearSurveyFormCache(cacheScope);
         if (savedId) {
           clearSurveyFormCache(surveyCacheScope({ isSprint, sprintDay, surveyId: savedId }));
@@ -351,7 +404,11 @@ export default function useSepSurveyForm() {
           allowLeaveRef.current = true;
           navigate('/admin/15-day-survey');
         } else if (silent) {
-          setAutosaveLabel(`Draft saved ${new Date().toLocaleTimeString()}`);
+          const label = `${asDraft ? 'Draft saved' : 'Saved'} ${new Date().toLocaleTimeString()}`;
+          autosaveErrorRef.current = '';
+          lastAutosaveOkLabelRef.current = label;
+          setAutosaveFailed(false);
+          setAutosaveLabel(label);
         }
         return { ok: true, id: savedId };
       }
@@ -381,8 +438,11 @@ export default function useSepSurveyForm() {
       };
 
       const publishDates = collectPublishDates();
+      const filterMode = current.visibility === 'targeted'
+        && current.kind !== 'merchant_feedback'
+        && current.targetMode === 'filters';
       const clusterSendAt = (() => {
-        if (current.visibility !== 'targeted' || !current.clusterIds.length || !current.clusterSendAt) {
+        if (filterMode || current.visibility !== 'targeted' || !current.clusterIds.length || !current.clusterSendAt) {
           return null;
         }
         const when = new Date(current.clusterSendAt);
@@ -393,26 +453,47 @@ export default function useSepSurveyForm() {
         const derivedEndDate = new Date(publishedAt);
         derivedEndDate.setDate(derivedEndDate.getDate() + availableDays);
         const isPoll = Boolean(current.isPoll);
+        const isMerchantFeedback = !isPoll && current.kind === 'merchant_feedback';
+        const kind = isPoll
+          ? 'normal'
+          : isMerchantFeedback
+            ? 'merchant_feedback'
+            : (current.kind === 'daily' ? 'daily' : 'normal');
+        const keepMerchantStatus = isMerchantFeedback && merchantStatusRef.current;
         return {
           title: trimmedTitle,
           hiddenName: String(current.hiddenName || '').trim(),
           description: trimmedDesc,
-          status,
+          // Merchant feedback never publishes via Save/Create — Generate link does.
+          ...(keepMerchantStatus
+            ? {}
+            : { status: isMerchantFeedback && status === 'published' ? 'draft' : status }),
           credits: isPoll ? 0 : Number(current.credits),
+          goldReward: isPoll || isMerchantFeedback
+            ? 0
+            : Math.max(0, Math.floor(Number(current.goldReward) || 0)),
           estimatedMinutes: minutes,
-          kind: isPoll ? 'normal' : (current.kind === 'daily' ? 'daily' : 'normal'),
-          isPoll,
+          kind,
+          isPoll: isMerchantFeedback ? false : isPoll,
           startDate: publishedAt.toISOString(),
           endDate: needsWindow ? derivedEndDate.toISOString() : null,
-          visibility: current.visibility,
-          alsoPublishToOthers:
-            current.visibility === 'targeted' ? Boolean(current.alsoPublishToOthers) : false,
+          visibility: isMerchantFeedback ? 'targeted' : current.visibility,
+          alsoPublishToOthers: isMerchantFeedback || filterMode
+            ? false
+            : (current.visibility === 'targeted' ? Boolean(current.alsoPublishToOthers) : false),
           validityDays: Number(current.validityDays) || 7,
-          clusterIds: current.visibility === 'targeted' ? current.clusterIds : [],
-          clusterSendAt,
+          targetMode: filterMode ? 'filters' : 'clusters',
+          targetFilters: filterMode ? (current.targetFilters || {}) : {},
+          clusterIds: isMerchantFeedback || filterMode
+            ? []
+            : (current.visibility === 'targeted' ? current.clusterIds : []),
+          clusterSendAt: isMerchantFeedback ? null : clusterSendAt,
+          merchantBusiness: isMerchantFeedback
+            ? (current.merchantBusinessId || null)
+            : null,
           questions,
           hasLogic: isPoll ? false : formHasLogic(current),
-          draftCategory: status === 'draft'
+          draftCategory: (keepMerchantStatus || (isMerchantFeedback && status === 'published' ? 'draft' : status)) === 'draft'
             ? (current.draftCategoryId || null)
             : null,
         };
@@ -429,11 +510,13 @@ export default function useSepSurveyForm() {
         try {
           if (reuseExisting) {
             const res = await sepSurveyAPI.update(surveyId, payload, { skipErrorToast: silent });
+            rememberMerchantStatus(res.data?.data);
             sends = sends.concat(res.data?.sends || []);
             savedId = surveyId;
             createdCount += 1;
           } else {
             const res = await sepSurveyAPI.create(payload, { skipErrorToast: silent });
+            if (i === 0) rememberMerchantStatus(res.data?.data);
             sends = sends.concat(res.data?.sends || []);
             const newId = res.data?.data?._id || null;
             if (i === 0 && newId) {
@@ -494,6 +577,8 @@ export default function useSepSurveyForm() {
       }
 
       markClean(current);
+      const storedStatus = merchantStatusRef.current || status;
+      rememberSavedStatus(storedStatus);
       suppressServerAutosaveRef.current = false;
       clearSurveyFormCache(cacheScope);
       if (savedId) {
@@ -506,24 +591,26 @@ export default function useSepSurveyForm() {
         allowLeaveRef.current = true;
         navigate('/admin');
       } else if (silent) {
-        setAutosaveLabel(`Draft saved ${new Date().toLocaleTimeString()}`);
+        const label = `${storedStatus === 'published' ? 'Saved' : 'Draft saved'} ${new Date().toLocaleTimeString()}`;
+        autosaveErrorRef.current = '';
+        lastAutosaveOkLabelRef.current = label;
+        setAutosaveFailed(false);
+        setAutosaveLabel(label);
       }
       return { ok: true, id: savedId };
     } catch (err) {
       console.error('Create sep survey error:', err);
-      if (!silent) {
-        const data = err.response?.data;
-        const detail =
-          Array.isArray(data?.errors) && data.errors.length
-            ? data.errors.join('. ')
-            : null;
-        const msg =
-          detail
-          || data?.message
-          || (surveyId ? 'Failed to update survey' : 'Failed to create survey');
-        toast.error(msg);
-      }
-      return { ok: false };
+      const data = err.response?.data;
+      const detail =
+        Array.isArray(data?.errors) && data.errors.length
+          ? data.errors.join('. ')
+          : null;
+      const msg =
+        detail
+        || data?.message
+        || (surveyId ? 'Failed to update survey' : 'Failed to create survey');
+      if (!silent) toast.error(msg);
+      return { ok: false, message: msg };
     } finally {
       if (!silent) setPendingAction(null);
     }
@@ -540,7 +627,20 @@ export default function useSepSurveyForm() {
 
       autosavingRef.current = true;
       try {
-        await persistSurvey({ asDraft: true, silent: true, stay: true });
+        const saved = await persistSurvey({
+          asDraft: lastSavedStatusRef.current !== 'published',
+          silent: true,
+          stay: true,
+        });
+        if (!saved?.ok) {
+          const message = saved?.message || 'Could not autosave this survey';
+          setAutosaveFailed(true);
+          setAutosaveLabel(`Could not autosave: ${message}`);
+          if (autosaveErrorRef.current !== message) {
+            autosaveErrorRef.current = message;
+            toast.error(message);
+          }
+        }
       } finally {
         autosavingRef.current = false;
       }
@@ -820,10 +920,152 @@ export default function useSepSurveyForm() {
     }
   };
 
+  const moveQuestion = (from, to) => {
+    if (formData.isPoll) {
+      toast.error('A poll can only have one question');
+      return;
+    }
+    if (logicTextOnlyLocked) return;
+    setFormData((prev) => ({
+      ...prev,
+      questions: moveItem(prev.questions, from, to),
+    }));
+  };
+
   const handleSubmit = async (e, { asDraft = false } = {}) => {
     e.preventDefault();
     await persistSurvey({ asDraft, silent: false, stay: false });
   };
+
+  // Save drafts a new survey. After Generate or publish, keep it published.
+  const handleSave = async (e) => {
+    e.preventDefault();
+    await persistSurvey({
+      asDraft: lastSavedStatusRef.current !== 'published',
+      silent: false,
+      stay: false,
+    });
+  };
+
+  /**
+   * Save the merchant feedback survey (as draft if needed), then mint the public QR link.
+   * Returns { ok, link } where link has url / qrPath / token.
+   */
+  const createShareableTestLink = useCallback(async () => {
+    if (formDataRef.current.isPoll) {
+      toast.error('Test links are for full surveys, not quick polls');
+      return { ok: false };
+    }
+
+    setPendingAction('testLink');
+    try {
+      const saved = await persistSurvey({ asDraft: true, silent: true, stay: true });
+      if (!saved?.ok || !saved.id) {
+        toast.error('Save the survey before creating a test link');
+        return { ok: false };
+      }
+
+      const res = await sepSurveyAPI.createTestLink(saved.id, {}, { skipErrorToast: true });
+      const link = res.data?.data;
+      if (!link?.url) {
+        toast.error('Test link was not returned');
+        return { ok: false };
+      }
+      toast.success(res.data?.message || 'Test link ready (14 days)');
+      markClean(formDataRef.current);
+      return { ok: true, link, id: saved.id };
+    } catch (err) {
+      console.error('Create test link error:', err);
+      toast.error(err.response?.data?.message || 'Failed to create test link');
+      return { ok: false };
+    } finally {
+      setPendingAction(null);
+    }
+  }, [persistSurvey, markClean]);
+
+  const ensureSavedForDirectLink = useCallback(async () => {
+    const current = formDataRef.current;
+    if (current.kind === 'merchant_feedback' || current.isPoll) {
+      toast.error('Direct links are for normal and daily surveys');
+      return { ok: false };
+    }
+
+    setPendingAction('directLink');
+    try {
+      const publishedForm = { ...formDataRef.current, status: 'published' };
+      formDataRef.current = publishedForm;
+      setFormData(publishedForm);
+      const saved = await persistSurvey({
+        asDraft: false,
+        silent: true,
+        stay: true,
+      });
+      if (!saved?.ok || !saved.id) {
+        toast.error(saved?.message || 'Could not save the survey before generating the link');
+        return { ok: false };
+      }
+      return saved;
+    } finally {
+      setPendingAction(null);
+    }
+  }, [persistSurvey]);
+
+  const generateMerchantFeedbackLink = useCallback(async (utms = {}) => {
+    const current = formDataRef.current;
+    if (current.kind !== 'merchant_feedback') {
+      toast.error('Pick Merchant feedback form as the survey type');
+      return { ok: false };
+    }
+    if (!String(current.merchantBusinessId || '').trim()) {
+      toast.error('Select a merchant before generating the link');
+      return { ok: false };
+    }
+
+    setPendingAction('generate');
+    try {
+      const saved = await persistSurvey({
+        asDraft: lastSavedStatusRef.current !== 'published',
+        silent: true,
+        stay: true,
+      });
+      if (!saved?.ok || !saved.id) {
+        toast.error('Could not save the survey before generating the link');
+        return { ok: false };
+      }
+
+      // Persist merchant + UTMs on the survey document before minting the token.
+      await sepSurveyAPI.update(saved.id, {
+        kind: 'merchant_feedback',
+        merchantBusiness: current.merchantBusinessId,
+        credits: Number(current.credits) || 0,
+        ...utms,
+      }, { skipErrorToast: true });
+
+      const res = await sepSurveyAPI.generateMerchantFeedbackLink(saved.id, utms, {
+        skipErrorToast: true,
+      });
+      const link = res.data?.data;
+      if (!link?.url) {
+        toast.error('Link was not returned');
+        return { ok: false };
+      }
+      toast.success('QR link ready');
+      merchantStatusRef.current = 'published';
+      rememberSavedStatus('published');
+      if (routeSurveyId) {
+        formDataRef.current = { ...formDataRef.current, status: 'published' };
+        setFormData(formDataRef.current);
+      }
+      markClean(formDataRef.current);
+      return { ok: true, link, id: saved.id };
+    } catch (err) {
+      console.error('Generate merchant feedback link error:', err);
+      toast.error(err.response?.data?.message || 'Failed to generate link');
+      return { ok: false };
+    } finally {
+      setPendingAction(null);
+    }
+  }, [persistSurvey, markClean, routeSurveyId]);
 
   const leaveWithoutSaving = () => {
     allowLeaveRef.current = true;
@@ -854,9 +1096,12 @@ export default function useSepSurveyForm() {
     loading,
     pendingAction,
     autosaveLabel,
+    autosaveFailed,
     isDirty,
     clusters,
     clustersLoading,
+    merchants,
+    merchantsLoading,
     formData,
     activeSurveyId,
     isSprint,
@@ -870,6 +1115,7 @@ export default function useSepSurveyForm() {
     loadingSavedId,
     applySavedSurvey,
     deleteSavedSurvey,
+    refreshSavedDrafts,
     canLoadSavedSurvey: !isSprint && !routeSurveyId,
     questionTypes,
     metricTagOptions,
@@ -895,7 +1141,13 @@ export default function useSepSurveyForm() {
     applySatisfactionScale,
     addQuestion,
     removeQuestion,
+    moveQuestion,
     handleSubmit,
+    handleSave,
+    lastSavedStatus,
+    generateMerchantFeedbackLink,
+    ensureSavedForDirectLink,
+    createShareableTestLink,
     leaveWithoutSaving,
     getMinPublishedDate,
     getQuestionTypeData,

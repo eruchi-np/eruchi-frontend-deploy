@@ -66,7 +66,33 @@ import {
 import { trackRuchi, RuchiEvents } from './ruchiAnalytics';
 import RuchiLogo from './RuchiLogo';
 import './ruchiTokens.css';
-import './ruchiShell.css';
+import {
+  DASH_BTN_CURRENT,
+  DASH_BTN_IDLE,
+  DASH_BTN_LINK,
+  DASH_BTN_PRIMARY,
+  DASH_CARD_PLAIN,
+  DASH_CARD_TIP,
+  DASH_MAIN,
+  DASH_MOBILE_BAR,
+  DASH_NAV,
+  DASH_NAV_BTN_ACTIVE,
+  DASH_NAV_BTN_IDLE,
+  DASH_PANEL,
+  DASH_RAIL_BRAND,
+  DASH_RAIL_DRAWER,
+  DASH_SEGMENT,
+  DASH_SEGMENT_BTN_OFF,
+  DASH_SEGMENT_BTN_ON,
+  DASH_SHELL,
+  DASH_STAFF_NAV,
+  DASH_TOPBAR,
+  DASH_TOPBAR_ACTIONS,
+  DASH_TOPBAR_H1,
+  DASH_WARN,
+  RAIL_LABEL,
+  dashRailFixed,
+} from './ruchiStyles';
 
 export default function BrandDashboard({ client, viewer = null }) {
   const navigate = useNavigate();
@@ -607,7 +633,7 @@ export default function BrandDashboard({ client, viewer = null }) {
         ) : (
           <>
             <h1 className="text-2xl font-bold">{brand}</h1>
-            {categoryLabel ? <p className="ri-rail-label mt-1">{categoryLabel}</p> : null}
+            {categoryLabel ? <p className={`${RAIL_LABEL} mt-1`}>{categoryLabel}</p> : null}
           </>
         )}
         {viewer && peerMode ? (
@@ -619,13 +645,13 @@ export default function BrandDashboard({ client, viewer = null }) {
         ) : null}
       </div>
 
-      <nav className="ri-nav" aria-label="Sections">
+      <nav className={DASH_NAV} aria-label="Sections">
         {GROUPS.map((item, index) => (
           <button
             key={item.id}
             type="button"
             onClick={() => goTo(index)}
-            className={index === page ? 'is-active' : undefined}
+            className={index === page ? DASH_NAV_BTN_ACTIVE : DASH_NAV_BTN_IDLE}
           >
             {item.label}
           </button>
@@ -758,13 +784,13 @@ export default function BrandDashboard({ client, viewer = null }) {
   const adminChrome = Boolean(viewer?.adminChrome);
 
   return (
-    <div className={`ruchi-insights brand-dashboard ${adminChrome ? 'ruchi-insights--viewer' : ''}`}>
-      <div className={`ri-mobile-bar ${adminChrome ? 'top-[5.5rem]' : 'top-0'}`}>
-        <button type="button" className="ri-btn" onClick={() => setNavOpen(true)}>
+    <div className="ruchi-insights min-h-screen">
+      <div className={`${DASH_MOBILE_BAR} ${adminChrome ? 'top-[5.5rem]' : 'top-0'}`}>
+        <button type="button" className={DASH_BTN_IDLE} onClick={() => setNavOpen(true)}>
           <Menu className="h-4 w-4" /> Menu
         </button>
         <p className="min-w-0 truncate text-sm font-semibold">{viewer ? (mode === 'all' ? 'All brands' : focusBrand) : brand}</p>
-        <button type="button" className="ri-btn" onClick={openExport} disabled={!pageReady || exporting}>
+        <button type="button" className={DASH_BTN_IDLE} onClick={openExport} disabled={!pageReady || exporting}>
           <Download className="h-4 w-4" /> {exporting ? 'PDF...' : 'PDF'}
         </button>
       </div>
@@ -772,10 +798,10 @@ export default function BrandDashboard({ client, viewer = null }) {
       {navOpen ? (
         <div className="fixed inset-0 z-[70] lg:hidden">
           <button type="button" className="absolute inset-0 bg-black/40" aria-label="Close menu" onClick={() => setNavOpen(false)} />
-          <aside className="ri-rail absolute left-0 top-0 h-full w-[min(20rem,90vw)] shadow-xl" style={{ position: 'absolute', height: '100%' }}>
+          <aside className={DASH_RAIL_DRAWER}>
             <div className="flex items-center justify-between">
-              <p className="ri-rail-label">Sections</p>
-              <button type="button" className="ri-btn" onClick={() => setNavOpen(false)} aria-label="Close">
+              <p className={RAIL_LABEL}>Sections</p>
+              <button type="button" className={DASH_BTN_IDLE} onClick={() => setNavOpen(false)} aria-label="Close">
                 <X className="h-5 w-5" />
               </button>
             </div>
@@ -784,18 +810,18 @@ export default function BrandDashboard({ client, viewer = null }) {
         </div>
       ) : null}
 
-      <div className="ri-shell">
-        <aside className="ri-rail hidden lg:flex" aria-label="Sections and filters">
-          <div className="ri-rail-brand">
+      <div className={DASH_SHELL}>
+        <aside className={dashRailFixed(adminChrome)} aria-label="Sections and filters">
+          <div className={DASH_RAIL_BRAND}>
             <RuchiLogo />
           </div>
           {sideNav}
         </aside>
 
-        <div className="ri-main">
-          <header className={`ri-topbar ${viewer ? 'lg:pt-[0.5rem]' : ''}`}>
+        <div className={DASH_MAIN}>
+          <header className={DASH_TOPBAR}>
             <div className="min-w-0 flex-1">
-              <h1>{GROUPS[page]?.label || 'Dashboard'}</h1>
+              <h1 className={DASH_TOPBAR_H1}>{GROUPS[page]?.label || 'Dashboard'}</h1>
               <p className="mt-0.5 text-xs text-[var(--ink-3)]">
                 {wave ? `Week of ${weekLabel(wave).replace('Week of ', '')}.` : 'Updated weekly.'}
                 {lastWave && wave === lastWave
@@ -808,18 +834,18 @@ export default function BrandDashboard({ client, viewer = null }) {
                 </div>
               ) : null}
             </div>
-            <div className="ri-topbar-actions">
+            <div className={DASH_TOPBAR_ACTIONS}>
               {viewer?.toolbar ? <div className="min-w-0 flex-1">{viewer.toolbar}</div> : null}
               {viewer?.staffLinks ? (
-                <div className="ri-staff-topnav hidden sm:flex">
-                  <button type="button" className="ri-btn" onClick={() => navigate('/brand/insights')}>
+                <div className={DASH_STAFF_NAV}>
+                  <button type="button" className={DASH_BTN_IDLE} onClick={() => navigate('/brand/insights')}>
                     Insights CMS
                   </button>
-                  <button type="button" className="ri-btn is-current" onClick={() => navigate('/brand/dashboard')}>
+                  <button type="button" className={DASH_BTN_CURRENT} onClick={() => navigate('/brand/dashboard')}>
                     Metrics
                   </button>
                   <a
-                    className="ri-btn"
+                    className={DASH_BTN_LINK}
                     href="https://eruchi.com.np/login"
                     target="_blank"
                     rel="noreferrer"
@@ -828,17 +854,17 @@ export default function BrandDashboard({ client, viewer = null }) {
                   </a>
                 </div>
               ) : null}
-              <div className="ri-segment" role="group" aria-label="Insights">
+              <div className={DASH_SEGMENT} role="group" aria-label="Insights">
                 <button
                   type="button"
-                  className={`ri-segment-btn ${showInsights ? 'is-on' : ''}`}
+                  className={showInsights ? DASH_SEGMENT_BTN_ON : DASH_SEGMENT_BTN_OFF}
                   onClick={() => { if (!showInsights) toggleInsights(); }}
                 >
                   Insights
                 </button>
                 <button
                   type="button"
-                  className={`ri-segment-btn ${!showInsights ? 'is-on' : ''}`}
+                  className={!showInsights ? DASH_SEGMENT_BTN_ON : DASH_SEGMENT_BTN_OFF}
                   onClick={() => { if (showInsights) toggleInsights(); }}
                 >
                   Hide
@@ -848,25 +874,25 @@ export default function BrandDashboard({ client, viewer = null }) {
                 type="button"
                 onClick={openExport}
                 disabled={!pageReady || booting || exporting}
-                className="ri-btn ri-btn-primary hidden lg:inline-flex"
+                className={DASH_BTN_PRIMARY}
               >
                 <Download className="h-4 w-4" /> {exporting ? 'Exporting PDF...' : 'Export PDF'}
               </button>
             </div>
           </header>
 
-        <main ref={panelRef} className={`ri-panel ${viewer ? 'lg:pt-2' : ''}`}>
+        <main ref={panelRef} className={DASH_PANEL}>
         {showTip ? (
-          <div className="ri-card flex flex-col gap-3 text-sm sm:flex-row sm:items-center sm:justify-between" style={{ background: 'var(--primary-soft)', borderColor: 'var(--primary-line)' }}>
+          <div className={`${DASH_CARD_TIP} flex flex-col gap-3 text-sm sm:flex-row sm:items-center sm:justify-between`}>
             <p>Use the week arrows and From/To weeks to move through the charts. Open Compare to line up peers.</p>
-            <button type="button" className="ri-btn" onClick={dismissTip}>Got it</button>
+            <button type="button" className={DASH_BTN_IDLE} onClick={dismissTip}>Got it</button>
           </div>
         ) : null}
 
         {showInsights ? (
-          <div className="ri-card space-y-3" data-insights-slot="weekly">
+          <div className={`${DASH_CARD_PLAIN} space-y-3`} data-insights-slot="weekly">
             <div>
-              <p className="ri-rail-label">Weekly brief</p>
+              <p className={RAIL_LABEL}>Weekly brief</p>
               {weeklyReads.length ? (
                 <ul className="mt-2 space-y-2">
                   {weeklyReads.map((row) => (
@@ -882,7 +908,7 @@ export default function BrandDashboard({ client, viewer = null }) {
             </div>
             {pageReads.length ? (
               <div>
-                <p className="ri-rail-label">{GROUPS[page]?.label} notes</p>
+                <p className={RAIL_LABEL}>{GROUPS[page]?.label} notes</p>
                 <ul className="mt-2 space-y-2">
                   {pageReads.map((row) => (
                     <li key={row.id} className="text-sm text-[var(--ink-2)]">
@@ -897,7 +923,7 @@ export default function BrandDashboard({ client, viewer = null }) {
         ) : null}
 
         {!booting && rows.some((row) => row.status === 'suppressed' || row.status === 'low_base') ? (
-          <p className="ri-warn">
+          <p className={DASH_WARN}>
             Some figures are low-base (under 50 people). They show as directional only — use them for early shape, not precise comparison.
           </p>
         ) : null}

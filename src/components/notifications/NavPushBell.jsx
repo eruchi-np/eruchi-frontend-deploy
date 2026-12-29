@@ -13,7 +13,27 @@ import {
 } from '../../utils/pushClient';
 import { healthSessionId, trackHealthEvent } from '../../utils/healthEvents';
 import { userAPI } from '../../services/api';
-import './pushPrompt.css';
+import {
+  BELL_DARK,
+  BELL_LIGHT,
+  BELL_WRAP,
+  PANEL,
+  PANEL_CLOSE,
+  PANEL_EMPTY,
+  PANEL_ENABLE,
+  PANEL_ENABLE_ACTIONS,
+  PANEL_ENABLE_COPY,
+  PANEL_HEAD,
+  PANEL_ITEM,
+  PANEL_ITEM_BODY,
+  PANEL_ITEM_META,
+  PANEL_ITEM_TITLE,
+  PANEL_LINK,
+  PANEL_LIST,
+  PANEL_SECONDARY,
+  PANEL_TITLE,
+  PROMPT_PRIMARY,
+} from './notificationStyles';
 
 function formatWhen(iso) {
   if (!iso) return '';
@@ -135,10 +155,10 @@ export default function NavPushBell({ light = false }) {
   };
 
   return (
-    <div className="home-nav-push-wrap" ref={rootRef}>
+    <div className={BELL_WRAP} ref={rootRef}>
       <button
         type="button"
-        className={`home-nav-push ${light ? 'home-nav-push-light' : 'home-nav-push-dark'}`}
+        className={light ? BELL_LIGHT : BELL_DARK}
         aria-label={optedIn ? 'Survey reminders' : 'Enable notifications'}
         aria-expanded={open}
         onClick={onBellClick}
@@ -147,12 +167,12 @@ export default function NavPushBell({ light = false }) {
       </button>
 
       {open ? (
-        <div className="nav-push-panel" role="dialog" aria-label="Notifications">
-          <div className="nav-push-panel-head">
-            <strong>{optedIn ? 'Reminders' : 'Notifications'}</strong>
+        <div className={PANEL} role="dialog" aria-label="Notifications">
+          <div className={PANEL_HEAD}>
+            <strong className={PANEL_TITLE}>{optedIn ? 'Reminders' : 'Notifications'}</strong>
             <button
               type="button"
-              className="nav-push-panel-close"
+              className={PANEL_CLOSE}
               aria-label="Close"
               onClick={() => setOpen(false)}
             >
@@ -161,15 +181,15 @@ export default function NavPushBell({ light = false }) {
           </div>
 
           {!optedIn ? (
-            <div className="nav-push-enable">
-              <p>
+            <div className={PANEL_ENABLE}>
+              <p className={PANEL_ENABLE_COPY}>
                 Turn on push to get survey reminders on this phone — even when
                 you&apos;re not on the site.
               </p>
-              <div className="nav-push-enable-actions">
+              <div className={PANEL_ENABLE_ACTIONS}>
                 <button
                   type="button"
-                  className="push-prompt-secondary"
+                  className={PANEL_SECONDARY}
                   onClick={() => setOpen(false)}
                   disabled={busy}
                 >
@@ -177,7 +197,7 @@ export default function NavPushBell({ light = false }) {
                 </button>
                 <button
                   type="button"
-                  className="push-prompt-primary"
+                  className={PROMPT_PRIMARY}
                   onClick={onEnable}
                   disabled={busy}
                 >
@@ -186,7 +206,7 @@ export default function NavPushBell({ light = false }) {
               </div>
               <button
                 type="button"
-                className="nav-push-profile-link"
+                className={PANEL_LINK}
                 onClick={() => {
                   setOpen(false);
                   navigate('/profile#push-notifications');
@@ -196,25 +216,25 @@ export default function NavPushBell({ light = false }) {
               </button>
             </div>
           ) : (
-            <div className="nav-push-list">
+            <div>
               {loadingList ? (
-                <p className="nav-push-empty">Loading…</p>
+                <p className={PANEL_EMPTY}>Loading…</p>
               ) : items.length === 0 ? (
-                <p className="nav-push-empty">
+                <p className={PANEL_EMPTY}>
                   No survey reminders yet. When we send one, it will show up here.
                 </p>
               ) : (
-                <ul>
+                <ul className={PANEL_LIST}>
                   {items.map((item) => (
                     <li key={item.id}>
                       <button
                         type="button"
-                        className="nav-push-item"
+                        className={PANEL_ITEM}
                         onClick={() => openItem(item.href)}
                       >
-                        <span className="nav-push-item-title">{item.title}</span>
-                        <span className="nav-push-item-body">{item.body}</span>
-                        <span className="nav-push-item-meta">{formatWhen(item.sentAt)}</span>
+                        <span className={PANEL_ITEM_TITLE}>{item.title}</span>
+                        <span className={PANEL_ITEM_BODY}>{item.body}</span>
+                        <span className={PANEL_ITEM_META}>{formatWhen(item.sentAt)}</span>
                       </button>
                     </li>
                   ))}

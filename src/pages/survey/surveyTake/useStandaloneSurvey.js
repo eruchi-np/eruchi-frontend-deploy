@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import toast from "react-hot-toast";
-import { fifteenDaySurveyAPI, sepSurveyAPI } from "../../../services/api";
+import { fifteenDaySurveyAPI, merchantFeedbackAPI, sepSurveyAPI } from "../../../services/api";
 import useSurveyTimer from "../../../hooks/userSurveyTimer";
-import { healthSessionId, trackHealthEvent, useSurveyVisit } from "../../../utils/healthEvents";
+import { ensureVisitorId, healthSessionId, trackHealthEvent, useSurveyVisit } from "../../../utils/healthEvents";
 import { useAuth } from "../../../context/AuthContext";
 import {
   PROFILE_REFRESH_BLOCKED,
@@ -13,6 +13,9 @@ import {
   completionFromSubmitResponse,
   goToSurveyComplete,
 } from "../../../utils/surveyComplete";
+import { stashMerchantFeedbackClaim } from "../../../utils/merchantFeedbackClaim";
+import { getPostLoginPath } from "../../../utils/auth";
+import { goalFunnelPath } from "../../../utils/onboardingGate";
 import { emptyMatrixValue } from "../../../components/survey/MatrixQuestion";
 import { plainSurveyText } from "../../../utils/surveyMarkup";
 import {
@@ -33,6 +36,30 @@ import {
   isQuestionValid,
   labelIsExclusive,
 } from "./validation";
+import {
+  clearSurveyDraft,
+  loadSurveyDraft,
+  restoreSurveyResponses,
+  saveSurveyDraft,
+  surveyDraftKey,
+} from "./surveyDraft";
+
+const TEST_PARTICIPANT_KEY = "eruchi_test_survey_participant";
+
+function readOrCreateTestParticipantKey() {
+  try {
+    const existing = localStorage.getItem(TEST_PARTICIPANT_KEY);
+    if (existing && existing.length >= 8) return existing.slice(0, 80);
+    const next =
+      typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+        ? crypto.randomUUID()
+        : `t_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+    localStorage.setItem(TEST_PARTICIPANT_KEY, next);
+    return next;
+  } catch {
+    return `t_${Date.now()}`;
+  }
+}
 
 function pruneInvalidCarryAnswers(questions, responses, answersById, visibleIds) {
   const resolved = questionsWithResolvedOptions(questions, answersById, visibleIds);
@@ -67,11 +94,17 @@ export default function useStandaloneSurvey({
   previewMode = false,
   previewSurvey = null,
   onExitPreview = null,
+  merchantToken = null,
+  testCode = null,
 } = {}) {
   const { surveyId } = useParams();
   const [searchParams] = useSearchParams();
   const isSprint = searchParams.get("sprint") === "1";
   const sprintWave = Number(searchParams.get("wave"));
+  // Set only when the visit came through a Meta direct link (/ds/:code).
+  const directCode = searchParams.get("l") || "";
+  const isMerchantFeedback = Boolean(merchantToken);
+  const isTestSurvey = Boolean(testCode);
   const navigate = useNavigate();
   const { user } = useAuth();
 
@@ -85,14 +118,35 @@ export default function useStandaloneSurvey({
   const [showBanner, setShowBanner] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const [breakdownLeft, setBreakdownLeft] = useState(() => new Set());
+  const [participantLabel, setParticipantLabel] = useState("");
+  const participantKeyRef = useRef(isTestSurvey ? readOrCreateTestParticipantKey() : "");
   const activeIndexRef = useRef(0);
   const pendingScroll = useRef(null);
 
-  const { startQuestion, getTimingData } = useSurveyTimer();
+  const { startQuestion, getTimingData, snapshotTiming, restoreTiming } = useSurveyTimer();
+  const userId = user?.id || user?._id || "";
+  const draftOwner = isTestSurvey
+    ? participantKeyRef.current
+    : isMerchantFeedback
+      ? "tab"
+      : userId;
+  const draftScope = isTestSurvey
+    ? `test:${testCode}`
+    : isMerchantFeedback
+      ? `mf:${merchantToken}`
+      : isSprint
+        ? `sprint:${surveyId}:${sprintWave}`
+        : `survey:${surveyId}`;
+  const draftKey = previewMode ? "" : surveyDraftKey(draftOwner, draftScope);
+  const draftKeyRef = useRef(draftKey);
+  draftKeyRef.current = draftKey;
+  const draftReadyRef = useRef(false);
   const surveyRef = useRef(null);
   surveyRef.current = survey;
-  const markSurveySaved = useSurveyVisit(previewMode ? null : surveyId, ({ sessionId }) => {
-    if (previewMode) return;
+  const markSurveySaved = useSurveyVisit(
+    previewMode || isTestSurvey || isMerchantFeedback ? null : surveyId,
+    ({ sessionId }) => {
+    if (previewMode || isTestSurvey) return;
     const current = surveyRef.current;
     let last = null;
     for (const question of getTimingData().questions || []) {
@@ -149,10 +203,11 @@ export default function useStandaloneSurvey({
     if (previewMode) return undefined;
 
     let cancelled = false;
+    draftReadyRef.current = false;
     const fetchSurvey = async () => {
       setLoading(true);
       setError(null);
-      if (user?.profileSurveyBlocked) {
+      if (!isMerchantFeedback && !isTestSurvey && user?.profileSurveyBlocked) {
         if (!cancelled) {
           setError(`${PROFILE_REFRESH_BODY} ${PROFILE_REFRESH_BLOCKED}`);
           setLoading(false);
@@ -160,9 +215,22 @@ export default function useStandaloneSurvey({
         return;
       }
       try {
-        const res = isSprint
-          ? await fifteenDaySurveyAPI.getToTake(surveyId, sprintWave, { skipErrorToast: true })
-          : await sepSurveyAPI.getById(surveyId, { skipErrorToast: true });
+        const res = isTestSurvey
+          ? await sepSurveyAPI.getTestByCode(testCode, {
+              skipErrorToast: true,
+              params: { participantKey: participantKeyRef.current },
+            })
+          : isMerchantFeedback
+            ? await merchantFeedbackAPI.getByToken(merchantToken, {
+                skipErrorToast: true,
+                params: { deviceId: ensureVisitorId() },
+              })
+            : isSprint
+              ? await fifteenDaySurveyAPI.getToTake(surveyId, sprintWave, { skipErrorToast: true })
+              : await sepSurveyAPI.getById(surveyId, {
+                  skipErrorToast: true,
+                  ...(directCode ? { params: { l: directCode } } : {}),
+                });
         if (cancelled) return;
         setSurvey(res.data.data);
 
@@ -180,11 +248,58 @@ export default function useStandaloneSurvey({
             initial[q.questionText] = "";
           }
         });
-        if (!cancelled) setResponses(initial);
+        if (!cancelled) {
+          const draft = loadSurveyDraft(draftKeyRef.current);
+          if (draft) {
+            setResponses(restoreSurveyResponses(res.data.data.questions, initial, draft.responses));
+            restoreTiming(draft.timing);
+            if (isTestSurvey && typeof draft.participantLabel === "string") {
+              setParticipantLabel(draft.participantLabel);
+            }
+          } else {
+            setResponses(initial);
+          }
+          draftReadyRef.current = true;
+        }
       } catch (err) {
         if (!cancelled) {
+          const code = err.response?.data?.code;
+          if (
+            code === "ALREADY_COMPLETED"
+            || code === "TOO_SOON"
+            || /already completed/i.test(err.response?.data?.message || "")
+          ) {
+            clearSurveyDraft(draftKeyRef.current);
+          }
           if (err.response?.data?.data?.isPoll) {
             navigate("/standalone-surveys", { replace: true });
+            return;
+          }
+          if (isMerchantFeedback && err.response?.data?.code === "TOO_SOON") {
+            navigate("/mf/too-soon", {
+              replace: true,
+              state: { availableAt: err.response?.data?.data?.availableAt || "" },
+            });
+            return;
+          }
+          if (isMerchantFeedback && err.response?.data?.code === "ALREADY_COMPLETED") {
+            navigate("/mf/too-soon", {
+              replace: true,
+              state: { alreadyCompleted: true },
+            });
+            return;
+          }
+          if (
+            !isTestSurvey
+            && (
+              err.response?.data?.code === "ALREADY_COMPLETED"
+              || /already completed/i.test(err.response?.data?.message || "")
+            )
+          ) {
+            navigate(`/standalone-survey/${surveyId}/completed`, {
+              replace: true,
+              state: { title: err.response?.data?.data?.title || "" },
+            });
             return;
           }
           setError(err.response?.data?.message || "Couldn’t load this survey.");
@@ -198,7 +313,46 @@ export default function useStandaloneSurvey({
     return () => {
       cancelled = true;
     };
-  }, [surveyId, isSprint, sprintWave, user?.profileSurveyBlocked, previewMode, navigate]);
+  }, [
+    surveyId,
+    isSprint,
+    sprintWave,
+    user?.profileSurveyBlocked,
+    previewMode,
+    navigate,
+    isMerchantFeedback,
+    merchantToken,
+    isTestSurvey,
+    testCode,
+    directCode,
+    restoreTiming,
+  ]);
+
+  useEffect(() => {
+    if (!draftKey || !draftReadyRef.current || !survey || loading) return;
+    const touched = (survey.questions || []).some((q) => {
+      const value = responses[q.questionText];
+      if (Array.isArray(value)) return value.length > 0;
+      if (value && typeof value === "object") {
+        return Object.values(value).some((item) => item != null && item !== "");
+      }
+      return value != null && value !== "";
+    });
+    if (!touched) {
+      clearSurveyDraft(draftKey);
+      return;
+    }
+    saveSurveyDraft(draftKey, {
+      responses,
+      timing: snapshotTiming(),
+      ...(isTestSurvey ? { participantLabel } : {}),
+    });
+  }, [draftKey, survey, loading, responses, participantLabel, isTestSurvey, snapshotTiming]);
+
+  const dropDraft = () => {
+    draftReadyRef.current = false;
+    clearSurveyDraft(draftKeyRef.current);
+  };
 
   const questions = survey?.questions || [];
   const logicEnabled = Boolean(survey?.hasLogic) || surveyHasLogic(questions);
@@ -419,6 +573,81 @@ export default function useStandaloneSurvey({
         }
       });
       const sessionId = healthSessionId() || undefined;
+
+      if (isTestSurvey) {
+        const res = await sepSurveyAPI.submitTestByCode(
+          testCode,
+          {
+            responses: payload,
+            timingData,
+            participantKey: participantKeyRef.current,
+            participantLabel: participantLabel.trim(),
+          },
+          { skipErrorToast: true }
+        );
+        dropDraft();
+        setConfirmOpen(false);
+        const submitData = res?.data?.data || {};
+        navigate("/test-survey/thanks", {
+          replace: true,
+          state: {
+            surveyTitle: survey?.title || "Test survey",
+            wouldEarnCredits: submitData.wouldEarnCredits || 0,
+            wouldEarnGold: submitData.wouldEarnGold || 0,
+          },
+        });
+        return;
+      }
+
+      if (isMerchantFeedback) {
+        const res = await merchantFeedbackAPI.submit(
+          merchantToken,
+          payload,
+          timingData,
+          sessionId,
+          { skipErrorToast: true },
+          ensureVisitorId()
+        );
+        dropDraft();
+        setConfirmOpen(false);
+        markSurveySaved();
+        const submitData = res?.data?.data || {};
+        if (submitData.loggedIn) {
+          window.dispatchEvent(new Event("authChange"));
+          const ready =
+            user
+            && !goalFunnelPath(user)
+            && user.isRegistrationComplete
+            && user.isProfileComplete;
+          if (ready) {
+            goToSurveyComplete(
+              navigate,
+              completionFromSubmitResponse(res, {
+                creditsEarned: submitData.surveyCredits || survey.credits || 0,
+                previousStreak,
+                credits: submitData.credits,
+                kind: "merchant_feedback",
+                firstSurvey: Boolean(submitData.firstSurvey),
+              })
+            );
+          } else {
+            toast.success(res?.data?.message || "Thanks for your feedback!");
+            navigate(getPostLoginPath(user), { replace: true });
+          }
+          return;
+        }
+        stashMerchantFeedbackClaim(submitData.claimToken, submitData.creditsPending);
+        navigate("/mf/thanks", {
+          replace: true,
+          state: {
+            creditsPending: submitData.creditsPending || survey.credits || 0,
+            claimToken: submitData.claimToken,
+            merchantName: survey.merchantName || null,
+          },
+        });
+        return;
+      }
+
       const res = isSprint
         ? await fifteenDaySurveyAPI.submit(
             surveyId,
@@ -427,7 +656,8 @@ export default function useStandaloneSurvey({
             survey.wave,
             sessionId
           )
-        : await sepSurveyAPI.submit(surveyId, payload, timingData, sessionId);
+        : await sepSurveyAPI.submit(surveyId, payload, timingData, sessionId, {}, directCode);
+      dropDraft();
       setConfirmOpen(false);
       markSurveySaved();
       window.dispatchEvent(new Event("authChange"));
@@ -449,6 +679,27 @@ export default function useStandaloneSurvey({
         })
       );
     } catch (err) {
+      const code = err.response?.data?.code;
+      if (
+        code === "ALREADY_COMPLETED"
+        || code === "TOO_SOON"
+        || /already completed/i.test(err.response?.data?.message || "")
+      ) {
+        dropDraft();
+      } else if (draftKeyRef.current && draftReadyRef.current) {
+        saveSurveyDraft(draftKeyRef.current, {
+          responses,
+          timing: snapshotTiming(),
+          ...(isTestSurvey ? { participantLabel } : {}),
+        });
+      }
+      if (isMerchantFeedback && err.response?.data?.code === "TOO_SOON") {
+        navigate("/mf/too-soon", {
+          replace: true,
+          state: { availableAt: err.response?.data?.data?.availableAt || "" },
+        });
+        return;
+      }
       toast.error(err.response?.data?.message || "Failed to submit");
     } finally {
       setSubmitting(false);
@@ -458,6 +709,10 @@ export default function useStandaloneSurvey({
   const exitSurvey = () => {
     if (previewMode && typeof onExitPreview === "function") {
       onExitPreview();
+      return;
+    }
+    if (isTestSurvey || isMerchantFeedback) {
+      navigate("/", { replace: true });
       return;
     }
     navigate(-1);
@@ -477,6 +732,9 @@ export default function useStandaloneSurvey({
     showBanner,
     breakdownLeft,
     activeIndex,
+    isTestSurvey,
+    participantLabel,
+    setParticipantLabel,
     questions: displayQuestions,
     visibleQuestions,
     visibleIdSet,

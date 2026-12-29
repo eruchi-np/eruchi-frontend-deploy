@@ -51,11 +51,11 @@ export default function VoucherTicketFace({
   return (
     <article
       ref={cardRef}
-      className="reward-claim grid w-full min-h-[430px] overflow-hidden rounded-[22px] bg-white shadow-[0_28px_80px_rgba(12,21,32,0.22)] max-[760px]:min-h-0 max-[760px]:max-h-[90vh] max-[760px]:grid-cols-1 max-[760px]:overflow-auto min-[761px]:grid-cols-[minmax(240px,0.92fr)_minmax(0,1.18fr)]"
+      className="reward-claim grid w-full min-h-[min(430px,calc(100dvh-3rem))] max-h-[calc(100dvh-3rem)] overflow-hidden rounded-[22px] bg-white shadow-[0_28px_80px_rgba(12,21,32,0.22)] max-[760px]:min-h-0 max-[760px]:max-h-[90vh] max-[760px]:grid-cols-1 max-[760px]:overflow-auto min-[761px]:grid-cols-[minmax(240px,0.92fr)_minmax(0,1.18fr)] min-[761px]:grid-rows-[minmax(0,1fr)]"
       style={{ ["--claim"]: accent, fontFamily: CLAIM_FONT }}
     >
       <aside
-        className="reward-claim-brand flex flex-col items-center justify-between overflow-hidden px-7 pb-[22px] pt-7 text-center text-white max-[760px]:min-h-[280px]"
+        className="reward-claim-brand flex min-h-0 flex-col items-center justify-between overflow-hidden px-7 pb-[22px] pt-7 text-center text-white max-[760px]:min-h-[280px]"
         style={{ background: accent || "#003049" }}
       >
         <p className="reward-claim-kicker m-0 text-[10px] font-semibold uppercase tracking-[0.22em] text-[rgba(255,255,255,0.62)]">
@@ -89,7 +89,7 @@ export default function VoucherTicketFace({
         </p>
       </aside>
 
-      <div className="reward-claim-body relative flex flex-col px-9 pb-[22px] pt-8 text-[#0c1520] max-[760px]:px-5 max-[760px]:pb-[18px] max-[760px]:pt-6">
+      <div className="reward-claim-body relative flex min-h-0 flex-col overflow-hidden px-9 pb-[22px] pt-8 text-[#0c1520] max-[760px]:overflow-visible max-[760px]:px-5 max-[760px]:pb-[18px] max-[760px]:pt-6">
         <button
           type="button"
           className="reward-claim-close absolute right-[14px] top-[14px] z-[3] inline-flex h-8 w-8 items-center justify-center rounded-lg border-0 bg-transparent text-[#9aa1a8] transition-[background,color] duration-200 hover:bg-[#f4f6f8] hover:text-[#0c1520]"
@@ -101,6 +101,7 @@ export default function VoucherTicketFace({
 
         {step === "confirm" && (
           <>
+            <div className="reward-claim-scroll min-[761px]:min-h-0 min-[761px]:flex-1 min-[761px]:overflow-y-auto min-[761px]:overscroll-contain min-[761px]:pr-1">
             <p className="reward-claim-category m-0 mb-2 text-xs font-medium text-[#8a8f96]">
               {category}
             </p>
@@ -243,8 +244,9 @@ export default function VoucherTicketFace({
                 {error}
               </p>
             ) : null}
+            </div>
 
-            <div className="reward-claim-foot mt-auto border-t border-[#eceff2] pt-4">
+            <div className="reward-claim-foot mt-3 shrink-0 border-t border-[#eceff2] pt-4">
               <div className="flex flex-col items-start gap-1.5">
                 <p className="reward-claim-credits m-0 text-[26px] font-bold leading-none tracking-[-0.03em] text-[#0c1520]">
                   {goalView?.priceInstead ? (
@@ -311,14 +313,14 @@ export default function VoucherTicketFace({
               </div>
             </div>
 
-            <p className="reward-claim-note mt-3 text-[10px] leading-[1.4] text-[#b0b4b8]">
+            <p className="reward-claim-note mt-3 shrink-0 text-[10px] leading-[1.4] text-[#b0b4b8]">
               Present your voucher at the venue. Terms and conditions apply.
             </p>
           </>
         )}
 
         {step === "success" && voucher && (
-          <div className="reward-claim-success flex min-h-full flex-col">
+          <div className="reward-claim-success flex min-h-0 flex-1 flex-col overflow-y-auto">
             <div className="reward-claim-success-head flex items-center gap-2.5 text-[#0c1520]">
               <CheckCircle2 size={22} className="text-[#16a34a]" />
               <h2 className="m-0 text-[22px] font-bold tracking-[-0.04em]">Voucher bought</h2>

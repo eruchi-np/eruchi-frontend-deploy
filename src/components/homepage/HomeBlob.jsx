@@ -115,17 +115,17 @@ export default function HomeBlob() {
   return (
     <div
       ref={wrapRef}
-      className="home-orb-wrap"
+      className="home-orb-wrap group flex w-[min(420px,38vw)] min-w-[260px] cursor-pointer items-center justify-center [perspective:920px] max-[1024px]:mx-auto max-[1024px]:min-w-0 max-[1024px]:w-[min(320px,78vw)]"
       style={{ "--blob-mask": `url("${blobArt}")` }}
     >
-      <div ref={stageRef} className="home-orb-stage">
-        <div className="home-orb">
-          <img src={blobArt} alt="" className="home-orb-img" />
-          <img src={blobArt} alt="" className="home-orb-shift" />
-          <span className="home-orb-flow" />
-          <span className="home-orb-glow" />
-          <span className="home-orb-sheen" />
-          <span className="home-orb-pointer" />
+      <div ref={stageRef} className="home-orb-stage w-full [transform-style:preserve-3d] will-change-transform motion-reduce:[transform:none!important]">
+        <div className="home-orb relative aspect-[1024/998] w-full overflow-hidden [transform-style:preserve-3d] [-webkit-mask-image:var(--blob-mask)] [mask-image:var(--blob-mask)] [-webkit-mask-position:center] [mask-position:center] [-webkit-mask-repeat:no-repeat] [mask-repeat:no-repeat] [-webkit-mask-size:contain] [mask-size:contain] [filter:drop-shadow(0_18px_28px_rgba(51,120,200,0.18))] max-[1024px]:min-w-0">
+          <img src={blobArt} alt="" className="home-orb-img pointer-events-none absolute inset-0 h-full w-full select-none object-cover [animation:home-orb-texture_18s_ease-in-out_infinite] [transform:translateZ(8px)] motion-reduce:animate-none" />
+          <img src={blobArt} alt="" className="home-orb-shift pointer-events-none absolute inset-0 h-full w-full select-none object-cover opacity-70 mix-blend-soft-light [animation:home-orb-hue_16s_linear_infinite] [transform:translateZ(16px)] motion-reduce:animate-none" />
+          <span className="home-orb-flow pointer-events-none absolute inset-[-40%] h-full w-full select-none mix-blend-overlay [animation:home-orb-flow_14s_ease-in-out_infinite] [background:radial-gradient(circle_at_28%_36%,rgba(255,255,255,0.55)_0%,transparent_38%),radial-gradient(circle_at_72%_58%,rgba(105,190,255,0.65)_0%,transparent_42%),radial-gradient(circle_at_48%_82%,rgba(90,70,180,0.4)_0%,transparent_40%)] [transform:translateZ(24px)] motion-reduce:animate-none" />
+          <span className="home-orb-glow pointer-events-none absolute inset-[-20%] h-full w-full select-none mix-blend-screen [background:radial-gradient(circle_at_50%_45%,rgba(180,220,255,0.5),transparent_58%)] [animation:home-orb-glow_11s_ease-in-out_infinite] [transform:translateZ(28px)] motion-reduce:animate-none" />
+          <span className="home-orb-sheen pointer-events-none absolute inset-0 h-full w-full select-none mix-blend-overlay [background:linear-gradient(118deg,transparent_28%,rgba(255,255,255,0.38)_48%,transparent_68%)] [animation:home-orb-sheen_7.5s_ease-in-out_infinite] [transform:translateZ(32px)] motion-reduce:animate-none" />
+          <span className="home-orb-pointer pointer-events-none absolute left-[var(--mx,50%)] top-[var(--my,50%)] h-[46%] w-[46%] -translate-x-1/2 -translate-y-1/2 opacity-0 mix-blend-screen transition-opacity duration-[250ms] [background:radial-gradient(circle,rgba(255,255,255,0.42)_0%,transparent_68%)] [transition-timing-function:ease] group-hover:opacity-100" />
         </div>
       </div>
     </div>

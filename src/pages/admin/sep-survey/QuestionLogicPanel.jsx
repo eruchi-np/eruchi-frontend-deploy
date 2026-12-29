@@ -261,6 +261,54 @@ function RuleEditor({ title, rule, onChange, onClear, sources }) {
   );
 }
 
+export function questionOrderWarnings(questions, index) {
+  const list = Array.isArray(questions) ? questions : [];
+  const question = list[index];
+  if (!question) return [];
+
+  const warnings = [];
+  const earlierIds = new Set(list.slice(0, index).map((item, itemIndex) => questionId(item, itemIndex)));
+  const selfId = questionId(question, index);
+  const readsLater = (sourceId, allowSelf = false) => {
+    const id = String(sourceId || '');
+    if (!id) return false;
+    if (allowSelf && id === selfId) return false;
+    return !earlierIds.has(id);
+  };
+
+  if (question.show_if) {
+    if (index === 0) {
+      warnings.push('This Show rule cannot stay on the first question. Clear it or move the question down.');
+    } else if ((question.show_if.conditions || []).some((condition) => readsLater(condition?.question))) {
+      warnings.push('This Show rule reads a later question. Point it at an earlier question, or clear it.');
+    }
+  }
+
+  const from = normalizeOptionsFrom(question.options_from);
+  if (from) {
+    if (index === 0) {
+      warnings.push('This question cannot carry forward options as the first question. Clear it or move it down.');
+    } else if (readsLater(from.question)) {
+      warnings.push('Carry-forward reads a later question. Point it at an earlier question, or clear it.');
+    }
+  }
+
+  if (question.end_after_if && (question.end_after_if.conditions || []).some((condition) => readsLater(condition?.question, true))) {
+    warnings.push('This End rule reads a later question. Point it at this question or an earlier one, or clear it.');
+  }
+
+  const laterVariable = (question.variables || []).some((variable) => {
+    if (variable?.source !== 'answer' || !variable.question) return false;
+    const sourceIndex = list.findIndex((item, itemIndex) => questionId(item, itemIndex) === String(variable.question));
+    return sourceIndex >= index;
+  });
+  if (laterVariable) {
+    warnings.push('A variable uses a later question. Change it to an earlier answer, or remove it.');
+  }
+
+  return warnings;
+}
+
 export default function QuestionLogicPanel({
   question,
   index,
@@ -329,13 +377,24 @@ export default function QuestionLogicPanel({
               onChange={(rule) => onChange('show_if', rule)}
             />
           ) : (
-            <p className="text-xs text-gray-500">
-              {index === 0
-                ? 'The first question cannot have a Show rule.'
-                : question.questionType === 'attention_check'
-                  ? 'Attention checks are always shown.'
-                  : 'Add an earlier choice/scale/text question to use a Show rule.'}
-            </p>
+            <div className="flex items-center justify-between gap-3">
+              <p className="text-xs text-gray-500">
+                {index === 0
+                  ? 'The first question cannot have a Show rule.'
+                  : question.questionType === 'attention_check'
+                    ? 'Attention checks are always shown.'
+                    : 'Add an earlier choice/scale/text question to use a Show rule.'}
+              </p>
+              {question.show_if && !structureLocked ? (
+                <button
+                  type="button"
+                  className="text-xs font-semibold text-red-600 hover:underline"
+                  onClick={() => onChange('show_if', null)}
+                >
+                  Clear
+                </button>
+              ) : null}
+            </div>
           )}
           {canCarry ? (
             <div className="space-y-2">
@@ -398,13 +457,24 @@ export default function QuestionLogicPanel({
               ) : null}
             </div>
           ) : (
-            <p className="text-xs text-gray-500">
-              {index === 0
-                ? 'The first question cannot carry forward options.'
-                : !OPTIONS_FROM_TARGET_TYPES.includes(question.questionType)
-                  ? 'Carry-forward options only work on single or multiple choice.'
-                  : 'Add an earlier choice or Likert question to carry options forward.'}
-            </p>
+            <div className="flex items-center justify-between gap-3">
+              <p className="text-xs text-gray-500">
+                {index === 0
+                  ? 'The first question cannot carry forward options.'
+                  : !OPTIONS_FROM_TARGET_TYPES.includes(question.questionType)
+                    ? 'Carry-forward options only work on single or multiple choice.'
+                    : 'Add an earlier choice or Likert question to carry options forward.'}
+              </p>
+              {optionsFrom && !structureLocked ? (
+                <button
+                  type="button"
+                  className="text-xs font-semibold text-red-600 hover:underline"
+                  onClick={() => onChange('options_from', null)}
+                >
+                  Clear
+                </button>
+              ) : null}
+            </div>
           )}
           {canEnd ? (
             <RuleEditor

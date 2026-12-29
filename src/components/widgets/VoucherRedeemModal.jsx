@@ -2,6 +2,7 @@ import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "re
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import { voucherAPI } from "../../services/api";
+import { useAuth } from "../../context/AuthContext";
 import { playClaimBody, playClaimOpen } from "../shop/shopCinema";
 import { getOfferStock } from "../../utils/pickSurveyOffers";
 import { healthSessionId, trackHealthEvent } from "../../utils/healthEvents";
@@ -40,6 +41,7 @@ export default function VoucherRedeemModal({
   const backdropRef = useRef(null);
   const cardRef = useRef(null);
   const navigate = useNavigate();
+  const { refreshUser } = useAuth();
 
   const brandName = offer.business?.brandName || offer.business?.name || "Partner";
   const category = prettyCategory(offer.business?.category);
@@ -111,7 +113,7 @@ export default function VoucherRedeemModal({
       detail: fromPrompt ? { action: "bought", sessionId: healthSessionId() } : undefined,
     });
     try {
-      const res = await voucherAPI.redeem(offer._id, { receivedVia });
+      const res = await voucherAPI.redeem(offer._id, { receivedVia, skipErrorToast: true });
       setVoucher(res.data.voucher);
       setStep("success");
       if (res.data.voucher?._id) {
@@ -123,8 +125,19 @@ export default function VoucherRedeemModal({
         });
       }
       onRedeemed?.(res.data.voucher);
+      try {
+        await refreshUser();
+      } catch {
+        // Header refresh is best-effort; the voucher was already issued.
+      }
     } catch (err) {
-      setError(err.response?.data?.message || "Failed to buy this voucher");
+      const message = String(err.response?.data?.message || "");
+      const looksRaw = /E11000|WriteConflict|catalog changes|MongoServerError|TransientTransactionError/i.test(message);
+      setError(
+        !message || looksRaw
+          ? "Could not buy this voucher. Please try again."
+          : message
+      );
     } finally {
       setLoading(false);
     }

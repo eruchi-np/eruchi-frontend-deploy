@@ -1,6 +1,23 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useInsightsApi } from './insightsApiContext.jsx';
+import {
+  ADM_ACTIONS,
+  ADM_ACTIONS_FORM,
+  ADM_BTN,
+  ADM_BTN_PRIMARY,
+  ADM_CARD,
+  ADM_FIELD,
+  ADM_FORM,
+  ADM_LABEL_NOGAP,
+  ADM_PILL_OFF,
+  ADM_PILL_ON,
+  ADM_TABLE,
+  ADM_TD,
+  ADM_TH,
+  ADM_TOOLBAR,
+  ADM_TOOLBAR_H2,
+} from './insightsAdminStyles';
 
 const weekLabel = (key) => {
   if (!key) return '—';
@@ -61,12 +78,12 @@ export default function InsightsWeeks() {
 
   return (
     <div>
-      <div className="ri-admin-toolbar">
-        <h2>Weeks</h2>
-        <div className="ri-admin-actions ri-admin-form">
-          <label className="!gap-0">
+      <div className={ADM_TOOLBAR}>
+        <h2 className={ADM_TOOLBAR_H2}>Weeks</h2>
+        <div className={ADM_ACTIONS_FORM}>
+          <label className={ADM_LABEL_NOGAP}>
             <span className="sr-only">Category</span>
-            <select
+            <select className={ADM_FIELD}
               value={category}
               onChange={(event) => setCategory(event.target.value)}
               aria-label="Category"
@@ -83,14 +100,14 @@ export default function InsightsWeeks() {
         After the first publish, only published weeks are visible. Next-update copy shows on the latest published week.
       </p>
 
-      <div className="ri-admin-card overflow-x-auto">
-        <table className="ri-admin-table">
+      <div className={`${ADM_CARD} overflow-x-auto`}>
+        <table className={ADM_TABLE}>
           <thead>
             <tr>
-              <th>Week</th>
-              <th>Status</th>
-              <th>Next-update copy</th>
-              <th />
+              <th className={ADM_TH}>Week</th>
+              <th className={ADM_TH}>Status</th>
+              <th className={ADM_TH}>Next-update copy</th>
+              <th className={ADM_TH} />
             </tr>
           </thead>
           <tbody>
@@ -100,20 +117,20 @@ export default function InsightsWeeks() {
               const copyValue = draftCopy[key] ?? row.nextUpdateCopy ?? '';
               return (
                 <tr key={key}>
-                  <td>
+                  <td className={ADM_TD}>
                     <div className="font-medium">{weekLabel(row.weekKey)}</div>
                     <div className="text-xs text-gray-500">{row.weekKey}{row.hasMetrics ? '' : ' · no metrics'}</div>
                   </td>
-                  <td>
-                    <span className={`ri-admin-pill ${row.status === 'published' ? 'ri-admin-pill-on' : 'ri-admin-pill-off'}`}>
+                  <td className={ADM_TD}>
+                    <span className={row.status === 'published' ? ADM_PILL_ON : ADM_PILL_OFF}>
                       {row.status === 'published' ? 'Published' : 'Draft'}
                     </span>
                   </td>
-                  <td>
-                    <div className="ri-admin-form">
+                  <td className={ADM_TD}>
+                    <div className={ADM_FORM}>
                       <div className="flex min-w-[16rem] flex-wrap gap-2">
                         <input
-                          className="min-w-[12rem] flex-1"
+                          className={`${ADM_FIELD} min-w-[12rem] flex-1`}
                           value={copyValue}
                           maxLength={280}
                           placeholder="e.g. Next update Friday"
@@ -121,7 +138,7 @@ export default function InsightsWeeks() {
                         />
                         <button
                           type="button"
-                          className="ri-admin-btn"
+                          className={ADM_BTN}
                           disabled={busy || copyValue === (row.nextUpdateCopy || '')}
                           onClick={() => save(row, { nextUpdateCopy: copyValue })}
                         >
@@ -130,12 +147,12 @@ export default function InsightsWeeks() {
                       </div>
                     </div>
                   </td>
-                  <td>
-                    <div className="ri-admin-actions justify-end">
+                  <td className={ADM_TD}>
+                    <div className={`${ADM_ACTIONS} justify-end`}>
                       {row.status === 'published' ? (
                         <button
                           type="button"
-                          className="ri-admin-btn"
+                          className={ADM_BTN}
                           disabled={busy}
                           onClick={() => save(row, { status: 'draft' })}
                         >
@@ -144,7 +161,7 @@ export default function InsightsWeeks() {
                       ) : (
                         <button
                           type="button"
-                          className="ri-admin-btn ri-admin-btn-primary"
+                          className={ADM_BTN_PRIMARY}
                           disabled={busy}
                           onClick={() => save(row, { status: 'published', nextUpdateCopy: copyValue })}
                         >
@@ -157,7 +174,7 @@ export default function InsightsWeeks() {
               );
             }) : (
               <tr>
-                <td colSpan={4} className="py-8 text-center text-sm text-gray-500">
+                <td colSpan={4} className={`${ADM_TD} text-sm text-gray-500`}>
                   No waves in live metrics for this category yet.
                 </td>
               </tr>

@@ -82,6 +82,18 @@ export const consumeReturnPath = () => {
   return path;
 };
 
+/** A survey path entered through a Meta direct link (/ds/:code) carries ?l=code. */
+export const isDirectSurveyPath = (raw) => {
+  const path = typeof raw === 'string' ? raw : pathFromLocation(raw);
+  if (!path) return false;
+  try {
+    const url = new URL(path, 'http://localhost');
+    return /^\/standalone-survey\/[^/]+$/.test(url.pathname) && Boolean(url.searchParams.get('l'));
+  } catch {
+    return false;
+  }
+};
+
 export const clearReturnPath = () => {
   memoryReturnPath = null;
   try {

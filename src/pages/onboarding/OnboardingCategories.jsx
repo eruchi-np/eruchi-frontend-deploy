@@ -16,7 +16,7 @@ import cafeIcon from "../../assets/goal-icons/category-cafe-bakery.svg";
 import restaurantIcon from "../../assets/goal-icons/category-restaurant.svg";
 import otherIcon from "../../assets/goal-icons/category-other.svg";
 import tickIcon from "../../assets/goal-icons/tick.svg";
-import "../../components/onboarding/onboarding.css";
+import { COPY_LINKS, ERROR_TEXT, PILL_BLUE, PILL_LG, TITLE } from "../../components/onboarding/onboardingStyles";
 
 const CATEGORY_ICONS = {
   Cinema: cinemaIcon,
@@ -111,9 +111,9 @@ const OnboardingCategories = () => {
 
   return (
     <OnboardingShell footer={false}>
-      <div className="onboard-card">
-        <h1 className="onboard-title">Where would you like a discount?</h1>
-        <p className="onboard-copy">Pick up to 3. We will show you the best voucher from each.</p>
+      <div className="onboard-card bg-white">
+        <h1 data-ob="title" className={TITLE}>Where would you like a discount?</h1>
+        <p data-ob="copy" className={COPY_LINKS}>Pick up to 3. We will show you the best voucher from each.</p>
         {loading ? (
           <div className="flex min-h-[20vh] items-center justify-center">
             <Loader2 className="h-8 w-8 animate-spin text-[#0c1520]" />
@@ -164,11 +164,11 @@ const OnboardingCategories = () => {
               })}
             </div>
             {!choices.length && !error ? (
-              <p className="onboard-copy">
+              <p className={COPY_LINKS}>
                 None of the categories have a voucher of 150 Ruchi Credits or more right now.
               </p>
             ) : null}
-            {error && <p className="onboard-error">{error}</p>}
+            {error && <p className={ERROR_TEXT}>{error}</p>}
             <div className="mt-[18px] flex flex-col gap-3">
               <div className="flex flex-col gap-2">
                 <div className="grid h-1 grid-cols-3 gap-1.5" aria-hidden="true">
@@ -187,7 +187,7 @@ const OnboardingCategories = () => {
               </div>
               <button
                 type="submit"
-                className="home-pill home-pill-lg home-pill-blue"
+                className={`${PILL_LG} ${PILL_BLUE}`}
                 disabled={saving || selected.length < 1}
               >
                 {saving ? "Saving..." : selected.length ? "Show vouchers" : "Pick at least one"}

@@ -6,7 +6,6 @@ import { useAuth } from '../../context/AuthContext';
 import { voucherAPI } from '../../services/api';
 import { goalFunnelPath, isGoalFlow, isProfileOnboardingLocked } from '../../utils/onboardingGate';
 import { rewardsAttention, rewardsDotVisible } from '../../utils/voucherGoal';
-import '../onboarding/onboarding.css';
 
 const BusinessBottomNavigation = () => {
   const location = useLocation();
@@ -172,7 +171,7 @@ const NavItem = ({ icon, label, isActive, dot = false, gold = false }) => {
   const idleColor = gold ? 'text-[#b57a00]' : 'text-gray-600';
   return (
     <li className="relative flex flex-col bg-white text-black items-center min-w-0">
-      {dot ? <span className="nav-dot" aria-label="Something is waiting" /> : null}
+      {dot ? <span className="absolute right-[18px] top-[2px] h-[10px] w-[10px] rounded-full bg-[#2efdd4] shadow-[0_0_0_2px_#fff]" aria-label="Something is waiting" /> : null}
       <button className={`p-1 rounded-full focus:outline-none focus:ring-2 focus:ring-gray-200 ${
         isActive ? 'text-blue-600' : `${idleColor} hover:bg-gray-100`
       }`}>

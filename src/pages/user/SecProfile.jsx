@@ -1,4 +1,5 @@
 import React from 'react';
+import { ONBOARD_CARD, ONBOARD_KICKER, ONBOARD_COPY, ONBOARD_ERROR, ONBOARD_ACTIONS, ONBOARD_FORM, ONBOARD_LABEL, ONBOARD_INPUT, ONBOARD_INPUT_ERR, ONBOARD_PROGRESS, ONBOARD_PILLS, ONBOARD_PILL_OFF, ONBOARD_PILL_ON, TITLE, TAB_ON, TAB_OFF } from "../../components/onboarding/onboardingStyles";
 import { useNavigate } from 'react-router-dom';
 import SecSurvey from '../../components/sec/SecSurvey';
 import OnboardingShell from '../../components/onboarding/OnboardingShell';
@@ -65,14 +66,14 @@ const SecProfile = ({ mode = 'first' }) => {
 
   return (
     <OnboardingShell footer={false}>
-      <div className="onboard-card">
+      <div className={ONBOARD_CARD}>
         {copy.credits > 0 ? (
-          <div className="onboard-kicker">
+          <div className={ONBOARD_KICKER}>
             <CreditRewardBadge amount={copy.credits} />
           </div>
         ) : null}
-        <h1 className="onboard-title">{copy.title}</h1>
-        <p className="onboard-copy">{copy.body}</p>
+        <h1 className={`onboard-title ${TITLE}`}>{copy.title}</h1>
+        <p className={ONBOARD_COPY}>{copy.body}</p>
         <SecSurvey mode={mode} onComplete={done} />
       </div>
     </OnboardingShell>

@@ -482,6 +482,11 @@ const AdminDashboard = () => {
                   <Link2 className="h-4 w-4" /> Leads
                 </button>
               )}
+              {can("credits_view") && (
+                <button onClick={() => navigate("/admin/gold-payouts")} className="flex items-center gap-2 bg-white border-2 px-3 sm:px-5 py-2 sm:py-2.5 rounded-xl text-sm font-medium transition-all hover:bg-gray-50" style={{ borderColor: NAVY, color: NAVY }}>
+                  Gold payouts
+                </button>
+              )}
             </div>
           </div>
         </div>

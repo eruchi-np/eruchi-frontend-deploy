@@ -3,7 +3,7 @@ import { gsap } from 'gsap';
 /** Left-panel chart bars for brand auth — intro rise + soft idle pulse. */
 export function initRuchiAuthCinema(root) {
   if (!root) return () => {};
-  const bars = root.querySelectorAll('.ri-auth-bar');
+  const bars = root.querySelectorAll('[data-ri-bar]');
   if (!bars.length) return () => {};
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     gsap.set(bars, { scaleY: 1, opacity: 1, transformOrigin: 'bottom center' });

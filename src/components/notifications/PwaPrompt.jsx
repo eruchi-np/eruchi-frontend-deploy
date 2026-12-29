@@ -11,7 +11,17 @@ import {
   setPwaSurfaceActive,
   wasPushSlidedownOpened,
 } from '../../utils/promptSurface';
-import './pushPrompt.css';
+import {
+  PROMPT_ACTIONS,
+  PROMPT_CARD,
+  PROMPT_CLOSE,
+  PROMPT_COPY,
+  PROMPT_ICON,
+  PROMPT_PRIMARY,
+  PROMPT_SECONDARY,
+  PROMPT_SENTENCE,
+  PROMPT_TITLE,
+} from './notificationStyles';
 
 const DISMISS_KEY = 'eruchi_pwa_prompt_dismissed_at';
 const DISMISS_MS = 14 * 24 * 60 * 60 * 1000;
@@ -166,31 +176,31 @@ export default function PwaPrompt() {
   };
 
   return (
-    <div className="push-prompt" role="dialog" aria-labelledby="pwa-prompt-title">
+    <div className={PROMPT_CARD} role="dialog" aria-labelledby="pwa-prompt-title">
       <button
         type="button"
-        className="push-prompt-close"
+        className={PROMPT_CLOSE}
         onClick={close}
         aria-label="Dismiss"
       >
         <X size={16} />
       </button>
-      <div className="push-prompt-icon" aria-hidden="true">
+      <div className={PROMPT_ICON} aria-hidden="true">
         <Download size={22} />
       </div>
       <h2
         id="pwa-prompt-title"
-        className={android ? 'push-prompt-sentence' : undefined}
+        className={android ? PROMPT_SENTENCE : PROMPT_TITLE}
       >
         {android ? ANDROID_INSTALL_COPY : 'Add eRuchi to your home screen'}
       </h2>
       {!android && (
-        <p>Open surveys and rewards from an app icon. You can remove it any time.</p>
+        <p className={PROMPT_COPY}>Open surveys and rewards from an app icon. You can remove it any time.</p>
       )}
-      <div className="push-prompt-actions">
+      <div className={PROMPT_ACTIONS}>
         <button
           type="button"
-          className="push-prompt-secondary"
+          className={PROMPT_SECONDARY}
           onClick={close}
           disabled={busy}
         >
@@ -198,7 +208,7 @@ export default function PwaPrompt() {
         </button>
         <button
           type="button"
-          className="push-prompt-primary"
+          className={PROMPT_PRIMARY}
           onClick={onInstall}
           disabled={busy}
         >

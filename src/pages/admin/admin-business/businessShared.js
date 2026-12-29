@@ -84,6 +84,8 @@ export const EMPTY_VOUCHER_FORM = {
   merchantShareOfPrice: '',
   eruchiShareOfPrice: '',
   currency: 'ruchi_credits',
+  goldKind: 'cashout',
+  payoutRupees: '',
   monthlyStock: '',
 };
 
